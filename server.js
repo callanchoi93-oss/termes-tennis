@@ -12345,7 +12345,7 @@ noscript a{font:600 15px -apple-system,'Apple SD Gothic Neo',sans-serif;color:#f
 db.exec(`CREATE TABLE IF NOT EXISTS banners (
   id INTEGER PRIMARY KEY AUTOINCREMENT, image TEXT, link TEXT, created_at TEXT)`);
 try { db.exec('ALTER TABLE banners ADD COLUMN sort INTEGER DEFAULT 0'); } catch (e) {}
-try { db.exec("ALTER TABLE banners ADD COLUMN slot TEXT DEFAULT 'home'"); } catch (e) {}   // home | bracket | club_xc | club_new | match
+try { db.exec("ALTER TABLE banners ADD COLUMN slot TEXT DEFAULT 'home'"); } catch (e) {}   // home | bracket | club_xc | club_new | match | notif(11/27 알림 화면)
 /* 11/9 배너 기간 · 켜고 끄기 — 끄면 지우지 않고 내린다 · 기간이 끝나면 저절로 안 보인다 */
 for (const q of ['ALTER TABLE banners ADD COLUMN title TEXT', 'ALTER TABLE banners ADD COLUMN starts_at INTEGER', 'ALTER TABLE banners ADD COLUMN ends_at INTEGER',
   'ALTER TABLE banners ADD COLUMN enabled INTEGER DEFAULT 1']) { try { db.exec(q); } catch (e) {} }
@@ -12409,7 +12409,7 @@ app.get('/admin/session-health', admin, (_req, res) => {
   });
 });
 app.get('/admin/banner-slots', admin, (_req, res) => {
-  res.json({ slots: ['home', 'bracket', 'club_xc', 'club_new', 'match'] });
+  res.json({ slots: ['home', 'bracket', 'club_xc', 'club_new', 'match', 'notif'] });   // 11/27 1127b notif — 알림 화면 배너(홈과 따로)
 });
 app.get('/admin/banners', admin, (_req, res) => {
   res.json(db.prepare("SELECT id,image,link,sort,COALESCE(slot,'home') slot,created_at,title,starts_at,ends_at,COALESCE(enabled,1) enabled,COALESCE(lp_on,0) lp_on,lp_title,lp_imgs,lp_body,lp_cta,lp_cta_link FROM banners ORDER BY sort ASC, id DESC LIMIT 40").all()
@@ -12445,7 +12445,7 @@ app.post('/admin/banners', admin, (req, res) => {
   /* 자리 이름은 화면이 늘어날 때마다 생긴다 — 두 값만 허용하면
      새 자리에 올린 배너가 조용히 홈으로 떨어진다(그 버그가 있었다).
      모르는 값은 거절해서 관리자가 오타를 바로 알게 한다. */
-  const SLOTS = ['home', 'bracket', 'club_xc', 'club_new', 'match'];
+  const SLOTS = ['home', 'bracket', 'club_xc', 'club_new', 'match', 'notif'];   // 11/27 1127b notif — 알림 화면 배너
   const slot = SLOTS.includes(String(b.slot || '')) ? String(b.slot) : 'home';
   if (b.slot && !SLOTS.includes(String(b.slot)))
     return res.status(400).json({ error: 'bad_slot', allowed: SLOTS });
@@ -12460,7 +12460,7 @@ app.post('/admin/banners', admin, (req, res) => {
 app.patch('/admin/banners/:id', admin, (req, res) => {
   const id = +req.params.id, b = req.body || {};
   const old = db.prepare('SELECT * FROM banners WHERE id=?').get(id); if (!old) return res.status(404).json({ error: 'not_found' });
-  const SLOTS = ['home', 'bracket', 'club_xc', 'club_new', 'match'];
+  const SLOTS = ['home', 'bracket', 'club_xc', 'club_new', 'match', 'notif'];   // 11/27 1127b notif — 알림 화면 배너
   if (b.slot != null && !SLOTS.includes(String(b.slot))) return res.status(400).json({ error: 'bad_slot', allowed: SLOTS });
   let image = old.image;
   const m = /^data:(image\/(png|jpe?g|webp));base64,(.+)$/.exec(String(b.image || ''));
@@ -12617,7 +12617,7 @@ app.post('/clubs/:id/invite', auth, (req, res) => {
 app.get('/invites/:token', (req, res) => {                          // 로그인 전에도 클럽 정보는 보여준다
   const inv = db.prepare('SELECT * FROM club_invites WHERE token=?').get(String(req.params.token));
   if (!inv || inv.expires_at < now()) return res.status(404).json({ error: 'invalid_or_expired' });
-  const c = db.prepare(`SELECT id, name, region, sport, entry_fee, season_fee,
+  const c = db.prepare(`SELECT id, name, region, sport, entry_fee, season_fee, logo, logo_ic, logo_bg,   -- 11/30 1130d 초대 코드 시트의 클럽 카드에 로고
       (SELECT COUNT(*) FROM club_members m2 JOIN users u2 ON u2.id=m2.user_id
         WHERE m2.club_id=clubs.id AND COALESCE(u2.is_test,0)=0) members
     FROM clubs WHERE id=?`).get(inv.club_id);
