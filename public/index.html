@@ -15797,7 +15797,7 @@ const state={
     'dm:운영팀':{name:'Matsu 운영팀',type:'dm',color:'#00b884',msgs:[{them:1,t:'안녕하세요! 궁금한 점이 있으면 편하게 물어보세요.'}]},
   },
 };
-const BUILD='v1.3.3-1202h';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
+const BUILD='v1.3.3-1202i';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
 /* 오늘 날짜는 반드시 '이 폰의 날짜'로 센다.
    toISOString() 은 UTC라, 한국 시간 자정~오전 9시 사이에는 하루 전 날짜를 돌려준다.
    그 시간대에 대진을 만들거나 열면 저장된 날짜와 오늘이 어긋나서
@@ -19575,7 +19575,7 @@ function kakaoShareReady(){
     if(typeof Kakao==='undefined' || !Kakao.Share) return false;
     if(!Kakao.isInitialized() && CFG && CFG.kakao_js_key) Kakao.init(CFG.kakao_js_key);
     return Kakao.isInitialized();
-  }catch(e){ return false; }
+  }catch(e){ try{ window._kkInitErr=String((e&&e.message)||e).slice(0,120); }catch(_){} return false; }
 }
 function copyInviteLink(){
   const u=window._invUrl||'';
@@ -48322,7 +48322,17 @@ function evCanShare(e){
   return !!((AC()||{}).officer || (me!=null && e.created_by!=null && String(e.created_by)===String(me)));
 }
 /* 받는 쪽 주소 — /ev/모임?c=클럽: 휴대폰은 앱을 열고(없으면 스토어) 컴퓨터는 웹 앱(서버 /ev/:id). 카톡 카드 단추는 앱 실행 값(ev=&c=)으로 앱을 바로 연다 */
-function evShareUrl(e){ const c=clubId(); return `${API_BASE}/ev/${+e.id}${c?`?c=${+c}`:''}`; }
+function evShareUrl(e){ const c=clubId(), v=evShareCode(e); return `${API_BASE}/ev/${+e.id}${c?`?c=${+c}`:''}${v?`${c?'&':'?'}v=${encodeURIComponent(v)}`:''}`; }
+/* 12/02(1202i) 서버에 올려 둔 참석 그림의 코드 — 지금 명단과 같은 그림일 때만 */
+function evShareCode(e){ const s=EVD&&EVD._srv; return (s && s.k===evShareKey(e) && s.code) || ''; }
+function evShareSrv(e, S){
+  if(!(EVD && S && S.cv && SERVER_OK && authToken())) return;
+  const k=evShareKey(e); if(EVD._srv && EVD._srv.k===k) return;
+  const tok=EVD; tok._srv={k, code:''};
+  api(`/events/${+e.id}/share-img`, {method:'POST', body:JSON.stringify({image:S.cv.toDataURL('image/png')})})
+    .then(r=>{ if(EVD===tok && tok._srv && tok._srv.k===k) tok._srv.code=String((r&&r.code)||''); })
+    .catch(err=>{ if(EVD===tok) tok._srv=null; evShareErr('srv-img', err); });
+}
 function evShareParams(e){ const c=clubId(); return `ev=${+e.id}${c?`&c=${+c}`:''}`; }
 function evShareLink(e){ const url=evShareUrl(e), p=evShareParams(e);
   return { mobileWebUrl:url, webUrl:url, ...((CFG&&CFG.ev_share_web)?{}:{ androidExecutionParams:p, iosExecutionParams:p }) }; }
@@ -48424,7 +48434,36 @@ function evShareAttend(){
     const box=document.getElementById('evksIm'); if(!box || !S || !S.cv) return;
     box.style.aspectRatio=`800/${S.h}`;
     box.innerHTML=`<img src="${S.cv.toDataURL('image/png')}" alt="">`;
+    evShareSrv(e, S);                                   // 12/02(1202i) 링크 미리보기 그림
   });
+  if(typeof Kakao==='undefined') kakaoSdkLoad();      // 12/02(1202i) 카카오 스크립트를 못 받았으면 누르기 전에 한 번 더
+}
+/* 카카오 스크립트를 한 번 더 받는다 — 처음 넣은 것과 같은 주소 · 같은 무결성 값(바꿔치기된 파일은 여전히 막힌다) */
+function kakaoSdkLoad(){
+  if(typeof Kakao!=='undefined') return Promise.resolve(true);
+  if(kakaoSdkLoad._p) return kakaoSdkLoad._p;
+  const old=document.querySelector('script[src*="kakao_js_sdk"]');
+  kakaoSdkLoad._p=new Promise(res=>{
+    try{
+      const s=document.createElement('script'); s.src=(old&&old.src)||'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
+      if(old && old.integrity){ s.integrity=old.integrity; s.crossOrigin='anonymous'; }
+      s.onload=()=>res(typeof Kakao!=='undefined'); s.onerror=()=>{ kakaoSdkLoad._err='load error'; res(false); };
+      document.head.appendChild(s); setTimeout(()=>res(typeof Kakao!=='undefined'), 6000);
+    }catch(e){ res(false); }
+  });
+  return kakaoSdkLoad._p;
+}
+/* 카카오 공유를 왜 못 쓰는지 — 관리자 앱 오류로 */
+function kakaoWhyNot(){
+  try{
+    let sdk='';
+    try{ const r=(performance.getEntriesByType('resource')||[]).find(x=>/kakao_js_sdk/.test(x.name)); sdk=r?` · 받음 ${Math.round(r.transferSize||r.encodedBodySize||0)}B`:' · 받은 기록 없음'; }catch(_){}
+    if(typeof Kakao==='undefined') return `스크립트 없음${sdk}${kakaoSdkLoad._err?` · 다시 받기 ${kakaoSdkLoad._err}`:''}`;
+    if(!Kakao.Share) return 'Kakao.Share 없음';
+    if(!(CFG && CFG.kakao_js_key)) return 'JS 키 없음(/config)';
+    if(!Kakao.isInitialized()) return `초기화 안 됨${window._kkInitErr?` · ${window._kkInitErr}`:''}`;
+    return '';
+  }catch(e){ return 'err '+(e&&e.message); }
 }
 /* 카카오가 왜 안 됐는지 관리자 <앱 오류>에 남긴다(share) — 휴대폰에서만 나는 일이라 여기서는 알 길이 없다 */
 function evShareErr(where, err){
@@ -48460,7 +48499,9 @@ async function evShareKakao(){
     }
     fail(); return;
   }
-  /* 카카오가 아예 없을 때(카카오 스크립트를 못 받은 브라우저 등) — 휴대폰 공유 창에 글 + 링크만(그림 파일은 넣지 않는다 — <이미지 저장>이 먼저 뜬다) */
+  /* 카카오가 아예 없을 때(카카오 스크립트를 못 받은 브라우저 등) — 휴대폰 공유 창에 글 + 링크만(그림 파일은 넣지 않는다 — <이미지 저장>이 먼저 뜬다).
+     12/02(1202i) 링크에 그림 코드가 붙어 있으면 카톡이 미리보기로 그림 카드를 띄운다 · 왜 카카오를 못 썼는지 남긴다 */
+  evShareErr('ready', kakaoWhyNot());
   if(navigator.share){
     try{ await navigator.share({title:`${e.title||'모임'} 참석`, text:evShareText(e,0), url}); closeOv(); return; }
     catch(err){ if(err && err.name==='AbortError') return; }
