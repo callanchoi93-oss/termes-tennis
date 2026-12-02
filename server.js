@@ -629,6 +629,9 @@ app.get('/config', (_, res) => {
     apple_client_id: (process.env.APPLE_CLIENT_ID || '').split(',')[0].trim(),
     support_email: process.env.SUPPORT_EMAIL || OP_DEFAULT.email,
     ops_auto_premium: process.env.OPS_AUTO_PREMIUM === '1',  // 11/13 — 1 이면 정기 모임 자동 만들기 · 참석 독려가 프리미엄 클럽 전용(기본 꺼짐 = 모든 클럽)
+    /* 12/02(1202e) 카톡방에 참석 돌리기 — 1 이면 카톡 카드 단추에서 앱 실행 값을 빼고 웹 주소(/ev/:id)만 쓴다(기본 꺼짐 = 앱이 있으면 앱으로).
+       카카오 개발자 콘솔에 iOS · Android 플랫폼(번들 ID · 앱스토어 ID · 패키지 · 마켓 URL)을 넣기 전이라면 켜 둔다 */
+    ev_share_web: /^(1|on|true)$/i.test(String(process.env.EV_SHARE_WEB || '').trim()),
     /* 첫 화면 아래 사업자 정보 — 전자상거래법상 운영자 표시. 비어 있는 값은 앱이 그리지 않는다. */
     op: opInfo(),
     pg_name: process.env.PG_NAME || '',                    // 결제대행사 이름 — 계약한 곳만(비면 앱이 이름을 안 적는다)
@@ -2203,9 +2206,11 @@ app.post('/clubs/:id/promote', auth, (req, res) => {
   list.forEach(c => {
     const dir = (order[c.to] || 0) > (order[c.from] || 0) ? 'up' : 'down';
     ins.run(cid, +c.user_id, String(c.name || ''), String(c.from || ''), String(c.to), dir, now());
+    /* 12/02(1202a) 연속으로 빠져서 내려간 회원은 까닭을 다르게 알린다 */
+    const absN = c.why === 'absent' ? Math.max(1, Math.min(20, parseInt(c.n, 10) || 0)) : 0;
     sendPush(+c.user_id, { icon: dir === 'up' ? '🎉' : '📉',
       title: dir === 'up' ? `${c.to}조로 승격했어요` : `${c.to}조로 조정됐어요`,
-      body: '월례대회 결과가 반영됐어요' });
+      body: absN ? `월례대회를 연속 ${absN}번 빠져 한 조 아래로 옮겼어요` : '월례대회 결과가 반영됐어요' });
   });
   /* 순위표를 함께 받으면 성적으로 남긴다 — 승강한 사람만이 아니라 <그날 뛴 전원>이 남는다 */
   const st = (req.body || {}).standings || [];
@@ -6998,7 +7003,7 @@ app.get('/clubs/:id/tiers', auth, (req, res) => {
   if (!isMember(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
   const r = db.prepare('SELECT data FROM club_tiers WHERE club_id=?').get(cid);
   let d = null; try { d = r ? JSON.parse(r.data) : null; } catch (e) {}
-  res.json(d || { groups: {}, promote: 2, relegate: 2, skipFirst: true, seeded: false });
+  res.json(d || { groups: {}, promote: 2, relegate: 2, skipFirst: true, seeded: false, absentDown: 3, miss: {}, missHeld: [] });
 });
 
 app.put('/clubs/:id/tiers', auth, (req, res) => {
@@ -7012,8 +7017,16 @@ app.put('/clubs/:id/tiers', auth, (req, res) => {
   const clamp = (v, d) => { const n = parseInt(v, 10); return isNaN(n) ? d : Math.max(0, Math.min(10, n)); };
   /* 11/26 조편성에서 뺀 회원(코치 등) — 회원 번호만 */
   const excluded = [...new Set((Array.isArray(b.excluded) ? b.excluded : []).map(String).filter(k => /^\d+$/.test(k)))].slice(0, 400);
+  /* 12/02(1202a) 대표님 <월례대회 3회 정도 참가 못하면 아래 조로 강등> — 연속 몇 번 빠지면 한 조 내리는지(0 = 안 함 · 기본 3)
+     · 회원마다 연속으로 빠진 수(miss) · 이미 센 대회 날짜(missHeld — 같은 대회를 두 번 확정해도 한 번만 센다) */
+  const absentDown = (() => { const n = parseInt(b.absentDown, 10); return isNaN(n) ? 3 : Math.max(0, Math.min(6, n)); })();
+  const miss = {};
+  Object.entries((b.miss && typeof b.miss === 'object') ? b.miss : {}).slice(0, 400).forEach(([k, v]) => {
+    const n = parseInt(v, 10); if (/^\d+$/.test(String(k)) && !isNaN(n) && n > 0) miss[String(k)] = Math.min(20, n);
+  });
+  const missHeld = [...new Set((Array.isArray(b.missHeld) ? b.missHeld : []).map(String).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)))].slice(-24);
   const data = { groups, promote: clamp(b.promote, 2), relegate: clamp(b.relegate, 2),
-    skipFirst: b.skipFirst !== false, seeded: !!b.seeded, excluded };
+    skipFirst: b.skipFirst !== false, seeded: !!b.seeded, excluded, absentDown, miss, missHeld };
   db.prepare(`INSERT INTO club_tiers (club_id,data,updated_at) VALUES (?,?,?)
     ON CONFLICT(club_id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at`)
     .run(cid, JSON.stringify(data), now());
@@ -15787,7 +15800,7 @@ function talkWho(row, venueId, uid) {
 }
 /* 반응 — 아파트톡처럼 여러 종류. 코트 글은 <물 고였어요>처럼 알림성이 많아서
    좋아요 하나로는 부족하다. 한 사람이 한 글에 하나만 고른다. */
-const REACTS = ['heart', 'smile', 'lol', 'clap', 'sad'];
+const REACTS = ['heart', 'wink', 'smile', 'lol', 'clap', 'sad'];   // 12/02(1202b) 엄지 척 윙크 — 옛 서버는 모르는 반응을 그냥 무시한다(오류 없음)
 try {
   db.exec(`CREATE TABLE IF NOT EXISTS court_reacts (
     post_id INTEGER, user_id INTEGER, kind TEXT, at INTEGER,
@@ -23519,6 +23532,41 @@ app.get('/get', (req, res) => {  // @external
   if (/iPhone|iPad|iPod/i.test(ua)) return res.redirect(302, IOS_URL());
   if (/Android/i.test(ua)) return res.redirect(302, AND_URL());
   res.redirect(302, m ? web : '/');
+});
+/* 12/02(1202e) 카톡방에 돌린 모임 — /ev/모임?c=클럽
+   휴대폰: 맞수 앱을 연다(아이폰 matsu://ev · 안드로이드 intent:// — 앱이 그 모임을 연다) → 앱이 없으면 App Store · Play 스토어.
+   12/02(1202f) 대표님 <앱에서 열기 말고 바로> — 단추 없이 바로 넘긴다(흰 화면에 점 하나). 2.5초 안에 앱으로 안 넘어가면 스토어
+   컴퓨터: 웹 앱(/app?ev=&c=). 카톡 카드 단추는 앱 실행 값으로 앱을 바로 열어 여기를 거치지 않는다 — 여기는 <글과 링크 복사>로 붙여 넣은 링크 · 컴퓨터 카톡 · EV_SHARE_WEB=1 일 때.
+   미리보기(og)에는 클럽 · 모임 이름 · 날짜 · 장소만(사람 이름 없이) */
+function evOpenHTML(o) {
+  const t = cbH(o.title || '맞수 모임'), d = cbH(o.desc || '');
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>${t} · 맞수</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="맞수"><meta property="og:title" content="${t}"><meta property="og:description" content="${d || '맞수에서 참석을 눌러 주세요'}">
+<style>html,body{margin:0;height:100%;background:#fff}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+i{width:10px;height:10px;border-radius:50%;background:#f1631a;animation:p 1s ease-in-out infinite}@keyframes p{50%{opacity:.25;transform:scale(.7)}}
+p{margin:0;font-size:13px;line-height:20px;color:#636e7c}noscript a{font-size:15px;font-weight:600;color:#c2410c}</style></head>
+<body><i></i><p>맞수 앱으로 이동하고 있어요</p><noscript><a href="${cbH(o.store)}">${o.ios ? 'App Store' : 'Play 스토어'}에서 맞수 받기</a></noscript>
+<script>(function(){var A=${JSON.stringify(o.app)},S=${JSON.stringify(o.store)},gone=false;
+document.addEventListener('visibilitychange',function(){if(document.hidden)gone=true;});window.addEventListener('pagehide',function(){gone=true;});
+location.href=A;setTimeout(function(){if(!gone&&!document.hidden)location.replace(S);},2500);})();</script></body></html>`;
+}
+app.get('/ev/:id', (req, res) => {  // @external
+  const id = intOrNull(req.params.id), c0 = intOrNull(req.query.c);
+  if (!id || id < 1) return res.redirect(302, '/');
+  const ev = db.prepare('SELECT id, club_id, title, date, place FROM club_events WHERE id=?').get(id);
+  const c = ev ? ev.club_id : c0;
+  const q = `ev=${id}${c ? `&c=${c}` : ''}`, web = '/app?' + q;
+  const ua = String(req.headers['user-agent'] || ''), ios = /iPhone|iPad|iPod/i.test(ua), and = /Android/i.test(ua);
+  if (!ios && !and) return res.redirect(302, web);
+  const club = ev && db.prepare('SELECT name FROM clubs WHERE id=?').get(ev.club_id);
+  const store = ios ? IOS_URL() : AND_URL();
+  const appUrl = ios ? `matsu://ev?${q}` : `intent://ev?${q}#Intent;scheme=matsu;package=app.matsu;S.browser_fallback_url=${encodeURIComponent(store)};end`;
+  const title = ev ? `${club && club.name ? `[${club.name}] ` : ''}${ev.title || '모임'}` : '맞수 모임';
+  const desc = ev ? [String(ev.date || '').replace(/\s*·.*$/, ''), String(ev.place || '')].filter(Boolean).join(' · ') : '';
+  res.set('Cache-Control', 'no-store');
+  res.type('html').send(evOpenHTML({ ios, title, desc, app: appUrl, store, web }));
 });
 /* 홈페이지 <이번 주 오픈매치> — 오늘부터 7일 안 · 아직 자리가 있는 매치만, 사람 정보 없이 */
 const SITE_DISC = { mixed: '혼복', men: '남복', women: '여복', any: '복식' };
