@@ -1094,6 +1094,7 @@
   .evx-p .me{ flex:none;font-size:13px;font-weight:700;color:#c2410c }
   .evx-p.me{ background:#fff1e8;border-color:#f1631a }
   .evx-av{ display:inline-block;flex:none;border-radius:50%;vertical-align:middle }
+  .evx-av.t{ display:inline-flex;align-items:center;justify-content:center;background:#e5e8eb;color:#636e7c;font-weight:600;line-height:1 }
   .evx-none{ font-size:15px;line-height:22px;color:#636e7c }
   .evx-off{ margin-top:12px;font-size:13px;line-height:20px;color:#636e7c }
   .evx-off + .evx-off{ margin-top:4px }
@@ -1140,6 +1141,7 @@
   .evx-f:focus-within{ background:#fff;box-shadow:inset 0 0 0 1.5px #f1631a }
   .evx-f input{ flex:1;min-width:0;height:100%;padding:0;border:0;background:none;outline:none;font:inherit;font-size:15px;color:#191f28 }
   .evx-f input::placeholder{ color:#8b95a1 }
+  .evx-f input:focus,.evx-f input:focus-visible{ outline:none;box-shadow:none }   /* 12/02(1202h) 테두리는 칸(label)에만 — 전역 input:focus-visible 가 안쪽에 한 겹 더 그렸다 */
   .evx-send{ display:none;flex:none;height:40px;padding:0 12px;border:0;background:none;color:#c2410c;font:inherit;font-size:15px;font-weight:700;cursor:pointer }
   .evx-f.has .evx-send{ display:block }
   .evmore{ padding-bottom:env(safe-area-inset-bottom,0px) }
@@ -15795,7 +15797,7 @@ const state={
     'dm:운영팀':{name:'Matsu 운영팀',type:'dm',color:'#00b884',msgs:[{them:1,t:'안녕하세요! 궁금한 점이 있으면 편하게 물어보세요.'}]},
   },
 };
-const BUILD='v1.3.3-1202g';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
+const BUILD='v1.3.3-1202h';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
 /* 오늘 날짜는 반드시 '이 폰의 날짜'로 센다.
    toISOString() 은 UTC라, 한국 시간 자정~오전 9시 사이에는 하루 전 날짜를 돌려준다.
    그 시간대에 대진을 만들거나 열면 저장된 날짜와 오늘이 어긋나서
@@ -48198,8 +48200,10 @@ function evxAv(name, photos, size){
   try{ const a=typeof photos==='string'?JSON.parse(photos||'[]'):(photos||[]); u=String((a&&a[0])||''); }catch(e){}
   u=safeImg(pfFix(u));
   if(u && !/^(https?:|data:)/.test(u)) u=API_BASE+u;
-  if(!u) u=evxCharOf(name).s;
   const s=size||32;
+  /* 12/02(1202h) 대표님 <프로필 사진 설정 안 한 사람은 예전처럼 이름 앞글자만> */
+  if(!u){ const fs=s<=28?12:s<=32?13:s<=40?15:17;
+    return `<span class="evx-av t" style="width:${s}px;height:${s}px;font-size:${fs}px" aria-hidden="true">${esc(String(name||'').trim().charAt(0)||'?')}</span>`; }
   return `<span class="evx-av" style="width:${s}px;height:${s}px;background:#f2f4f6 url('${u}') center/cover" aria-hidden="true"></span>`;
 }
 function evxMyName(){ const u=state.serverUser||{}; return (EVD&&EVD.nameById||{})[u.id] || u.name || ''; }
@@ -48342,8 +48346,7 @@ const EVS_BG={ball:'#EEF6DD',flame:'#FFE9DF',cloud:'#E7EFFD',drop:'#E1F3FB',star
 function evShareChar(n){
   let u='';
   try{ const p=evPhotos(n), a=typeof p==='string'?JSON.parse(p||'[]'):(p||[]); u=String((a&&a[0])||''); }catch(e){}
-  const c=pfIsChar(u) ? PF_CHARS.find(x=>u.endsWith(x.f)) : null;
-  return c || evxCharOf(n);
+  return (pfIsChar(u) && PF_CHARS.find(x=>u.endsWith(x.f))) || null;   // 12/02(1202h) 고른 캐릭터만 · 사진 · 없음은 앞글자
 }
 function evShareOrder(e){
   const att=(e.attendees||[]).slice(), me=evxMyName(), i=e.my_status==='going'&&me?att.indexOf(me):-1;
@@ -48355,7 +48358,7 @@ function evShareFit(x, t, w){ if(x.measureText(t).width<=w) return t; let s=t; w
 async function evShareCanvas(e){
   const att=evShareOrder(e), n=att.length;
   const show=n>15?att.slice(0,14):att, more=n-show.length, cells=show.length+(more?1:0);
-  const rows=Math.max(1, Math.ceil(cells/3)), H=rows<=3?600:800;
+  const rows=Math.max(1, Math.ceil(cells/3)), H=rows<=3?600:rows===4?700:800;   // 12/02(1202h) 네 줄(10~12명)은 700 — 800 이면 아래가 비었다
   const cv=document.createElement('canvas'); cv.width=800; cv.height=H;
   const x=cv.getContext('2d'); if(!x) return {cv, h:H};
   await invFonts();
@@ -48367,15 +48370,15 @@ async function evShareCanvas(e){
   x.font=F(800,52); let tx=40;
   const seg=(t,c)=>{ x.fillStyle=c; x.fillText(t, tx, 146); tx+=x.measureText(t).width; };
   seg('참석 ', '#191f28'); seg(String(n), '#f1631a'); seg('명', '#191f28');
-  const imgs=await Promise.all(show.map(nm=>invImg(evShareChar(nm).s)));
+  const imgs=await Promise.all(show.map(nm=>{ const c=evShareChar(nm); return c ? invImg(c.s) : null; }));
   const CW=210, CH=84, GX=14, GY=16, Y0=196;
   show.forEach((nm,k)=>{
     const cx=40+(k%3)*(CW+GX), cy=Y0+Math.floor(k/3)*(CH+GY), ch=evShareChar(nm);
     x.fillStyle='#f2f4f6'; invRR(x, cx, cy, CW, CH, CH/2); x.fill();
     const ax=cx+10+32, ay=cy+CH/2;
-    x.save(); x.beginPath(); x.arc(ax, ay, 32, 0, Math.PI*2); x.closePath(); x.fillStyle=EVS_BG[ch.k]||'#e5e8eb'; x.fill(); x.clip();
+    x.save(); x.beginPath(); x.arc(ax, ay, 32, 0, Math.PI*2); x.closePath(); x.fillStyle=(ch&&EVS_BG[ch.k])||'#e5e8eb'; x.fill(); x.clip();
     if(imgs[k]) x.drawImage(imgs[k], ax-32, ay-32, 64, 64);
-    else { x.fillStyle='#636e7c'; x.font=F(700,28); x.textAlign='center'; x.fillText(String(nm||'?')[0], ax, ay+10); x.textAlign='left'; }
+    else { x.fillStyle='#636e7c'; x.font=F(600,26); x.textAlign='center'; x.textBaseline='middle'; x.fillText(String(nm||'?').trim().charAt(0)||'?', ax, ay+1); x.textAlign='left'; x.textBaseline='alphabetic'; }
     x.restore();
     let fs=32; x.font=F(600,fs); while(fs>26 && x.measureText(nm).width>104){ fs-=2; x.font=F(600,fs); }
     x.fillStyle='#191f28'; x.fillText(evShareFit(x, nm, 104), cx+88, ay+fs*0.36);
@@ -48423,38 +48426,52 @@ function evShareAttend(){
     box.innerHTML=`<img src="${S.cv.toDataURL('image/png')}" alt="">`;
   });
 }
+/* 카카오가 왜 안 됐는지 관리자 <앱 오류>에 남긴다(share) — 휴대폰에서만 나는 일이라 여기서는 알 길이 없다 */
+function evShareErr(where, err){
+  try{ const m=(err&&(err.message||err.msg||err.code||(err.error&&err.error.msg)))||err||''; logErr('share', `kakao ${where} ${String(typeof m==='object'?JSON.stringify(m):m).slice(0,200)}`, 'ev/share'); }catch(_){}
+}
+async function evKakaoImg(e){
+  const S=await evShareImg(e); if(!(S&&S.cv)) return {S, url:''};
+  try{
+    const f=new File([await invBlob(S.cv)], 'matsu_attend.png', {type:'image/png'});
+    const up=await Promise.race([Kakao.Share.uploadImage({file:[f]}), new Promise((_,rej)=>setTimeout(()=>rej(new Error('upload timeout')), 8000))]);
+    const o=(up&&up.infos&&up.infos.original)||(up&&up.original)||{};
+    if(!o.url) evShareErr('upload-empty', JSON.stringify(up||{}).slice(0,160));
+    return {S, url:String(o.url||'')};
+  }catch(err){ evShareErr('upload', err); return {S, url:''}; }
+}
 async function evShareKakao(){
   const e=EVD&&EVD.ev; if(!e) return;
-  const S=await evShareImg(e), url=evShareUrl(e), lk=evShareLink(e);
-  const file=async()=>S&&S.cv ? new File([await invBlob(S.cv)], 'matsu_참석.png', {type:'image/png'}) : null;
+  const lk=evShareLink(e), url=evShareUrl(e);
   if(kakaoShareReady()){
-    try{
-      let img='';
-      const f=await file();
-      if(f){ try{ const up=await Kakao.Share.uploadImage({file:[f]}); img=(up&&up.infos&&up.infos.original&&up.infos.original.url)||''; }catch(err){ console.warn('kakao ev img', err&&err.message); } }
-      if(img) Kakao.Share.sendDefault({ objectType:'feed',
-        content:{ title:evShareTitle(e), description:evShareDesc(e), imageUrl:img, imageWidth:800, imageHeight:S.h, link:lk },
-        buttons:[{ title:'참석 답하기', link:lk }] });
-      else Kakao.Share.sendDefault({ objectType:'text', text:evShareText(e,200), link:lk, buttonTitle:'참석 답하기' });
-      closeOv(); return;
-    }catch(err){ console.warn('kakao ev', err&&err.message); }
+    const btn=document.querySelector('#sheet .evks-ft .btn'); if(btn){ btn.disabled=true; btn.textContent='카카오톡을 여는 중…'; }
+    const {S, url:img}=await evKakaoImg(e);
+    /* 실패하면 시트를 그대로 두고 <글과 링크 복사하기>를 권한다 — 기다린 뒤의 복사는 아이폰이 막는다(누른 순간이 아니라서) */
+    const fail=()=>{ const b=document.querySelector('#sheet .evks-ft .btn'); if(b){ b.disabled=false; b.textContent='카카오톡으로 보내기'; }
+      toast('카카오톡을 열지 못했어요 · <글과 링크 복사하기>로 보내 주세요'); };
+    const tries=[];
+    if(img && S) tries.push(['feed', ()=>Kakao.Share.sendDefault({ objectType:'feed',
+      content:{ title:evShareTitle(e), description:evShareDesc(e), imageUrl:img, imageWidth:800, imageHeight:S.h, link:lk },
+      buttons:[{ title:'참석 답하기', link:lk }] })]);
+    tries.push(['text', ()=>Kakao.Share.sendDefault({ objectType:'text', text:evShareText(e,200), link:lk, buttonTitle:'참석 답하기' })]);
+    for(const [w, go] of tries){
+      try{ const r=go(); if(r && typeof r.catch==='function') r.catch(err=>{ evShareErr(w+'-async', err); fail(); }); closeOv(); return; }
+      catch(err){ evShareErr(w, err); }
+    }
+    fail(); return;
   }
-  const text=evShareText(e,0);
+  /* 카카오가 아예 없을 때(카카오 스크립트를 못 받은 브라우저 등) — 휴대폰 공유 창에 글 + 링크만(그림 파일은 넣지 않는다 — <이미지 저장>이 먼저 뜬다) */
   if(navigator.share){
-    try{
-      const f=await file();
-      if(f && navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f], text:text+'\n'+url});
-      else await navigator.share({title:`${e.title||'모임'} 참석`, text, url});
-      closeOv(); return;
-    }catch(err){ if(err && err.name==='AbortError') return; }
+    try{ await navigator.share({title:`${e.title||'모임'} 참석`, text:evShareText(e,0), url}); closeOv(); return; }
+    catch(err){ if(err && err.name==='AbortError') return; }
   }
   evShareCopy();
 }
-function evShareCopy(){
+function evShareCopy(msg){
   const e=EVD&&EVD.ev; if(!e) return;
   const t=evShareText(e,0)+'\n'+evShareUrl(e);
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
-    .then(()=>{ closeOv(); toast('복사했어요 · 카톡방에 붙여넣어 주세요'); })
+    .then(()=>{ closeOv(); toast(typeof msg==='string'&&msg?msg:'복사했어요 · 카톡방에 붙여넣어 주세요'); })
     .catch(()=>toast('복사하지 못했어요'));
 }
 /* 앱으로 들어온 모임 링크 — 카톡 카드 단추(kakao{키}://kakaolink?ev=&c=) · 링크 페이지(matsu://ev?ev=&c=).
