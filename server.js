@@ -23537,16 +23537,22 @@ app.get('/get', (req, res) => {  // @external
    휴대폰: 맞수 앱을 연다(아이폰 matsu://ev · 안드로이드 intent:// — 앱이 그 모임을 연다) → 앱이 없으면 App Store · Play 스토어.
    12/02(1202f) 대표님 <앱에서 열기 말고 바로> — 단추 없이 바로 넘긴다(흰 화면에 점 하나). 2.5초 안에 앱으로 안 넘어가면 스토어
    컴퓨터: 웹 앱(/app?ev=&c=). 카톡 카드 단추는 앱 실행 값으로 앱을 바로 열어 여기를 거치지 않는다 — 여기는 <글과 링크 복사>로 붙여 넣은 링크 · 컴퓨터 카톡 · EV_SHARE_WEB=1 일 때.
-   미리보기(og)에는 클럽 · 모임 이름 · 날짜 · 장소만(사람 이름 없이) */
+   미리보기(og)에는 클럽 · 모임 이름 · 날짜 · 장소만(사람 이름 없이)
+   12/02(1202h) 컴퓨터 · 카톡 미리보기 수집기도 이 페이지를 받는다(예전엔 302 로 /app 에 보내 홈페이지 미리보기 <MATSU 맞수 · …>가 떴다) —
+   사람은 스크립트 · meta refresh 로 곧장 웹 앱, 수집기는 og 칸만 읽는다 */
 function evOpenHTML(o) {
   const t = cbH(o.title || '맞수 모임'), d = cbH(o.desc || '');
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+  const head = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${t} · 맞수</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="맞수"><meta property="og:title" content="${t}"><meta property="og:description" content="${d || '맞수에서 참석을 눌러 주세요'}">
-<style>html,body{margin:0;height:100%;background:#fff}
+${o.pc ? `<meta http-equiv="refresh" content="0;url=${cbH(o.web)}">` : ''}<style>html,body{margin:0;height:100%;background:#fff}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 i{width:10px;height:10px;border-radius:50%;background:#f1631a;animation:p 1s ease-in-out infinite}@keyframes p{50%{opacity:.25;transform:scale(.7)}}
-p{margin:0;font-size:13px;line-height:20px;color:#636e7c}noscript a{font-size:15px;font-weight:600;color:#c2410c}</style></head>
+p{margin:0;font-size:13px;line-height:20px;color:#636e7c}noscript a{font-size:15px;font-weight:600;color:#c2410c}</style></head>`;
+  if (o.pc) return head + `
+<body><i></i><p>맞수로 이동하고 있어요</p><noscript><a href="${cbH(o.web)}">맞수에서 보기</a></noscript>
+<script>location.replace(${JSON.stringify(o.web)});</script></body></html>`;
+  return head + `
 <body><i></i><p>맞수 앱으로 이동하고 있어요</p><noscript><a href="${cbH(o.store)}">${o.ios ? 'App Store' : 'Play 스토어'}에서 맞수 받기</a></noscript>
 <script>(function(){var A=${JSON.stringify(o.app)},S=${JSON.stringify(o.store)},gone=false;
 document.addEventListener('visibilitychange',function(){if(document.hidden)gone=true;});window.addEventListener('pagehide',function(){gone=true;});
@@ -23559,13 +23565,13 @@ app.get('/ev/:id', (req, res) => {  // @external
   const c = ev ? ev.club_id : c0;
   const q = `ev=${id}${c ? `&c=${c}` : ''}`, web = '/app?' + q;
   const ua = String(req.headers['user-agent'] || ''), ios = /iPhone|iPad|iPod/i.test(ua), and = /Android/i.test(ua);
-  if (!ios && !and) return res.redirect(302, web);
   const club = ev && db.prepare('SELECT name FROM clubs WHERE id=?').get(ev.club_id);
-  const store = ios ? IOS_URL() : AND_URL();
-  const appUrl = ios ? `matsu://ev?${q}` : `intent://ev?${q}#Intent;scheme=matsu;package=app.matsu;S.browser_fallback_url=${encodeURIComponent(store)};end`;
   const title = ev ? `${club && club.name ? `[${club.name}] ` : ''}${ev.title || '모임'}` : '맞수 모임';
   const desc = ev ? [String(ev.date || '').replace(/\s*·.*$/, ''), String(ev.place || '')].filter(Boolean).join(' · ') : '';
   res.set('Cache-Control', 'no-store');
+  if (!ios && !and) return res.type('html').send(evOpenHTML({ pc: true, title, desc, web }));   // 컴퓨터 · 미리보기 수집기
+  const store = ios ? IOS_URL() : AND_URL();
+  const appUrl = ios ? `matsu://ev?${q}` : `intent://ev?${q}#Intent;scheme=matsu;package=app.matsu;S.browser_fallback_url=${encodeURIComponent(store)};end`;
   res.type('html').send(evOpenHTML({ ios, title, desc, app: appUrl, store, web }));
 });
 /* 홈페이지 <이번 주 오픈매치> — 오늘부터 7일 안 · 아직 자리가 있는 매치만, 사람 정보 없이 */
