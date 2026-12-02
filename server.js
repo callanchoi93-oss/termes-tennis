@@ -23400,6 +23400,54 @@ app.get('/open-matches/:id/player/:uid', auth, (req, res) => {
   res.json(out);
 });
 /* ══ 끝 · 오픈매치 참가자 정보 ══ */
+/* 12/02(1202i) 카톡방에 참석 돌리기 — 앱이 그린 참석 그림(PNG)을 받아 둔다. 링크(/ev/모임?c=클럽&v=코드)를 카톡에 붙이거나
+   휴대폰 공유 창으로 보내면 미리보기에 이 그림 · [클럽] 모임 이름 · 날짜 · 장소가 뜬다(카카오 공유를 못 쓰는 브라우저에서도 카드처럼).
+   코드는 그림마다 새로 · 맞힐 수 없게 — 모임 번호만으로는 그림을 볼 수 없다. 운영진 · 모임을 연 사람만 · 하루 60장 · 30일 지나면 지운다.
+   같은 주소는 카톡이 미리보기를 붙잡아 두므로(예전 미리보기가 계속 뜬다) 그림마다 주소가 달라지는 것도 도움이 된다.
+   아래 홈페이지 묶음(/ev/:id 페이지 포함)은 시험이 따로 떼어 돌리므로 표 · 받기 길은 그 앞에 둔다 */
+db.exec(`CREATE TABLE IF NOT EXISTS ev_share_imgs (code TEXT PRIMARY KEY, event_id INTEGER NOT NULL, user_id INTEGER, created_at BIGINT, w INTEGER, h INTEGER)`);
+const EVS_MAX = 2.5 * 1024 * 1024, EVS_DAY = 60, EVS_KEEP_DAYS = 30;
+function evsSweep(nowMs) {
+  const old = (nowMs || Date.now()) - EVS_KEEP_DAYS * 864e5;
+  let rows = [];
+  try { rows = db.prepare('SELECT code FROM ev_share_imgs WHERE created_at < ? LIMIT 50').all(old); } catch (e) { return 0; }
+  rows.forEach(r => {
+    try { fs.unlinkSync(path.join(UPLOAD_DIR, `evs_${r.code}.png`)); } catch (e) {}
+    upbForget(`evs_${r.code}.png`);
+    db.prepare('DELETE FROM ev_share_imgs WHERE code=?').run(r.code);
+  });
+  return rows.length;
+}
+app.post('/events/:id/share-img', auth, limitWrite, (req, res) => {
+  const eid = intOrNull(req.params.id);
+  const ev = eid ? db.prepare('SELECT id, club_id, created_by FROM club_events WHERE id=?').get(eid) : null;
+  if (!ev) return res.status(404).json({ error: 'no_event' });
+  if (!(isOfficer(ev.club_id, req.uid) || (ev.created_by != null && +ev.created_by === +req.uid)))
+    return res.status(403).json({ error: 'officer_only', message: '운영진 · 모임을 연 사람만 돌릴 수 있어요' });
+  const n = db.prepare('SELECT COUNT(*) n FROM ev_share_imgs WHERE user_id=? AND created_at > ?').get(req.uid, Date.now() - 864e5).n;
+  if (n >= EVS_DAY) return res.status(429).json({ error: 'too_many', message: '오늘은 그림을 더 만들 수 없어요 · 내일 다시 해 주세요' });
+  const mm = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String((req.body || {}).image || ''));
+  const buf = mm ? Buffer.from(mm[1], 'base64') : null;
+  if (!(buf && buf.length > 64 && buf.length <= EVS_MAX && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47))
+    return res.status(400).json({ error: 'bad_image' });
+  const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);   // PNG 머리(IHDR)의 가로 · 세로
+  if (!(w > 0 && w <= 2000 && h > 0 && h <= 2000)) return res.status(400).json({ error: 'bad_image' });
+  const code = crypto.randomBytes(9).toString('base64url');
+  try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); fs.writeFileSync(path.join(UPLOAD_DIR, `evs_${code}.png`), buf); }
+  catch (e) { console.error('[ev share] 그림 저장 실패:', e.message); return res.status(500).json({ error: 'save_failed' }); }
+  db.prepare('INSERT INTO ev_share_imgs (code,event_id,user_id,created_at,w,h) VALUES (?,?,?,?,?,?)').run(code, ev.id, req.uid, Date.now(), w, h);
+  try { evsSweep(); } catch (e) {}
+  res.json({ ok: true, code, w, h });
+});
+app.get('/ev/img/:c', (req, res) => {  // @external 카톡 미리보기 그림
+  const code = String(req.params.c || '').replace(/\.png$/i, '');
+  if (!/^[A-Za-z0-9_-]{8,24}$/.test(code)) return res.status(404).end();
+  const r = db.prepare('SELECT code FROM ev_share_imgs WHERE code=?').get(code);
+  const f = path.resolve(UPLOAD_DIR, `evs_${code}.png`);
+  if (!r || !fs.existsSync(f)) return res.status(404).end();
+  res.set('Cache-Control', 'public, max-age=300');
+  res.type('png').sendFile(f);
+});
 /* ═══ 웹 홈페이지 (11/2) ═══════════════════════════════════════════════
    주소 첫 화면(/)은 홈페이지(public/site/index.html), 웹 앱은 /app.
    · 이미 퍼진 링크는 주소 뒤에 값이 붙어 있다(/?invite= · /?match= · /?cup= · /?xinv= · /?xc= · 로그인 ?code= …)
@@ -23545,7 +23593,8 @@ function evOpenHTML(o) {
   const head = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${t} · 맞수</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="맞수"><meta property="og:title" content="${t}"><meta property="og:description" content="${d || '맞수에서 참석을 눌러 주세요'}">
-${o.pc ? `<meta http-equiv="refresh" content="0;url=${cbH(o.web)}">` : ''}<style>html,body{margin:0;height:100%;background:#fff}
+${o.img ? `<meta property="og:image" content="${cbH(o.img.url)}"><meta property="og:image:width" content="${+o.img.w || 800}"><meta property="og:image:height" content="${+o.img.h || 600}"><meta name="twitter:card" content="summary_large_image">
+` : ''}${o.pc ? `<meta http-equiv="refresh" content="0;url=${cbH(o.web)}">` : ''}<style>html,body{margin:0;height:100%;background:#fff}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 i{width:10px;height:10px;border-radius:50%;background:#f1631a;animation:p 1s ease-in-out infinite}@keyframes p{50%{opacity:.25;transform:scale(.7)}}
 p{margin:0;font-size:13px;line-height:20px;color:#636e7c}noscript a{font-size:15px;font-weight:600;color:#c2410c}</style></head>`;
@@ -23568,11 +23617,15 @@ app.get('/ev/:id', (req, res) => {  // @external
   const club = ev && db.prepare('SELECT name FROM clubs WHERE id=?').get(ev.club_id);
   const title = ev ? `${club && club.name ? `[${club.name}] ` : ''}${ev.title || '모임'}` : '맞수 모임';
   const desc = ev ? [String(ev.date || '').replace(/\s*·.*$/, ''), String(ev.place || '')].filter(Boolean).join(' · ') : '';
+  /* 1202i 그림 — 이 모임의 그림 코드(v)가 맞을 때만 */
+  const v = String(req.query.v || '');
+  const im = ev && /^[A-Za-z0-9_-]{8,24}$/.test(v) ? db.prepare('SELECT code, w, h FROM ev_share_imgs WHERE code=? AND event_id=?').get(v, ev.id) : null;
+  const img = im ? { url: `${req.protocol}://${req.get('host')}/ev/img/${im.code}.png`, w: im.w, h: im.h } : null;
   res.set('Cache-Control', 'no-store');
-  if (!ios && !and) return res.type('html').send(evOpenHTML({ pc: true, title, desc, web }));   // 컴퓨터 · 미리보기 수집기
+  if (!ios && !and) return res.type('html').send(evOpenHTML({ pc: true, title, desc, web, img }));   // 컴퓨터 · 미리보기 수집기
   const store = ios ? IOS_URL() : AND_URL();
   const appUrl = ios ? `matsu://ev?${q}` : `intent://ev?${q}#Intent;scheme=matsu;package=app.matsu;S.browser_fallback_url=${encodeURIComponent(store)};end`;
-  res.type('html').send(evOpenHTML({ ios, title, desc, app: appUrl, store, web }));
+  res.type('html').send(evOpenHTML({ ios, title, desc, app: appUrl, store, web, img }));
 });
 /* 홈페이지 <이번 주 오픈매치> — 오늘부터 7일 안 · 아직 자리가 있는 매치만, 사람 정보 없이 */
 const SITE_DISC = { mixed: '혼복', men: '남복', women: '여복', any: '복식' };
