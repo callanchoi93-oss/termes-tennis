@@ -15797,7 +15797,7 @@ const state={
     'dm:운영팀':{name:'Matsu 운영팀',type:'dm',color:'#00b884',msgs:[{them:1,t:'안녕하세요! 궁금한 점이 있으면 편하게 물어보세요.'}]},
   },
 };
-const BUILD='v1.3.3-1202i';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
+const BUILD='v1.3.4-1203a';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
 /* 오늘 날짜는 반드시 '이 폰의 날짜'로 센다.
    toISOString() 은 UTC라, 한국 시간 자정~오전 9시 사이에는 하루 전 날짜를 돌려준다.
    그 시간대에 대진을 만들거나 열면 저장된 날짜와 오늘이 어긋나서
@@ -19572,9 +19572,10 @@ async function makeInviteImage(eid){
 /* 카카오 공유 준비 — 로그인 때만 init 되던 SDK 를 여기서도 깨운다 */
 function kakaoShareReady(){
   try{
-    if(typeof Kakao==='undefined' || !Kakao.Share) return false;
+    if(typeof Kakao==='undefined') return false;
+    /* 12/03(1202j) v2 SDK 는 init 뒤에야 Kakao.Share 가 생긴다 — 예전엔 Share 부터 봐서 늘 <없음>이었다 */
     if(!Kakao.isInitialized() && CFG && CFG.kakao_js_key) Kakao.init(CFG.kakao_js_key);
-    return Kakao.isInitialized();
+    return Kakao.isInitialized() && !!Kakao.Share;
   }catch(e){ try{ window._kkInitErr=String((e&&e.message)||e).slice(0,120); }catch(_){} return false; }
 }
 function copyInviteLink(){
@@ -35167,6 +35168,7 @@ function clubTabBalance(){
 /* 명예의 전당 카드 → 그 상의 회원별 순위.
    1등 이름만 보면 <나는 몇 등이지>가 궁금해진다. 같은 기준 · 같은 자격으로 전원을 세운다. */
 let RK_HALL_LIST=[];
+const RK_HALL_SHOW=false;   // 12/03(1202k) 랭킹 탭 <시즌 칭호> 칸 — 대표님 요청으로 숨김(휴대폰 · PC). 다시 보이려면 true
 function openHallRank(i){
   const x=RK_HALL_LIST[i]; if(!x) return;
   const meId=String((state.serverUser||{}).id||'');
@@ -35427,7 +35429,7 @@ function clubTabRecords(){
   h+=`<div class="rk3rule rkx-rule"><p>모임당 평균 = 승점 ÷ 참석 횟수 (승 3점 · 무 1점)</p>
     <p>${rkMinG()}경기 이상 뛰면 나와요</p>
     <p>정기 모임만 세요 · 번개는 기록에만 남아요</p></div>`;
-  if(HALL.length){
+  if(RK_HALL_SHOW && HALL.length){                   // 12/03(1202k) 대표님 <시즌 칭호 없애 주세요> — 칸만 숨긴다
     const show = RK_HALL_ALL ? HALL : HALL.slice(0,2);
     h+=`<div class="rk3hd hall"><b>시즌 칭호</b>${HALL.length>2?`<span role="button" tabindex="0" onclick="RK_HALL_ALL=RK_HALL_ALL?0:1;renderClub()">${RK_HALL_ALL?'접기':`${HALL.length-2}개 더 보기 ›`}</span>`:''}</div>
       <div class="hall3">${show.map(x=>`<div class="hallc" role="button" tabindex="0" onclick="openHallRank(${HALL.indexOf(x)})">
@@ -35845,7 +35847,7 @@ function openRankScope(){
   const cur=rkScope();
   const O=[['top','회원에게는 위쪽 30%(최소 3명)만 순위로 보여요. 그 밖의 회원은 자기 기록만 봐요.'],
            ['all','모든 회원의 순위와 점수가 서로 보여요. 경쟁을 즐기는 클럽에 맞아요.'],
-           ['me','순위표를 보여 주지 않아요. 각자 자기 기록만 봐요. 시즌 칭호는 그대로 보여요.']];
+           ['me','순위표를 보여 주지 않아요. 각자 자기 기록만 봐요.']];
   document.getElementById('sheet').innerHTML=`
     <div class="sh-top"><h3>랭킹 공개 범위</h3><div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="closeOv()">×</div></div>
     <p class="rksc-d">회원에게 순위를 어디까지 보여 줄지 정해요. 운영진은 대진을 짜야 해서 언제나 전체를 볼 수 있어요.</p>
@@ -48459,9 +48461,9 @@ function kakaoWhyNot(){
     let sdk='';
     try{ const r=(performance.getEntriesByType('resource')||[]).find(x=>/kakao_js_sdk/.test(x.name)); sdk=r?` · 받음 ${Math.round(r.transferSize||r.encodedBodySize||0)}B`:' · 받은 기록 없음'; }catch(_){}
     if(typeof Kakao==='undefined') return `스크립트 없음${sdk}${kakaoSdkLoad._err?` · 다시 받기 ${kakaoSdkLoad._err}`:''}`;
-    if(!Kakao.Share) return 'Kakao.Share 없음';
     if(!(CFG && CFG.kakao_js_key)) return 'JS 키 없음(/config)';
     if(!Kakao.isInitialized()) return `초기화 안 됨${window._kkInitErr?` · ${window._kkInitErr}`:''}`;
+    if(!Kakao.Share) return 'init 뒤에도 Kakao.Share 없음';
     return '';
   }catch(e){ return 'err '+(e&&e.message); }
 }
@@ -48779,7 +48781,7 @@ async function makeInvite(){
     const title = `${state.activeClub||'MATSU'} 클럽 초대`;
     const text = `${state.activeClub||'우리 클럽'}에 초대할게요! 링크로 바로 정회원 가입 · 7일간 유효`;
     // 1순위 카카오톡 공유 → 2순위 시스템 공유 → 3순위 복사
-    if(window.Kakao && Kakao.isInitialized() && Kakao.Share){
+    if(kakaoShareReady()){                              // 12/03(1202j) init 전이면 init 부터(예전엔 init 된 경우만 카카오로 갔다)
       try{
         Kakao.Share.sendDefault({ objectType:'text', text: `${title}\n${text}`,
           link:{ mobileWebUrl:url, webUrl:url } });
@@ -60797,6 +60799,13 @@ window.matsuLiveToken = function(token){
      matsu://score    점수 넣는 자리로
      matsu://bracket  오늘 대진으로 */
 window.matsuDeepLink = function(host){
+  /* 12/03(1202k) 잠금화면 카드 주소(matsu://score · matsu://bracket)만 — 네이티브 다리가 카톡 카드(kakaolink) · 모임 링크(ev) · 로그인 복귀(oauth)까지
+     넘겨 <발행된 대진> 목록이 떴다. 주소 전체가 오면 모임 링크는 evDeepLink 로 */
+  let h = String(host || '').trim();
+  if (/:\/\//.test(h)) { try { const u = new URL(h); if (evDeepLink(u)) return; h = u.host; } catch (e) { return; } }
+  h = h.toLowerCase();
+  if (h !== 'score' && h !== 'bracket') return;
+  host = h;
   const go = async () => {
     try{
       /* 대진 화면이 아직 안 떠 있으면 먼저 연다 */
@@ -65013,7 +65022,7 @@ function pcRkSide(RKMIN) {
       <div class="pcrows"><div><span>평균 점수</span><b>${pcAvg(R.avg)}</b></div><div><span>성적</span><b>${R.w}승 ${R.d || 0}무 ${R.l}패</b></div><div><span>참석</span><b>${R.dayN}회 참석 · 총 ${R.pt}점</b></div></div>`;
   } else s += `<div class="pcrk-me" onclick="setClubSub('me')"><img src="${GEM_ROUGH}" alt=""><div><em>내 기록</em><b style="font-size:24px">${rkSolo() ? '기록 쌓는 중' : '아직 순위 밖'}</b><span class="mx">${RKMIN ? (rkSolo() ? `${rkMinG()}경기 이상 뛰면 평균 점수가 나와요` : `${rkMinG()}경기 이상 뛰면 순위에 들어가요`) : '경기를 하면 여기 쌓여요'} ›</span></div></div>`;
   const HALL = (typeof RK_HALL_LIST !== 'undefined' && RK_HALL_LIST) || [];
-  if (HALL.length) {
+  if (RK_HALL_SHOW && HALL.length) {
     const show = RK_HALL_ALL ? HALL : HALL.slice(0, 2);
     s += `<div class="pcshd" style="margin-top:34px"><h3>시즌 칭호</h3>${HALL.length > 2 ? `<a onclick="RK_HALL_ALL=RK_HALL_ALL?0:1;pcRenderClub()">${RK_HALL_ALL ? '접기' : `${HALL.length - 2}개 더 보기 ›`}</a>` : ''}</div>
       <div class="pchall" style="margin-top:0">${show.map(x => `<div role="button" tabindex="0" onclick="openHallRank(${HALL.indexOf(x)})">
