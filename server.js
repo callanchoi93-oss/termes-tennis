@@ -11974,7 +11974,18 @@ db.exec(`CREATE TABLE IF NOT EXISTS cb_shares (
   token TEXT PRIMARY KEY, club_id INTEGER NOT NULL, event_id INTEGER NOT NULL DEFAULT 0,
   created_by INTEGER, created_at BIGINT, img_at BIGINT)`);
 try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS cb_shares_ev ON cb_shares(club_id, event_id)'); } catch (e) {}
+/* 12/04(1204f) 대진 공유(경기 전 · <대진 나왔어요> 800 × 800 카드) — 결과 카드와 그림을 따로 둔다(rb_토큰.png) */
+try { db.exec('ALTER TABLE cb_shares ADD COLUMN img_b_at BIGINT'); } catch (e) {}
 const CB_SHARE_MAX = 2.5 * 1024 * 1024;
+/* PNG 머리(IHDR)에서 폭 · 높이 — 카톡 미리보기(og:image:width · height)에 맞는 크기를 적는다 */
+function pngSize(f) {
+  try {
+    const fd = fs.openSync(f, 'r'), b = Buffer.alloc(24);
+    fs.readSync(fd, b, 0, 24, 0); fs.closeSync(fd);
+    if (b[0] !== 0x89 || b[1] !== 0x50) return null;
+    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  } catch (e) { return null; }
+}
 function cbShareBracket(cid, eid) {
   const row = eid
     ? db.prepare('SELECT data FROM club_brackets_ev WHERE club_id=? AND event_id=?').get(cid, eid)
@@ -11987,25 +11998,27 @@ app.post('/clubs/:id/bracket2/share', auth, limitWrite, (req, res) => {
   if (!cbRole(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
   const data = cbShareBracket(cid, eid);
   if (!data || !(data.games || []).length) return res.status(404).json({ error: 'no_bracket', message: '공유할 대진이 없어요' });
-  let sh = db.prepare('SELECT token, img_at FROM cb_shares WHERE club_id=? AND event_id=?').get(cid, eid);
+  let sh = db.prepare('SELECT token, img_at, img_b_at FROM cb_shares WHERE club_id=? AND event_id=?').get(cid, eid);
   if (!sh) {
-    sh = { token: crypto.randomBytes(9).toString('base64url'), img_at: null };
+    sh = { token: crypto.randomBytes(9).toString('base64url'), img_at: null, img_b_at: null };
     db.prepare('INSERT INTO cb_shares (token,club_id,event_id,created_by,created_at) VALUES (?,?,?,?,?)')
       .run(sh.token, cid, eid, req.uid, Date.now());
   }
-  /* 결과 카드 그림 — PNG 만, 2.5MB 까지 */
+  /* 결과 카드 그림 — PNG 만, 2.5MB 까지 · 12/04(1204f) kind:'bracket' 이면 대진 카드(rb_) */
+  const bk = String((req.body || {}).kind || '') === 'bracket';
   const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String((req.body || {}).image || ''));
   if (m) {
     const buf = Buffer.from(m[1], 'base64');
     if (buf.length > 64 && buf.length <= CB_SHARE_MAX && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
       try {
-        fs.writeFileSync(path.join(UPLOAD_DIR, `r_${sh.token}.png`), buf);
-        sh.img_at = Date.now();
-        db.prepare('UPDATE cb_shares SET img_at=? WHERE token=?').run(sh.img_at, sh.token);
-      } catch (e) { console.error('[share] 결과 그림 저장 실패:', e.message); }
+        fs.writeFileSync(path.join(UPLOAD_DIR, `${bk ? 'rb' : 'r'}_${sh.token}.png`), buf);
+        if (bk) { sh.img_b_at = Date.now(); db.prepare('UPDATE cb_shares SET img_b_at=? WHERE token=?').run(sh.img_b_at, sh.token); }
+        else { sh.img_at = Date.now(); db.prepare('UPDATE cb_shares SET img_at=? WHERE token=?').run(sh.img_at, sh.token); }
+      } catch (e) { console.error('[share] 공유 그림 저장 실패:', e.message); }
     }
   }
-  res.json({ ok: true, token: sh.token, url: '/r/' + sh.token, img: sh.img_at ? `/r/${sh.token}.png?v=${sh.img_at}` : '' });
+  const img = bk ? (sh.img_b_at ? `/r/${sh.token}.png?k=b&v=${sh.img_b_at}` : '') : (sh.img_at ? `/r/${sh.token}.png?v=${sh.img_at}` : '');
+  res.json({ ok: true, token: sh.token, url: '/r/' + sh.token, img });
 });
 const cbH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* 대진 → 공개 페이지에 쓸 값. 순위는 앱(cb2Stats)과 같은 규칙 — 승 3점 · 무 1점, 같으면 득실 · 득점 */
@@ -12058,9 +12071,13 @@ function cbShareHTML(v, o) {
   const rec = s => [`${s.w}승`, s.d ? `${s.d}무` : '', s.l ? `${s.l}패` : ''].filter(Boolean).join(' ');
   const done = g => g.sa != null && g.sb != null;
   const first = v.rank[0];
-  const ogTitle = `${v.club} · ${v.title} 결과`;
-  const ogDesc = [[v.when, v.place].filter(Boolean).join(' · '), `${v.played}게임 · ${v.people}명`, first ? `1위 ${first.name} (${rec(first)})` : '']
-    .filter(Boolean).join(' · ');
+  /* 12/04(1204f) 경기 전(점수가 하나도 없음) — <결과>가 아니라 <대진> 페이지 */
+  const pre = v.played === 0;
+  const ogTitle = pre ? `${v.club} · ${v.title} 대진` : `${v.club} · ${v.title} 결과`;
+  const ogDesc = pre
+    ? [[v.when, v.place].filter(Boolean).join(' · '), `${v.total}경기 · ${v.people}명`].filter(Boolean).join(' · ')
+    : [[v.when, v.place].filter(Boolean).join(' · '), `${v.played}게임 · ${v.people}명`, first ? `1위 ${first.name} (${rec(first)})` : '']
+      .filter(Boolean).join(' · ');
   const live = v.played < v.total;
   const mk = o.mark ? '<svg class="mk" aria-hidden="true"><use href="#mk"/></svg>' : '';
   const nm = p => p && String(p.name || '').trim();
@@ -12085,7 +12102,7 @@ function cbShareHTML(v, o) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="맞수">
 <meta property="og:title" content="${cbH(ogTitle)}"><meta property="og:description" content="${cbH(ogDesc)}">
 <meta property="og:url" content="${cbH(o.base + '/r/' + o.token)}">
-${o.img ? `<meta property="og:image" content="${cbH(o.img)}"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="800">
+${o.img ? `<meta property="og:image" content="${cbH(o.img)}"><meta property="og:image:width" content="${+o.imgW || 1600}"><meta property="og:image:height" content="${+o.imgH || 800}">
 <meta name="twitter:card" content="summary_large_image">` : ''}
 <meta name="theme-color" content="#1c1b19">
 <style>
@@ -12157,18 +12174,21 @@ ${o.mark ? `<svg width="0" height="0" style="position:absolute">${o.mark}</svg>`
 <main class="wrap">
 <header class="hero">
   <div class="cl">${mk}<span>${cbH(v.club)}</span></div>
-  <h1>${cbH(v.title)} 결과</h1>
+  <h1>${cbH(v.title)} ${pre ? '대진' : '결과'}</h1>
   ${v.when || v.place ? `<p class="wh">${cbH([v.when, v.place].filter(Boolean).join(' · '))}</p>` : ''}
-  <div class="st"><div><b>${v.played}게임</b><span>${live ? `${v.total}게임 중 끝남` : '점수 입력 완료'}</span></div><div><b>${v.people}명</b><span>참석</span></div></div>
-  ${live ? '<div class="live">● 진행 중 · 점수가 들어오면 이 페이지도 바뀌어요</div>' : ''}
+  ${pre
+    ? `<div class="st"><div><b>${v.total}경기</b><span>대진</span></div><div><b>${v.people}명</b><span>참석</span></div></div>
+  <div class="live">● 경기 전 · 점수가 들어오면 순위도 이 페이지에 보여요</div>`
+    : `<div class="st"><div><b>${v.played}게임</b><span>${live ? `${v.total}게임 중 끝남` : '점수 입력 완료'}</span></div><div><b>${v.people}명</b><span>참석</span></div></div>
+  ${live ? '<div class="live">● 진행 중 · 점수가 들어오면 이 페이지도 바뀌어요</div>' : ''}`}
   ${v.rank.length ? `<div class="top3">${v.rank.slice(0, 3).map((s, i) => `<div><i>${i + 1}</i><b>${cbH(s.name)}</b><span>${rec(s)}</span></div>`).join('')}</div>` : ''}
 </header>
-<section class="card" id="rank"><h2>${live ? '지금 순위' : '그날의 순위'} <small>${v.rank.length}명</small></h2>
-  ${v.rank.length ? `<ol class="rk">${rows}</ol><p class="note">승 3점 · 무 1점 · 점수가 같으면 득실 차이로</p>` : '<p class="hint">점수가 들어오면 순위가 보여요</p>'}</section>
-<section class="card" id="me"><h2>내 경기 보기</h2><p class="hint">내 이름을 누르면 내 경기와 기록만 보여요</p>
+${pre ? '' : `<section class="card" id="rank"><h2>${live ? '지금 순위' : '그날의 순위'} <small>${v.rank.length}명</small></h2>
+  ${v.rank.length ? `<ol class="rk">${rows}</ol><p class="note">승 3점 · 무 1점 · 점수가 같으면 득실 차이로</p>` : '<p class="hint">점수가 들어오면 순위가 보여요</p>'}</section>`}
+<section class="card" id="me"><h2>내 경기 보기</h2><p class="hint">내 이름을 누르면 내 경기${pre ? '만' : '와 기록만'} 보여요</p>
   <div class="chips">${v.names.map(n => `<button type="button" class="chip" data-n="${cbH(n)}">${cbH(n)}</button>`).join('')}</div>
   <div class="mine" id="mine"></div></section>
-<section class="card" id="games"><h2>경기 결과 <small>${courts.length}면 · ${v.total}게임</small></h2>${games}</section>
+<section class="card" id="games"><h2>${pre ? '대진' : '경기 결과'} <small>${courts.length}면 · ${v.total}${pre ? '경기' : '게임'}</small></h2>${games}</section>
 <footer class="ft"><div class="mkr">${mk}<b>맞수</b></div><p>우리 클럽 대진 · 점수 · 기록을 한곳에서</p><a id="app" href="/app">맞수 앱 열기</a></footer>
 </main>
 <script>
@@ -12224,7 +12244,7 @@ app.get('/r/:t', (req, res) => {
   if (!/^[A-Za-z0-9_-]{8,40}$/.test(token)) return res.status(404).type('html').send(cbShareMissing());
   const sh = db.prepare('SELECT * FROM cb_shares WHERE token=?').get(token);
   if (png) {
-    const f = path.resolve(UPLOAD_DIR, `r_${token}.png`);
+    const f = path.resolve(UPLOAD_DIR, `${String(req.query.k || '') === 'b' ? 'rb' : 'r'}_${token}.png`);   // 12/04(1204f) ?k=b 대진 카드
     if (!sh || !fs.existsSync(f)) return res.status(404).end();
     res.set('Cache-Control', 'public, max-age=300');
     return res.type('png').sendFile(f);
@@ -12234,9 +12254,15 @@ app.get('/r/:t', (req, res) => {
   if (!data || !(data.games || []).length) return res.status(404).type('html').send(cbShareMissing());
   const ev = sh.event_id ? db.prepare('SELECT title, date FROM club_events WHERE id=? AND club_id=?').get(sh.event_id, sh.club_id) : null;
   const base = `${req.protocol}://${req.get('host')}`;
+  const view = cbShareView(data, ev, club.name);
+  /* 미리보기 그림 — 경기 전이면 대진 카드(800 × 800), 점수가 들어온 뒤면 결과 카드(1600 × 800) · 없는 쪽은 있는 쪽으로 */
+  const useB = sh.img_b_at && (view.played === 0 || !sh.img_at);
+  const imgF = useB ? `rb_${token}.png` : (sh.img_at ? `r_${token}.png` : '');
+  const sz = imgF ? pngSize(path.resolve(UPLOAD_DIR, imgF)) : null;
   res.set('Cache-Control', 'no-cache');
-  res.type('html').send(cbShareHTML(cbShareView(data, ev, club.name), {
-    token, base, img: sh.img_at ? `${base}/r/${token}.png?v=${sh.img_at}` : '', mark: cbMarkSymbol(),
+  res.type('html').send(cbShareHTML(view, {
+    token, base, img: useB ? `${base}/r/${token}.png?k=b&v=${sh.img_b_at}` : (sh.img_at ? `${base}/r/${token}.png?v=${sh.img_at}` : ''),
+    imgW: sz ? sz.w : 0, imgH: sz ? sz.h : 0, mark: cbMarkSymbol(),
     ios: process.env.IOS_APP_URL || 'https://apps.apple.com/kr/app/id6793127517', android: process.env.ANDROID_APP_URL || 'https://play.google.com/store/apps/details?id=app.matsu' }));
 });
 /* ── 대진 결과 공유 끝 ── */
