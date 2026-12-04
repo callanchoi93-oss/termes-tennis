@@ -7877,6 +7877,33 @@
   .cbrs .row button{flex:1;height:52px;border:0;border-radius:14px;background:#f2f1ee;color:#191f28;font-size:16px;font-weight:700;font-family:inherit;
     display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.03em;cursor:pointer}
 
+  /* 12/04(1204f) 결과 공유 단추도 주황(카카오 색 · 그림은 쓰지 않는다) */
+  .cbrs .kk{background:#f1631a;color:#fff}
+  .cbrs .kk svg{display:none}
+  /* 12/04(1204f) 대진 공유 시트 — 대표님 시안 */
+  .cbrs.bks{padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+  .bks-hd{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .bks-hd h3{flex:1;min-width:0;margin:0;font-size:28px;font-weight:700;line-height:36px;letter-spacing:-.04em;color:#191f28}
+  .bks-x{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:#191f28;cursor:pointer}
+  .bks-x svg{width:20px;height:20px}
+  .bks-s{margin:4px 0 0;font-size:15px;line-height:22px;color:#4e5968;word-break:keep-all}
+  .bks-l{margin:24px 0 12px;font-size:15px;line-height:22px;color:#636e7c}
+  .bks-kc{width:min(280px,100%);margin:0 auto;border:1px solid #e5e8eb;border-radius:20px;overflow:hidden;background:#fff}
+  .bks-kc .im{aspect-ratio:1/1;background:#f2f4f6}
+  .bks-kc .im img{display:block;width:100%;height:100%;object-fit:cover}
+  .bks-kc .im img:not([src]){visibility:hidden}
+  .bks-kc .bd{padding:12px 16px 4px;border-top:1px solid #f2f4f6}
+  .bks-kc .bd b{display:block;font-size:15px;font-weight:700;line-height:22px;color:#191f28;word-break:keep-all}
+  .bks-kc .bd span{display:block;margin-top:4px;font-size:13px;line-height:20px;color:#4e5968}
+  .bks-kc .bd span+span{margin-top:0}
+  .bks-kc .bt{display:flex;gap:8px;padding:12px}
+  .bks-kc .bt span{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:12px;background:#f2f4f6;font-size:13px;font-weight:600;color:#4e5968}
+  .bks-go{display:block;width:100%;min-height:56px;margin-top:20px;border:0;border-radius:16px;background:#f1631a;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+  .bks-row{display:flex;gap:12px;margin-top:12px}
+  .bks-row button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:16px;background:#f2f4f6;color:#191f28;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+  .bks-row svg{width:20px;height:20px;flex:none}
+  .bks-n{margin:12px 0 0;font-size:13px;line-height:20px;color:#636e7c;text-align:center;word-break:keep-all}
+
   /* ── 순위 · 안내 · 운영진 메뉴 (10/28 시안) ── */
   .cbv2 .cbrk{margin-top:28px;scroll-margin-top:12px}
   .cbv2 .cbrk .hd{display:flex;align-items:baseline;gap:8px;padding-bottom:14px;border-bottom:1.5px solid #e9e7e2}
@@ -15913,7 +15940,7 @@ const state={
     'dm:운영팀':{name:'Matsu 운영팀',type:'dm',color:'#00b884',msgs:[{them:1,t:'안녕하세요! 궁금한 점이 있으면 편하게 물어보세요.'}]},
   },
 };
-const BUILD='v1.3.4-1204e';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
+const BUILD='v1.3.4-1204f';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
 /* 오늘 날짜는 반드시 '이 폰의 날짜'로 센다.
    toISOString() 은 UTC라, 한국 시간 자정~오전 9시 사이에는 하루 전 날짜를 돌려준다.
    그 시간대에 대진을 만들거나 열면 저장된 날짜와 오늘이 어긋나서
@@ -46936,17 +46963,254 @@ function cb2ShareText(){
     '안드로이드 '+(androidAppUrl() || REMOTE_API+' (웹에서 바로)')].join('\n');
   return head+'\n'+lines.join('\n')+'\n'+tail;
 }
+/* 대진 화면 · 참석자 화면 · 당번 — 지금 대진(CB2)으로 공유 시트 */
 function cb2Share(){
-  const txt=cb2ShareText();
-  document.getElementById('sheet').innerHTML=`<div class="om-detail">
-    <div class="sh-top"><h3>오늘 대진 공유</h3><div class="cl" role="button" tabindex="0" onclick="drawCB2View()">×</div></div>
-    <div style="background:#f5f7f9;border:1px solid #e3e6e9;border-radius:12px;padding:12px;margin-top:12px;max-height:240px;overflow-y:auto">
-      <pre style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#4a525b;white-space:pre-wrap;margin:0;line-height:1.8">${esc(txt)}</pre></div>
-    <button class="btn" style="margin-top:12px" onclick="cb2ShareImage()">이미지로 공유하기</button>
-    <button class="btn ghost" style="margin-top:9px" onclick="cb2Copy()">텍스트 복사</button>
-    <button class="btn ghost" style="margin-top:9px" onclick="cb2ShareNative()">공유하기</button>
-    <button class="btn ghost" style="margin-top:9px" onclick="drawCB2View()">닫기</button></div>`;
-  document.getElementById('ov').classList.add('on');
+  if(!CB2 || !(CB2.games||[]).length){ toast('공유할 대진이 없어요'); return; }
+  const ev=(SRV_EVENTS||[]).find(e=>String(e.id)===String(CB2_EVENT)) || (SRV_EVENT&&String(SRV_EVENT.id)===String(CB2_EVENT)?SRV_EVENT:null);
+  cbBkShareOpen({bk:CB2, ev, eid:CB2_EVENT||0});
+}
+/* 모임 화면 그날 대진 — 그 모임의 대진으로 */
+function evBkShare(){
+  if(!EVD || !EVD.bk || !(EVD.bk.games||[]).length){ toast('공유할 대진이 없어요'); return; }
+  cbBkShareOpen({bk:EVD.bk, ev:EVD.ev, eid:+EVD.ev.id||0});
+}
+/* ═══ 12/04(1204f) 대진 공유 — 대표님 시안(카톡 카드 · 공유 시트 · 카드 그림 · 대진 그림) ═══ */
+function cbBkInfo(src){
+  const bk=src.bk||{}, ev=src.ev||null, gs=(bk.games||[]).filter(Boolean);
+  const title=String((bk.event&&bk.event.title)||(ev&&ev.title)||'오늘 모임').trim().replace(/\s*·?\s*대진$/,'') || '오늘 모임';
+  const d=ev ? evParseDate(ev.date) : {};
+  const mm=String(bk.date||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  let M=0, D=0, dt=null;
+  if(mm){ M=+mm[2]; D=+mm[3]; dt=new Date(+mm[1], M-1, D); }
+  else if(d.m!=null){ M=d.m+1; D=d.day; dt=new Date(new Date().getFullYear(), d.m, d.day); }
+  const day = M ? `${M}월 ${D}일${dt?` (${'일월화수목금토'[dt.getDay()]})`:''}` : '';
+  const ids=new Set(); gs.forEach(g=>[...(g.teamA||[]),...(g.teamB||[])].forEach(p=>{ if(p && String(p.name||'').trim()) ids.add(p.id!=null && p.id!=='-' ? 'i'+p.id : 'n'+p.name); }));
+  return { club:state.activeClub||'우리 클럽', title, day, M, D, time:d.time||'', place:String(d.place||'').replace(/\s*\d+\s*면\s*$/,'').trim(),
+    mode:cbxModeName(bk.mode), n:gs.length, people:ids.size, games:gs };
+}
+/* 카톡 카드 글 — 제목 · 설명 두 줄 */
+function cbBkText(I){
+  return { title:`[${I.club}] ${I.title} 대진`,
+    l1:[[I.day, I.time].filter(Boolean).join(' '), I.place].filter(Boolean).join(' · '),
+    l2:`${I.mode} · ${I.n}경기 · ${I.people}명` };
+}
+const cbBkTeam=t=>(t||[]).filter(p=>p && String(p.name||'').trim()).map(p=>String(p.name).trim());
+/* 이름 · 이름 — 가운데 점은 연한 회색 */
+function cbBkPair(x, names, X, Y, color, dot, align){
+  const segs=[]; names.forEach((n,i)=>{ if(i) segs.push([' · ', dot]); segs.push([n, color]); });
+  const w=segs.reduce((s,[t])=>s+x.measureText(t).width,0);
+  let cx = align==='center' ? X-w/2 : X;
+  x.textAlign='left';
+  segs.forEach(([t,c])=>{ x.fillStyle=c; x.fillText(t, cx, Y); cx+=x.measureText(t).width; });
+  return w;
+}
+const CB_SANS="'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+function cbBkRound(x, X, Y, W, H, R, fill){ x.beginPath(); x.moveTo(X+R,Y); x.arcTo(X+W,Y,X+W,Y+H,R); x.arcTo(X+W,Y+H,X,Y+H,R); x.arcTo(X,Y+H,X,Y,R); x.arcTo(X,Y,X+W,Y,R); x.closePath(); x.fillStyle=fill; x.fill(); }
+/* 카톡 카드 그림 — 800 × 800 · 대진 나왔어요 · 1게임 코트마다(넷까지) · 방식 · 경기 · 사람 · 맞수 마크 */
+async function cbBkCardCanvas(I){
+  const S=800, cv=document.createElement('canvas'); cv.width=S; cv.height=S;
+  const x=cv.getContext('2d'); if(!x) return cv;
+  try{ await Promise.race([document.fonts.load(`800 64px 'Pretendard Variable'`), new Promise(r=>setTimeout(r,1500))]); }catch(e){}
+  x.fillStyle='#fff'; x.fillRect(0,0,S,S);
+  const L=48, Wd=S-L*2;
+  x.textBaseline='alphabetic'; x.textAlign='left';
+  x.font=`800 68px ${CB_SANS}`; x.fillStyle='#191f28'; x.fillText('대진 나왔어요', L-2, 128);
+  const sub=[I.title, [I.day, I.time].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  let fs=28; x.font=`500 ${fs}px ${CB_SANS}`; while(fs>20 && x.measureText(sub).width>Wd){ fs-=1; x.font=`500 ${fs}px ${CB_SANS}`; }
+  x.fillStyle='#4e5968'; x.fillText(sub, L, 184);
+  const r1=Math.min(...I.games.map(g=>+g.r||1));
+  const first=I.games.filter(g=>(+g.r||1)===r1).sort((a,b)=>(+a.c||0)-(+b.c||0));
+  const show=first.slice(0,4), more=first.length-show.length;
+  x.font=`700 26px ${CB_SANS}`; x.fillStyle='#191f28'; x.fillText(`${r1}게임`, L, 330);
+  const two=show.length<=2, cols=show.length===1?1:2, rows=two?1:2, gap=16;
+  const top=356, areaH=two?256:300, bw=(Wd-gap*(cols-1))/cols, bh=(areaH-gap*(rows-1))/rows;
+  show.forEach((g,i)=>{
+    const X=L+(i%cols)*(bw+gap), Y=top+Math.floor(i/cols)*(bh+gap);
+    cbBkRound(x, X, Y, bw, bh, two?28:22, '#f2f4f6');
+    const pad=two?28:22, lab=two?24:20;
+    x.font=`600 ${lab}px ${CB_SANS}`; x.fillStyle='#4e5968'; x.fillText(`${+g.c||i+1}번 코트`, X+pad, Y+pad+lab*0.9);
+    const A=cbBkTeam(g.teamA), B=cbBkTeam(g.teamB);
+    let nf=two?36:28; const wmax=bw-pad*2;
+    const wOf=n=>{ x.font=`700 ${n}px ${CB_SANS}`; return Math.max(x.measureText(A.join(' · ')).width, x.measureText(B.join(' · ')).width); };
+    while(nf>18 && wOf(nf)>wmax) nf--;
+    const y1=Y+pad+lab+(two?24:12)+nf*0.9, yv=y1+(two?36:22), y2=yv+(two?14:6)+nf*0.95;
+    x.font=`700 ${nf}px ${CB_SANS}`; cbBkPair(x, A, X+pad, y1, '#191f28', '#c5cbd2');
+    x.font=`600 ${two?20:16}px ${CB_SANS}`; x.fillStyle='#636e7c';
+    x.fillText(g.sa!=null&&g.sb!=null ? `${g.sa} : ${g.sb}` : 'vs', X+pad, yv);
+    x.font=`700 ${nf}px ${CB_SANS}`; cbBkPair(x, B, X+pad, y2, '#191f28', '#c5cbd2');
+  });
+  x.font=`700 26px ${CB_SANS}`; x.fillStyle='#191f28';
+  x.fillText(`${I.mode} · ${I.n}경기 · ${I.people}명${more>0?` · ${r1}게임 ${more}코트 더`:''}`, L, 742);
+  const mk=await matsuMarkImage('#F1631A');
+  if(mk) x.drawImage(mk, S-L-52, 700, 52, 45);
+  return cv;
+}
+/* 대진 그림 — 1080 폭 · 게임 × 코트 표 · 쉬는 코트 · 점수가 있으면 점수 · 맞수 마크 · 몇 시 기준 */
+async function cbBkLongCanvas(I){
+  const W=1080, L=64, gameW=112, rowH=184;
+  const rounds=[...new Set(I.games.map(g=>+g.r||1))].sort((a,b)=>a-b);
+  const courts=[...new Set(I.games.map(g=>+g.c||1))].sort((a,b)=>a-b);
+  const by={}; I.games.forEach(g=>{ by[`${+g.r||1}|${+g.c||1}`]=g; });
+  /* 코트마다 몇 명 — 사람이 코트를 옮겨 다니는 방식이면 적지 않는다 */
+  const at={}; let moves=false;
+  I.games.forEach(g=>[...(g.teamA||[]),...(g.teamB||[])].forEach(p=>{ if(!p||!String(p.name||'').trim()) return; const k=p.id!=null&&p.id!=='-'?'i'+p.id:'n'+p.name;
+    if(at[k]!=null && at[k]!==(+g.c||1)) moves=true; at[k]=+g.c||1; }));
+  const per={}; if(!moves) Object.values(at).forEach(c=>{ per[c]=(per[c]||0)+1; });
+  const top=300, headH=76, body=top+headH+16, H=body+rounds.length*rowH+150;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d'); if(!x) return cv;
+  try{ await Promise.race([document.fonts.load(`800 64px 'Pretendard Variable'`), new Promise(r=>setTimeout(r,1500))]); }catch(e){}
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  x.textBaseline='alphabetic'; x.textAlign='left';
+  x.font=`800 64px ${CB_SANS}`; x.fillStyle='#191f28'; x.fillText(`${I.day||I.title} 대진`, L-2, 140);
+  x.font=`500 30px ${CB_SANS}`; x.fillStyle='#4e5968';
+  x.fillText([I.club, I.title].filter(Boolean).join(' · '), L, 204);
+  x.fillText([I.time, I.place, I.mode, `${I.n}경기`, `${I.people}명`].filter(Boolean).join(' · '), L, 248);
+  const colW=(W-L*2-gameW)/courts.length;
+  cbBkRound(x, L, top, W-L*2, headH, 24, '#f2f4f6');
+  x.font=`500 26px ${CB_SANS}`; x.fillStyle='#636e7c'; x.fillText('게임', L+24, top+48);
+  courts.forEach((c,i)=>{
+    const X=L+gameW+i*colW+8; let hf=30;
+    const t=`${c}번 코트`, s=per[c]?` · ${per[c]}명`:'';
+    const wOf=n=>{ x.font=`700 ${n}px ${CB_SANS}`; const a=x.measureText(t).width; x.font=`500 ${n}px ${CB_SANS}`; return a+x.measureText(s).width; };
+    while(hf>18 && wOf(hf)>colW-16) hf--;
+    x.font=`700 ${hf}px ${CB_SANS}`; x.fillStyle='#191f28'; x.fillText(t, X, top+50);
+    const tw=x.measureText(t).width; x.font=`500 ${hf}px ${CB_SANS}`; x.fillStyle='#636e7c'; x.fillText(s, X+tw, top+50);
+  });
+  /* 이름 크기 — 가장 긴 칸이 들어가게 한 번에 정한다 */
+  let nf=courts.length<=2?36:courts.length===3?32:28;
+  const widest=n=>{ x.font=`700 ${n}px ${CB_SANS}`; let m=0; I.games.forEach(g=>[cbBkTeam(g.teamA), cbBkTeam(g.teamB)].forEach(t=>{ m=Math.max(m, x.measureText(t.join(' · ')).width); })); return m; };
+  while(nf>18 && widest(nf)>colW-16) nf--;
+  rounds.forEach((r,ri)=>{
+    const Y=body+ri*rowH;
+    x.font=`800 40px ${CB_SANS}`; x.fillStyle='#191f28'; x.textAlign='center'; x.fillText(String(r), L+gameW/2-14, Y+rowH/2+14); x.textAlign='left';
+    courts.forEach((c,i)=>{
+      const X=L+gameW+i*colW+8, g=by[`${r}|${c}`];
+      if(!g){ x.font=`500 30px ${CB_SANS}`; x.fillStyle='#9aa3ad'; x.fillText('쉬는 코트', X, Y+rowH/2+10); return; }
+      const sc=g.sa!=null&&g.sb!=null;
+      x.font=`700 ${nf}px ${CB_SANS}`; cbBkPair(x, cbBkTeam(g.teamA), X, Y+54, '#191f28', '#c5cbd2');
+      x.font=`${sc?700:600} ${sc?24:22}px ${CB_SANS}`; x.fillStyle=sc?'#c2410c':'#636e7c'; x.fillText(sc?`${g.sa} : ${g.sb}`:'vs', X, Y+96);
+      x.font=`700 ${nf}px ${CB_SANS}`; cbBkPair(x, cbBkTeam(g.teamB), X, Y+142, '#191f28', '#c5cbd2');
+    });
+    x.fillStyle='#eef0f3'; x.fillRect(L, Y+rowH-1, W-L*2, 2);
+  });
+  const fy=body+rounds.length*rowH+24;
+  const mk=await matsuMarkImage('#F1631A');
+  if(mk) x.drawImage(mk, L, fy+30, 56, 48);
+  x.font=`500 28px ${CB_SANS}`; x.fillStyle='#4e5968'; x.fillText('내 경기 · 점수는 맞수 앱에서', L+(mk?72:0), fy+64);
+  const now=new Date(), hm=`${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} 기준`;
+  x.font=`500 26px ${CB_SANS}`; x.fillStyle='#636e7c'; x.textAlign='right'; x.fillText(hm, W-L, fy+64); x.textAlign='left';
+  return cv;
+}
+/* 글 복사 — 제목 · 날짜 · 게임마다 코트별 한 줄 · 대진 보기 링크 */
+function cbBkCopyText(I, url){
+  const T=cbBkText(I);
+  const rounds=[...new Set(I.games.map(g=>+g.r||1))].sort((a,b)=>a-b);
+  const lines=[T.title, [T.l1, T.l2].filter(Boolean).join(' · '), ''];
+  rounds.forEach(r=>{ lines.push(`${r}게임`);
+    I.games.filter(g=>(+g.r||1)===r).sort((a,b)=>(+a.c||0)-(+b.c||0)).forEach(g=>{
+      lines.push(`${+g.c||1}코트 ${cbBkTeam(g.teamA).join(' · ')} vs ${cbBkTeam(g.teamB).join(' · ')}${g.sa!=null&&g.sb!=null?`  ${g.sa}:${g.sb}`:''}`); });
+    lines.push(''); });
+  if(url) lines.push(`대진 보기 ${url}`);
+  return lines.join('\n').replace(/\n+$/,'');
+}
+let CBBK=null;   // 대진 공유 시트 {src, I, cv, url, img, long}
+async function cbBkShareOpen(src){
+  const I=cbBkInfo(src), T=cbBkText(I);
+  CBBK={src, I, cv:null, url:'', img:'', long:null};
+  { const old=document.getElementById('cbrsOv'); if(old) old.remove(); }
+  const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  const CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  const ov=document.createElement('div'); ov.id='cbrsOv'; ov.className='cbrs-ov';
+  ov.innerHTML=`<div class="cbrs bks" role="dialog" aria-label="대진 공유">
+    <div class="hdl"></div>
+    <div class="bks-hd"><h3>대진 공유</h3><button type="button" class="bks-x" aria-label="닫기" onclick="cbBkClose()">${X}</button></div>
+    <p class="bks-s">단톡방에 보내면 앱이 없어도 대진을 볼 수 있어요</p>
+    <p class="bks-l">카톡방에선 이렇게 보여요</p>
+    <div class="bks-kc">
+      <div class="im"><img id="bksImg" alt="대진 카드"></div>
+      <div class="bd"><b>${esc(T.title)}</b>${T.l1?`<span>${esc(T.l1)}</span>`:''}<span>${esc(T.l2)}</span></div>
+      <div class="bt"><span>대진 보기</span><span>내 경기 보기</span></div>
+    </div>
+    <button type="button" class="bks-go" onclick="cbBkKakao()">카카오톡으로 보내기</button>
+    <div class="bks-row"><button type="button" onclick="cbBkSave()">${DL}<span>대진 그림 저장</span></button><button type="button" onclick="cbBkCopy()">${CP}<span>글 복사</span></button></div>
+    <p class="bks-n">대진 그림은 사진으로 보내면 크게 열어 볼 수 있어요</p>
+  </div>`;
+  ov.addEventListener('click', e=>{ if(e.target===ov) cbBkClose(); });
+  document.body.appendChild(ov);
+  requestAnimationFrame(()=>ov.classList.add('on'));
+  const tok=CBBK;
+  try{
+    const cv=await cbBkCardCanvas(I); if(CBBK!==tok) return; tok.cv=cv;
+    const du=cv.toDataURL('image/png'); const im=document.getElementById('bksImg'); if(im) im.src=du;
+    const q=src.eid?`?event=${encodeURIComponent(src.eid)}`:'';
+    const r=await api(`/clubs/${clubId()}/bracket2/share${q}`, {method:'POST', body:JSON.stringify({image:du, kind:'bracket'})});
+    if(CBBK===tok && r && r.url){ tok.url=API_BASE+r.url; tok.img=r.img?API_BASE+r.img:''; }
+  }catch(e){ console.warn('cbBkShare', e&&e.message); }
+}
+function cbBkClose(){
+  CBBK=null;
+  const ov=document.getElementById('cbrsOv'); if(!ov) return;
+  ov.classList.remove('on'); setTimeout(()=>ov.remove(), 220);
+}
+async function cbBkReady(){
+  for(let i=0;i<40 && CBBK && (!CBBK.cv || !CBBK.url); i++) await new Promise(r=>setTimeout(r,100));
+  return CBBK;
+}
+async function cbBkKakao(){
+  const S=await cbBkReady(); if(!S || !S.cv){ toast('대진 카드를 만드는 중이에요 · 잠시 뒤 다시 눌러 주세요'); return; }
+  const T=cbBkText(S.I), url=S.url;
+  if(url && kakaoShareReady()){
+    try{
+      let img=S.img;
+      if(!img){
+        const up=await Kakao.Share.uploadImage({file:[new File([await cbResultBlob(S.cv)], 'matsu_대진.png', {type:'image/png'})]});
+        img=(up && up.infos && up.infos.original && up.infos.original.url) || (up && up.original && up.original.url) || '';
+      }
+      if(img){
+        const me=url+(url.includes('?')?'&':'?')+'me=1';
+        Kakao.Share.sendDefault({ objectType:'feed',
+          content:{ title:T.title, description:[T.l1, T.l2].filter(Boolean).join('\n'), imageUrl:img, imageWidth:800, imageHeight:800, link:{mobileWebUrl:url, webUrl:url} },
+          buttons:[{ title:'대진 보기', link:{mobileWebUrl:url, webUrl:url} }, { title:'내 경기 보기', link:{mobileWebUrl:me, webUrl:me} }] });
+        return;
+      }
+    }catch(e){ console.warn('kakao bracket share', e&&e.message); }
+  }
+  /* 카카오톡이 안 되면 — 휴대폰 공유 창(글 + 링크 · 그림 파일은 넣지 않는다 — <이미지 저장>이 먼저 뜬다) → 그래도 안 되면 글 복사 */
+  const text=`${T.title}\n${[T.l1, T.l2].filter(Boolean).join('\n')}`;
+  if(navigator.share){
+    try{ await navigator.share(url?{title:T.title, text, url}:{title:T.title, text}); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  cbBkCopy();
+}
+async function cbBkCopy(){
+  const S=CBBK; if(!S) return;
+  for(let i=0;i<20 && CBBK===S && !S.url; i++) await new Promise(r=>setTimeout(r,100));   // 링크가 곧 오면 넣는다
+  const t=cbBkCopyText(S.I, S.url);
+  try{ await navigator.clipboard.writeText(t); toast('대진을 복사했어요 · 단톡방에 붙여넣으세요'); }
+  catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select();
+    try{ document.execCommand('copy'); toast('대진을 복사했어요 · 단톡방에 붙여넣으세요'); }catch(_){ toast('복사하지 못했어요'); } a.remove(); }
+}
+/* 대진 그림 저장 — 휴대폰은 공유 창(<이미지 저장>) · 안 되면 서버에 올려 브라우저로 열어 길게 눌러 저장 · 컴퓨터는 내려받기 */
+async function cbBkSave(){
+  const S=CBBK; if(!S) return;
+  if(!S.long) S.long=await cbBkLongCanvas(S.I);
+  const blob=await cbResultBlob(S.long);
+  const ymd=(S.I.M?`${S.I.M}${String(S.I.D).padStart(2,'0')}`:'today');
+  const file=new File([blob], `matsu-대진-${ymd}.png`, {type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  if(typeof IS_NATIVE!=='undefined' && IS_NATIVE){
+    const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;
+    try{ const r=await api('/upload', {method:'POST', body:JSON.stringify({dataUrl:S.long.toDataURL('image/png')})});
+      if(B && r && r.url){ await B.open({url:API_BASE+r.url}); toast('그림을 길게 눌러 저장하세요'); return; } }catch(e){}
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('대진 그림을 저장했어요');
 }
 function cb2Copy(){
   const t=cb2ShareText();
@@ -48455,6 +48719,7 @@ function evBracketBlock(accent){
     h+=`<button type="button" class="evbk-go" onclick="evOpenBracket(${first.r},${first.c})">대진표 열고 점수 넣기</button>`;
     if(!evIsPast(EVD.ev)) h+=`<button type="button" class="evbk-re" onclick="evToBracket('${EVD.ev.id}')">참석자가 바뀌었다면 대진 다시 짜기</button>`;
   } else h+=`<button type="button" class="evbk-big" onclick="evOpenBracket(${first.r},${first.c})">대진표 크게 보기</button>`;
+  h+=`<button type="button" class="evx-kk evbk-sh" onclick="evBkShare()">${EVX_I.share}<span>카톡방에 대진 보내기</span></button>`;   // 12/04(1204f)
   return h;
 }
 function evBkCourt(c){ if(EVD){ EVD.bkCourt=c; drawEventDetail(); } }
