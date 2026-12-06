@@ -2116,7 +2116,10 @@ app.get('/clubs/:id/bracket2', auth, (req, res) => {
   const row = eid
     ? db.prepare('SELECT data, updated_at FROM club_brackets_ev WHERE club_id=? AND event_id=?').get(cid, eid)
     : db.prepare('SELECT data, updated_at FROM club_brackets WHERE club_id=?').get(cid);
-  res.json(row ? { ...JSON.parse(row.data), updated_at: row.updated_at } : null);
+  /* 12/06(1206a) 카톡방에 보낸 때(대진 화면 운영진 한 줄) */
+  let sent = null;
+  if (row) { try { const s = db.prepare('SELECT sent_b_at FROM cb_shares WHERE club_id=? AND event_id=?').get(cid, eid); sent = (s && s.sent_b_at) || null; } catch (e) {} }
+  res.json(row ? { ...JSON.parse(row.data), updated_at: row.updated_at, share_sent_at: sent } : null);
 });
 // 발행된 대진 목록 — 모임별로 골라 들어갈 수 있게
 // ── 월례대회 승강 기록 (1주일간 배지 노출) ──
@@ -2292,6 +2295,7 @@ app.put('/clubs/:id/bracket2', auth, (req, res) => {          // 발행/수정 �
     return res.status(403).json({ error: 'officer_only',
       message: '대진은 임원 또는 이 번개를 연 사람이 짤 수 있어요' });
   const data = req.body || {};
+  delete data.share_sent_at;                        // 12/06(1206a) 보낸 때는 cb_shares 에만 — 대진 본문에 섞여 들어오지 않게
   /* ── 점수는 여기서 바뀌지 않는다 ──
      PUT 은 대진 전체를 교체한다. 앱은 이걸 열 곳에서 부른다 — 경기 시작, 타이머, 지각자 반영….
      그때 올라오는 것은 <그 폰이 마지막으로 받아둔 대진>이다.
@@ -6510,6 +6514,8 @@ function omView(m, uid) {
   /* 11/16 식별코드 — 호스트의 참가비 명단도 명단 · 대진과 같은 이름으로(같은 이름이 둘이면 <이름#식별코드>) */
   try { if (v.pay_marks && Array.isArray(v.players)) { const nm = new Map(v.players.map(p => [p.id, p.name]));
     v.pay_marks.forEach(r => { if (nm.has(r.user_id)) r.name = nm.get(r.user_id); }); } } catch (e) {}
+  /* 12/06(1206f) — 내가 이 매치의 초대장을 마지막으로 보낸 때(나에게만 · 남이 보낸 때는 싣지 않는다) */
+  try { if (uid) { const r = db.prepare('SELECT MAX(sent_at) t FROM om_invites WHERE match_id=? AND user_id=?').get(m.id, uid); if (r && r.t) v.my_inv_sent_at = +r.t; } } catch (e) {}
   return v;
 }
 function omViewAll(m, uid) {
@@ -11976,6 +11982,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS cb_shares (
 try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS cb_shares_ev ON cb_shares(club_id, event_id)'); } catch (e) {}
 /* 12/04(1204f) 대진 공유(경기 전 · <대진 나왔어요> 800 × 800 카드) — 결과 카드와 그림을 따로 둔다(rb_토큰.png) */
 try { db.exec('ALTER TABLE cb_shares ADD COLUMN img_b_at BIGINT'); } catch (e) {}
+/* 12/06(1206a) 카톡방에 대진을 보낸 때 — 대진 화면 운영진 한 줄(<오후 7:12에 카톡방에 보냈어요>) · 다른 운영진 폰에서도 같게 */
+try { db.exec('ALTER TABLE cb_shares ADD COLUMN sent_b_at BIGINT'); } catch (e) {}
 const CB_SHARE_MAX = 2.5 * 1024 * 1024;
 /* PNG 머리(IHDR)에서 폭 · 높이 — 카톡 미리보기(og:image:width · height)에 맞는 크기를 적는다 */
 function pngSize(f) {
@@ -12019,6 +12027,21 @@ app.post('/clubs/:id/bracket2/share', auth, limitWrite, (req, res) => {
   }
   const img = bk ? (sh.img_b_at ? `/r/${sh.token}.png?k=b&v=${sh.img_b_at}` : '') : (sh.img_at ? `/r/${sh.token}.png?v=${sh.img_at}` : '');
   res.json({ ok: true, token: sh.token, url: '/r/' + sh.token, img });
+});
+/* 12/06(1206a) 카톡방에 보냈다 — 앱이 카카오톡 · 공유 창 · 글 복사를 마치면 부른다. 클럽 회원이면 누구나(보낸 사람이 운영진이 아니어도 보낸 건 보낸 것) */
+app.post('/clubs/:id/bracket2/share/sent', auth, limitWrite, (req, res) => {
+  const cid = +req.params.id, eid = evOf(req);
+  if (!cbRole(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
+  let sh = db.prepare('SELECT token FROM cb_shares WHERE club_id=? AND event_id=?').get(cid, eid);
+  if (!sh) {
+    if (!cbShareBracket(cid, eid)) return res.status(404).json({ error: 'no_bracket', message: '공유할 대진이 없어요' });
+    sh = { token: crypto.randomBytes(9).toString('base64url') };
+    db.prepare('INSERT INTO cb_shares (token,club_id,event_id,created_by,created_at) VALUES (?,?,?,?,?)')
+      .run(sh.token, cid, eid, req.uid, Date.now());
+  }
+  const at = Date.now();
+  db.prepare('UPDATE cb_shares SET sent_b_at=? WHERE token=?').run(at, sh.token);
+  res.json({ ok: true, sent_at: at });
 });
 const cbH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* 대진 → 공개 페이지에 쓸 값. 순위는 앱(cb2Stats)과 같은 규칙 — 승 3점 · 무 1점, 같으면 득실 · 득점 */
@@ -12231,6 +12254,23 @@ ${pre ? '' : `<section class="card" id="rank"><h2>${live ? '지금 순위' : '�
   if(/[?&]me=1/.test(location.search)) document.getElementById('me').scrollIntoView();
   var ua=navigator.userAgent||'', a=document.getElementById('app'), ios=${JSON.stringify(o.ios || '')}, and=${JSON.stringify(o.android || '')};
   if(/iPhone|iPad|iPod/i.test(ua) && ios) a.href=ios; else if(/Android/i.test(ua) && and) a.href=and;
+  /* 12/04(1204g) 앱이 있으면 앱의 그 모임 대진 화면으로 — matsu://ev?ev=&c=&bk=1&r=토큰(&me=1).
+     안드로이드는 intent(앱이 없으면 이 페이지 ?web=1 로 돌아온다) · 아이폰은 카카오톡 안에서만 저절로(사파리는 주소 오류 창이 떠서 단추로).
+     앱이 없으면 이 페이지가 그대로 대진을 보여 준다. 한 번 시도하면 이 창에서는 다시 하지 않는다 */
+  var EV=${+o.ev || 0}, CID=${+o.cid || 0}, isI=/iPhone|iPad|iPod/i.test(ua), isA=/Android/i.test(ua);
+  function appPath(){ return 'ev?ev='+EV+'&c='+CID+'&bk=1&r='+${JSON.stringify(o.token)}+(/[?&]me=1/.test(location.search)?'&me=1':''); }
+  function openApp(){
+    if(isA){ var fb=location.href.split('#')[0]; fb+=(fb.indexOf('?')<0?'?':'&')+'web=1';
+      location.href='intent://'+appPath()+'#Intent;scheme=matsu;package=app.matsu;S.browser_fallback_url='+encodeURIComponent(fb)+';end'; return; }
+    location.href='matsu://'+appPath();
+  }
+  if(CID && (isI||isA)){
+    a.textContent='앱에서 이 대진 보기';
+    a.onclick=function(e){ e.preventDefault(); var t=Date.now(); openApp();
+      setTimeout(function(){ if(!document.hidden && Date.now()-t<2600) location.href=isI?ios:and; }, 1800); };
+    var tried=''; try{ tried=sessionStorage.getItem('matsu_r_try_'+${JSON.stringify(o.token)}); sessionStorage.setItem('matsu_r_try_'+${JSON.stringify(o.token)}, '1'); }catch(e){}
+    if(!tried && !/[?&]web=1/.test(location.search) && (isA || /KAKAOTALK/i.test(ua))) openApp();
+  }
 })();
 </script></body></html>`;
 }
@@ -12262,7 +12302,7 @@ app.get('/r/:t', (req, res) => {
   res.set('Cache-Control', 'no-cache');
   res.type('html').send(cbShareHTML(view, {
     token, base, img: useB ? `${base}/r/${token}.png?k=b&v=${sh.img_b_at}` : (sh.img_at ? `${base}/r/${token}.png?v=${sh.img_at}` : ''),
-    imgW: sz ? sz.w : 0, imgH: sz ? sz.h : 0, mark: cbMarkSymbol(),
+    imgW: sz ? sz.w : 0, imgH: sz ? sz.h : 0, mark: cbMarkSymbol(), ev: sh.event_id || 0, cid: sh.club_id,
     ios: process.env.IOS_APP_URL || 'https://apps.apple.com/kr/app/id6793127517', android: process.env.ANDROID_APP_URL || 'https://play.google.com/store/apps/details?id=app.matsu' }));
 });
 /* ── 대진 결과 공유 끝 ── */
@@ -12273,6 +12313,9 @@ app.get('/r/:t', (req, res) => {
    그림은 앱이 그려 올린 PNG(2:1) — 없으면 그림 없이 제목 · 설명만. 몇 번 열렸는지만 센다(누가 열었는지는 모른다). */
 db.exec(`CREATE TABLE IF NOT EXISTS om_invites (
   code TEXT PRIMARY KEY, match_id INTEGER NOT NULL, user_id INTEGER, created_at BIGINT, img_at BIGINT, opens INTEGER DEFAULT 0)`);
+/* 12/06(1206f) 친구 부르기를 제때 — 초대장을 카톡으로 보낸 때(sent_at). 매치 화면이 <오후 h:mm에 알렸어요 · 다시 보내기>로 바뀐다 */
+try { db.exec('ALTER TABLE om_invites ADD COLUMN sent_at BIGINT'); } catch (e) { /* 이미 있음 */ }
+try { db.exec('CREATE INDEX IF NOT EXISTS om_invites_mu ON om_invites(match_id, user_id)'); } catch (e) {}
 const OM_INV_MAX = 2.5 * 1024 * 1024;
 /* 쌓이지 않게 (10/29) — 한 사람이 하루에 새로 만드는 초대장은 30장까지(넘으면 그 매치의 마지막 초대장을 다시 준다).
    끝난 지 7일 지난 매치 · 취소된 지 7일 지난 매치 · 지워진 매치의 초대장 그림은 지운다(링크는 남아 매치로 간다). */
@@ -12337,6 +12380,16 @@ app.post('/open-matches/:id/invites', auth, limitWrite, (req, res) => {
   }
   db.prepare('INSERT INTO om_invites (code,match_id,user_id,created_at,img_at) VALUES (?,?,?,?,?)').run(code, m.id, req.uid, Date.now(), img_at);
   res.json({ ok: true, code, url: '/i/' + code, img: img_at ? `/i/${code}.png?v=${img_at}` : '' });
+});
+/* 12/06(1206f) — 초대장을 보냈다고 적는다. 내가 만든 이 매치의 초대장만(코드를 주면 그 초대장 · 없으면 마지막 것) · 보낸 때는 본인에게만 내려간다(omView my_inv_sent_at) */
+app.post('/open-matches/:id/invites/sent', auth, limitWrite, (req, res) => {
+  const mid = +req.params.id, code = String((req.body || {}).code || '');
+  const row = (/^[A-Za-z0-9_-]{6,20}$/.test(code) && db.prepare('SELECT code FROM om_invites WHERE code=? AND match_id=? AND user_id=?').get(code, mid, req.uid))
+    || db.prepare('SELECT code FROM om_invites WHERE match_id=? AND user_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1').get(mid, req.uid);
+  if (!row) return res.status(404).json({ error: 'not_found' });
+  const t = Date.now();
+  db.prepare('UPDATE om_invites SET sent_at=? WHERE code=?').run(t, row.code);
+  res.json({ ok: true, sent_at: t });
 });
 function omInvMissing() {
   return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -13598,8 +13651,29 @@ function remindOpenMatchPlayers(nowMs) {
       n++;
     });
   });
+  /* ③ 12/06(1206f) 모집 마감이 OM_DL_NUDGE_H(3)시간 안으로 다가왔는데 아직 최소 인원이 안 됐으면 — 신청한 사람 · 호스트에게 한 번.
+     <N명 더 오면 확정돼요 · 친구를 불러 보세요>. 밤(22시 ~ 8시)에는 보내지 않고, 연 지 한 시간이 안 된 매치와 마감 20분 안쪽은 건너뛴다.
+     안 모이면 자동 취소되는 매치라 — 초대장을 다시 꺼낼 때를 알려 준다(매치 화면 맨 위에도 남은 시간이 뜬다). */
+  if (hourK >= 8 && hourK < 22) {
+    db.prepare(`SELECT * FROM open_matches WHERE status='open' AND close_at IS NOT NULL AND close_at > ? AND close_at <= ?`)
+      .all(omKst(t + 20 * 60e3), omKst(t + OM_DL_NUDGE_H * 3600e3)).forEach(m => {
+        const cnt = db.prepare('SELECT COUNT(*) n FROM open_match_joins WHERE match_id=?').get(m.id).n;
+        const need = Math.max(0, omMinCount(m) - cnt);
+        if (!need) return;
+        const born = (c => !c ? 0 : c > 1e11 ? c : c * 1000)(+m.created_at || 0);
+        if (born && t - born < 3600e3) return;
+        const hm = String(m.close_at).slice(11, 16);
+        who(m).forEach(uid => {
+          if (!onceOnly('om_dl', `${m.id}:${uid}`)) return;
+          sendPush(uid, { icon: '⏰', title: `${need}명 더 오면 확정돼요`, link: `match:${m.id}`,
+            body: `${m.loc || ''} · ${omWhenKo(m)} · ${hm} 마감 · 친구를 불러 보세요` });
+          n++;
+        });
+      });
+  }
   return n;
 }
+const OM_DL_NUDGE_H = 3;
 if (process.env.REMINDERS !== 'off') {
   const omTick = () => { try { remindOpenMatchPlayers(); } catch (e) { console.error('om remind', e.message); }
     try { omHostReviewNudge(); } catch (e) { console.error('om hrv nudge', e.message); }
