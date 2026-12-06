@@ -1178,6 +1178,412 @@
   html:not(.pcom):not(.pcclub):not(.pcme):not(.pchc):not(.pcgen) #ov > #sheet.sheet:has(> #cb2b.cbx) .cbx-mini{ top:calc(-14px - env(safe-area-inset-top,0px)) }
   html:not(.pcom):not(.pcclub):not(.pcme):not(.pchc):not(.pcgen) #ov > #sheet.sheet:has(> #cb2b.cbx) .cbx-mini > div{ height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);box-sizing:border-box }
   html:not(.pcom):not(.pcclub):not(.pcme):not(.pchc):not(.pcgen) #ov > #sheet.sheet:has(> .kpg){ padding:0 20px !important }
+  /* 12/06(1206a) 흑백전 · 직접 짜기 — 대표님 시안(팀 카드 · 표 · 선수 칩 · 점수판 · 결과) */
+  .hbt{ display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;font-size:12px;font-weight:800;font-style:normal;line-height:1;flex:none }
+  .hbt.b{ background:#191f28;color:#fff }
+  .hbt.w{ background:#fff;color:#191f28;box-shadow:inset 0 0 0 1.5px #191f28 }
+  .hbt.lg{ width:28px;height:28px;border-radius:8px;font-size:15px }
+  .tbx-f{ flex:none;margin-left:4px;font-size:12px;font-weight:700;color:#c2185b }
+  .tbx-pg{ display:flex;align-items:center;gap:16px;margin:24px 0 4px }
+  .tbx-pg .b{ flex:1;height:8px;border-radius:4px;background:#f2f4f6;overflow:hidden }
+  .tbx-pg .b i{ display:block;height:100%;border-radius:4px;background:#4e5968;transition:width .2s }
+  .tbx-pg span{ flex:none;font-size:13px;font-weight:700;color:#191f28;font-variant-numeric:tabular-nums }
+  .tbx-pg.ok .b i{ background:#00b884 }
+  .tbx-pg.ok span{ color:#0a8f6a }
+  .tbx-rd{ padding:20px 0 16px;border-top:1px solid #f2f4f6 }
+  .tbx-rd.first{ border-top:0 }
+  .tbx-rh{ display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 12px }
+  .tbx-rh b{ flex:none;font-size:17px;font-weight:700;line-height:24px }
+  .tbx-rh span{ font-size:13px;line-height:20px;color:#636e7c;text-align:right;word-break:keep-all }
+  .tbx-row{ display:grid;align-items:center;gap:8px;margin-top:8px }
+  .tbx-rh + .tbx-row{ margin-top:0 }
+  .tbx-row.r4{ gap:4px }
+  .tbx-row.r4 .tbx-st{ padding:0 2px;letter-spacing:-.05em }
+  .tbx-row.r4 .tbx-f{ margin-left:2px }
+  .tbx-lb{ min-width:0;font-size:15px;font-weight:700;line-height:20px;color:#4e5968;white-space:nowrap }
+  .tbx-lb small{ display:block;font-size:12px;font-weight:500;line-height:18px;color:#636e7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  .tbx-vs{ font-size:13px;font-weight:600;color:#636e7c;text-align:center }
+  .tbx-st{ display:flex;align-items:center;justify-content:center;min-width:0;height:44px;padding:0 4px;box-sizing:border-box;border:0;border-radius:12px;background:#f2f4f6;
+    color:#191f28;font-size:15px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;cursor:pointer }
+  .tbx-st .n{ min-width:0;overflow:hidden;text-overflow:ellipsis }
+  .tbx-st.e{ background:#fff;border:1.5px dashed #c9ced4;color:#636e7c;font-size:13px;font-weight:500 }
+  .tbx-st.act{ background:#fff0e8;border:2px solid #f1631a;color:#c2410c }
+  .tbx-st.bad{ background:#fff0f1;border:2px solid #f04452;color:#e42939 }
+  .tbx-st.bad .tbx-f{ color:#e42939 }
+  .tbx-st.lk{ color:#636e7c;cursor:default }
+  .tbx-hid{ display:flex;align-items:center;justify-content:center;gap:4px;height:44px;box-sizing:border-box;border-radius:12px;box-shadow:inset 0 0 0 1px #e5e8eb;font-size:13px;font-weight:600;color:#636e7c;white-space:nowrap }
+  .tbx-err{ display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;font-weight:600;line-height:20px;color:#e42939;word-break:keep-all }
+  .tbx-err svg{ flex:none }
+  .tbx-note{ margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#f2f4f6;font-size:13px;line-height:20px;color:#4e5968;word-break:keep-all }
+  .tbx-dock{ position:sticky;bottom:0;z-index:5;margin:8px -20px 0;padding:20px 20px calc(16px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.08) }
+  .tbx-dh{ display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;line-height:22px;color:#4e5968;word-break:keep-all }
+  .tbx-dh b{ color:#191f28;font-weight:700 }
+  .tbx-dh.ok{ color:#0a8f6a;font-weight:700 }
+  .tbx-dh svg{ flex:none }
+  .tbx-tray{ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:196px;overflow-y:auto;overscroll-behavior:contain }
+  .tbx-tray.c3{ grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .tbx-chip{ min-width:0;min-height:56px;padding:8px 10px;box-sizing:border-box;border:0;border-radius:16px;background:#f2f4f6;color:#191f28;text-align:left;cursor:pointer }
+  .tbx-chip b{ display:flex;align-items:center;font-size:15px;font-weight:700;line-height:22px;white-space:nowrap;overflow:hidden }
+  .tbx-chip b .n{ min-width:0;overflow:hidden;text-overflow:ellipsis }
+  .tbx-chip .c{ display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:4px }
+  .tbx-chip u{ text-decoration:none;font-size:13px;color:#636e7c;font-variant-numeric:tabular-nums }
+  .tbx-d{ display:flex;gap:4px }
+  .tbx-d i{ width:8px;height:4px;border-radius:2px;background:#d1d6db }
+  .tbx-d i.on{ background:#4e5968 }
+  .tbx-chip.full{ background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  .tbx-chip.full b{ color:#636e7c }
+  .tbx-chip.full .tbx-d i.on{ background:#00b884 }
+  .tbx-chip.pick{ background:#fff0e8;box-shadow:inset 0 0 0 2px #f1631a }
+  .tbx-bt{ display:flex;gap:8px;margin-top:16px }
+  .tbx-bt button{ min-height:56px;padding:0 12px;border-radius:16px;font-size:17px;font-weight:700;cursor:pointer }
+  .tbx-bt .gh{ flex:1;border:1px solid #e5e8eb;background:#fff;color:#191f28 }
+  .tbx-bt .gh.dim{ color:#636e7c }
+  .tbx-bt .go{ flex:1.3;border:0;background:#f1631a;color:#fff }
+  .tbx-bt .go.off{ background:#e5e8eb;color:#636e7c }
+  .kpg .hbo-t{ display:flex;align-items:center;gap:8px }
+  /* 흑백전 팀 나누기 */
+  .hbx-cmp{ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:24px 0 0 }
+  .hbx-cmp .t{ min-width:0;padding:16px;box-sizing:border-box;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  .hbx-cmp .t.b{ background:#191f28;color:#fff;box-shadow:none }
+  .hbx-cmp .t.b .hbt{ box-shadow:inset 0 0 0 1.5px #fff }
+  .hbx-cmp .t b{ display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;line-height:24px }
+  .hbx-cmp .t span{ display:block;margin-top:4px;font-size:13px;line-height:20px;color:#4e5968;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  .hbx-cmp .t.b span{ color:rgba(255,255,255,.78) }
+  .hbx-bal{ display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px;line-height:22px;color:#4e5968 }
+  .hbx-bal svg{ flex:none;color:#636e7c }
+  .hbx-bal b{ font-weight:700;color:#191f28 }
+  .hbx-bal.ok svg,.hbx-bal.ok b{ color:#0a8f6a }
+  .hbx-bal.far svg,.hbx-bal.far b{ color:#c2410c }
+  .hbx-lists{ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0 }
+  .hbx-pl{ display:flex;align-items:center;gap:8px;width:100%;height:48px;margin:0 0 8px;padding:0 12px;box-sizing:border-box;border:0;border-radius:12px;background:#f2f4f6;
+    color:#191f28;font-size:17px;font-weight:600;text-align:left;cursor:pointer }
+  .hbx-pl .n{ min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+  .hbx-pl .tbx-f{ margin-left:0 }
+  .hbx-pl .g{ margin-left:auto;font-size:13px;font-weight:500;color:#636e7c }
+  .hbx-pl.sel{ background:#fff0e8;box-shadow:inset 0 0 0 2px #f1631a;color:#c2410c;font-weight:700 }
+  .hbx-pl.sel .g{ color:#c2410c }
+  .hbx-lg{ display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13px;line-height:20px;color:#636e7c;word-break:keep-all }
+  .hbx-ft{ position:sticky;bottom:0;z-index:5;margin:16px -20px 0;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #f2f4f6 }
+  .hbx-bar{ display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 8px 8px 16px;border-radius:16px;background:#fff0e8;font-size:15px;line-height:22px;color:#191f28 }
+  .hbx-bar > span{ flex:1;min-width:0;display:flex;align-items:center;gap:8px;word-break:keep-all }
+  .hbx-bar > span svg{ flex:none;color:#c2410c }
+  .hbx-bar b{ font-weight:700 }
+  .hbx-bar button{ flex:none;min-height:44px;padding:0 16px;border:1.5px solid #f1631a;border-radius:12px;background:#fff;color:#c2410c;font-size:15px;font-weight:700;cursor:pointer }
+  .hbx-ft .r{ display:flex;gap:8px }
+  .hbx-ft .r button{ min-height:56px;border-radius:16px;font-size:17px;font-weight:700;cursor:pointer }
+  .hbx-ft .r .gh{ flex:1;border:1px solid #e5e8eb;background:#fff;color:#191f28 }
+  .hbx-ft .r .go{ flex:1.7;border:0;background:#f1631a;color:#fff }
+  /* 흑백전 오더를 기다리는 화면 */
+  .hbw-s{ margin:4px 0 0;font-size:15px;line-height:22px;color:#4e5968;word-break:keep-all }
+  .hbw-t{ margin:12px 0 0;padding:16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  .hbw-t.b{ background:#191f28;color:#fff;box-shadow:none }
+  .hbw-t.b .hbt{ box-shadow:inset 0 0 0 1.5px #fff }
+  .hbw-t .h{ display:flex;align-items:center;justify-content:space-between;gap:8px }
+  .hbw-t .h b{ display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700 }
+  .hbw-t .h span{ font-size:13px;font-weight:600;color:#636e7c }
+  .hbw-t.b .h span{ color:rgba(255,255,255,.72) }
+  .hbw-t .h span.ok{ color:#0a8f6a }
+  .hbw-t.b .h span.ok{ color:#5fdb9b }
+  .hbw-t .m{ display:flex;flex-wrap:wrap;gap:8px;margin-top:12px }
+  .hbw-t .m span{ display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border-radius:10px;background:#f2f4f6;font-size:15px;font-weight:600 }
+  .hbw-t.b .m span{ background:rgba(255,255,255,.12) }
+  .hbw-t .m .tbx-f{ margin-left:0 }
+  .hbw-t.b .m .tbx-f{ color:#ff9ac0 }
+  .hbw-a{ display:flex;gap:8px;margin:16px 0 0 }
+  .hbw-a button{ flex:1;min-height:52px;border-radius:16px;font-size:17px;font-weight:700;cursor:pointer }
+  .hbw-a .go{ border:0;background:#f1631a;color:#fff }
+  .hbw-a .gh{ border:1px solid #e5e8eb;background:#fff;color:#191f28 }
+  .hbw-n{ margin:8px 0 0;font-size:13px;line-height:20px;color:#636e7c;word-break:keep-all }
+  /* 흑백전 경기 중 — 점수판 · 내 경기 · 게임 줄 */
+  .hbb{ margin:16px 0 0;padding:16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  .hbb .top{ display:flex;align-items:center;gap:8px }
+  .hbb .sd{ flex:1;min-width:0 }
+  .hbb .sd b{ display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;line-height:24px;white-space:nowrap }
+  .hbb .sd.r{ text-align:right }
+  .hbb .sd.r b{ justify-content:flex-end }
+  .hbb .sd > span{ display:block;margin-top:4px;font-size:13px;line-height:20px;color:#636e7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  .hbb .mine{ flex:none;font-size:12px;font-weight:700;line-height:20px;padding:0 8px;border-radius:999px;background:#fff0e8;color:#c2410c }
+  .hbb .num{ display:flex;align-items:center;gap:8px;font-size:38px;font-weight:800;line-height:44px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#191f28 }
+  .hbb .num em{ font-style:normal;font-size:24px;color:#c9ced4 }
+  .hbb .track{ display:grid;gap:4px;margin-top:16px }
+  .hbb .track i{ height:8px;border-radius:4px;background:#f2f4f6 }
+  .hbb .track i.b{ background:#191f28 }
+  .hbb .track i.w{ background:#fff;box-shadow:inset 0 0 0 1.5px #191f28 }
+  .hbb .cap{ display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;line-height:20px;color:#4e5968 }
+  .hbb .cap b{ color:#191f28 }
+  .hbm{ margin:12px 0 0;padding:16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  .hbm .k{ display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;line-height:22px;color:#4e5968 }
+  .hbm .k b{ color:#191f28;font-weight:700 }
+  .hbm .k em{ flex:none;font-style:normal;font-size:13px;font-weight:700;line-height:20px;padding:4px 8px;border-radius:8px;background:#f2f4f6;color:#4e5968 }
+  .hbm .m{ display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0;font-size:17px;font-weight:700;line-height:24px }
+  .hbm .m > span{ display:flex;align-items:center;gap:8px;min-width:0 }
+  .hbm .m i{ flex:none;font-style:normal;font-size:13px;font-weight:600;color:#636e7c }
+  .hbm .go{ width:100%;min-height:52px;margin-top:16px;border:0;border-radius:16px;background:#f1631a;color:#fff;font-size:17px;font-weight:700;cursor:pointer }
+  .hbg-r{ margin:24px 0 8px;font-size:15px;font-weight:700;color:#4e5968 }
+  .hbg{ display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);align-items:stretch;width:100%;min-height:68px;margin:0 0 8px;padding:0;box-sizing:border-box;border:0;
+    border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb;overflow:hidden;text-align:left;color:inherit;cursor:pointer }
+  .hbg .s{ display:flex;flex-direction:column;justify-content:center;min-width:0;padding:8px 16px;font-size:15px;font-weight:500;line-height:22px;color:#636e7c;word-break:keep-all }
+  .hbg .s.r{ text-align:right }
+  .hbg .s.win{ background:#f2f4f6;color:#191f28;font-weight:700 }
+  .hbg .sc{ display:flex;flex-direction:column;align-items:center;justify-content:center }
+  .hbg .sc b{ font-size:20px;font-weight:800;line-height:28px;font-variant-numeric:tabular-nums;color:#191f28 }
+  .hbg .sc b i{ font-style:normal;margin:0 4px;color:#c9ced4 }
+  .hbg .sc b .lo{ color:#9aa1a9 }
+  .hbg .sc > span{ font-size:12px;line-height:18px;color:#636e7c }
+  .hbg .sc b.lv{ font-size:15px;color:#c2410c }
+  .hbg .sc b.wt{ font-size:15px;color:#636e7c }
+  .hbg.live{ box-shadow:inset 0 0 0 2px #f1631a }
+  /* 흑백전 결과 */
+  .hbr{ margin:16px 0 0;padding:20px 16px 24px;border-radius:24px;background:#f2f4f6;text-align:center }
+  .hbr .cbw-cup{ height:124px }
+  .hbr .cbw-cup::before,.hbr .cbw-cup::after{ display:none }
+  .hbr .cbw-cup img{ height:120px }
+  .hbr h2{ margin:12px 0 0;font-size:28px;font-weight:800;line-height:36px;letter-spacing:-.04em;color:#191f28 }
+  .hbr .fs{ display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;font-size:38px;font-weight:800;line-height:44px;font-variant-numeric:tabular-nums;color:#191f28 }
+  .hbr .fs em{ font-style:normal;font-size:24px;color:#c9ced4 }
+  .hbr p{ margin:8px 0 0;font-size:15px;line-height:22px;color:#4e5968 }
+  .hbr .tr{ display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto;border-radius:20px;background:#636e7c }
+  .hbs{ display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 0;border-radius:20px;background:#f2f4f6 }
+  .hbs div{ padding:16px 0;text-align:center }
+  .hbs b{ display:block;font-size:24px;font-weight:800;line-height:32px;font-variant-numeric:tabular-nums;white-space:nowrap }
+  .hbs span{ font-size:13px;color:#636e7c }
+  .hbp-h{ display:flex;align-items:center;justify-content:space-between;margin:24px 0 4px }
+  .hbp-h b{ font-size:17px;font-weight:700 }
+  .hbp-h button{ min-height:44px;padding:0;border:0;background:none;font-size:15px;color:#4e5968;cursor:pointer }
+  .hbp{ display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #f2f4f6 }
+  .hbp .n{ display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:50%;background:#f2f4f6;color:#4e5968;font-size:13px;font-weight:800 }
+  .hbp .n.g{ background:#fff0e8;color:#c2410c }
+  .hbp b{ min-width:0;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+  .hbp .r{ margin-left:auto;flex:none;font-size:15px;color:#4e5968 }
+  .hbr-ft{ position:sticky;bottom:0;z-index:4;margin:16px -22px 0;padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #f2f4f6 }
+  .hbr-go{ display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:16px;background:#f1631a;color:#fff;font-size:17px;font-weight:700;cursor:pointer }
+  .cbg .tm .nm.ca{ color:#191f28 }
+  /* 12/06(1206a) 대진 화면 — 대표님 시안(머리 큰 제목 · 공유 · 운영진 한 줄 · 회색 내 경기 카드 · 알약 탭 · 회색 칸) */
+  .cbv2 .cbhd .sh{ position:relative;flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px;border:1px solid #e5e8eb;border-radius:999px;background:#fff;
+    color:#191f28;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer }
+  .cbv2 .cbhd .sh::after{ content:'';position:absolute;inset:-4px 0 }
+  .cbv2 .cbhd .sh svg{ width:18px;height:18px }
+  #cb2v:not(.pcv) > .cbhd{ display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;column-gap:8px;margin:-4px 0 16px }
+  #cb2v:not(.pcv) > .cbhd .bk{ grid-column:1;grid-row:1;width:44px;height:44px;margin-left:-10px }
+  #cb2v:not(.pcv) > .cbhd .c{ grid-column:1 / -1;grid-row:2;padding-top:8px }
+  #cb2v:not(.pcv) > .cbhd h3{ font-size:28px;font-weight:700;line-height:36px;letter-spacing:-.04em;white-space:normal;word-break:keep-all }
+  #cb2v:not(.pcv) > .cbhd .c span{ font-size:15px;line-height:22px;color:#636e7c;margin-top:4px }
+  #cb2v:not(.pcv) > .cbhd .sh{ grid-column:3;grid-row:1 }
+  #cb2v:not(.pcv) > .cbhd .ed,#cb2v:not(.pcv) > .cbhd .mo{ grid-column:4;grid-row:1 }
+  #cb2v:not(.pcv) > .cbhd .mo{ width:44px;height:44px;color:#191f28 }
+  .cbsh{ display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 12px 12px 16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  .cbsh .tx{ flex:1;min-width:0 }
+  .cbsh .tx b{ display:block;font-size:17px;font-weight:700;line-height:24px;color:#191f28 }
+  .cbsh .tx span{ display:block;font-size:13px;line-height:20px;color:#636e7c }
+  .cbsh button{ flex:none;min-height:44px;padding:0 20px;border:0;border-radius:12px;background:#fff0e8;color:#c2410c;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer }
+  .cbsh.sent .ck{ flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#e6f6f0;color:#0a8f6a }
+  .cbsh.sent .ck svg{ width:16px;height:16px }
+  .cbsh.sent .tx{ font-size:15px;line-height:22px;color:#191f28 }
+  .cbsh.sent button{ padding:0 16px;border:1px solid #e5e8eb;background:#fff;color:#191f28 }
+  #cb2v .cbk.soft{ background:#f2f4f6;color:#191f28 }
+  #cb2v .cbk.soft .lb .t{ color:#4e5968 }
+  #cb2v .cbk.soft .m{ color:#4e5968 }
+  #cb2v .cbmy{ background:#f2f4f6;border-radius:20px;padding:16px 20px }
+  #cb2v .cbmy .c b{ font-size:20px;font-weight:700;letter-spacing:-.04em;line-height:28px }
+  #cb2v .cbmy .c span{ font-size:15px;line-height:22px;color:#4e5968 }
+  #cb2v .cbmy.res .c small{ font-size:13px;color:#4e5968 }
+  #cb2v .cbmy .go{ color:#c2410c }
+  #cb2v.cbv2 .rtcts{ gap:8px;background:transparent;border-radius:0;padding:0;margin:16px 0 12px }
+  #cb2v.cbv2 .rtcts>div{ min-height:56px;border-radius:16px;background:#f2f4f6;color:#4e5968;gap:0 }
+  #cb2v.cbv2 .rtcts>div.on{ background:#fff0e8;color:#c2410c;box-shadow:inset 0 0 0 2px #f1631a }
+  #cb2v.cbv2 .rtcts .t{ font-size:17px;font-weight:700;line-height:24px }
+  #cb2v.cbv2 .rtcts .s{ font-size:13px;line-height:20px }
+  #cb2v.cbv2 .rtcts>div.on .s{ color:#c2410c }
+  #cb2v.cbv2 .cbwide th{ font-size:17px;font-weight:700;color:#4e5968 }
+  #cb2v.cbv2 .cbwide td:not(.r){ font-size:15px;font-weight:600 }
+  #cb2v.cbv2 .cbwide td:not(.r):not(.on):not(.dn):not(.no):not(.bad):not(.away):not(.mvcell){ background:#f2f4f6;box-shadow:none;color:#191f28 }
+  #cb2v.cbv2 .cbwide td:not(.r):not(.on):not(.dn):not(.no):not(.bad):not(.away):not(.mvcell) em{ font-size:13px;font-weight:500;color:#636e7c }
+  #cb2v.cbv2 .cbwide td.r{ font-size:17px;font-weight:700;color:#636e7c }
+  #cb2v.cbv2 .cbwide td.dn{ background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb;color:#4e5968 }
+  #cb2v.cbv2 .cbwide td.dn em{ color:#191f28 }
+  #cb2v.cbv2 .cbwide td.no{ background:#fafbfc;color:#636e7c }
+  /* 발행하자마자 — 대진이 나왔어요 */
+  .bks-pub{ display:flex;align-items:center;gap:16px;margin:4px 0 0 }
+  .bks-pub .ck{ flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#e6f6f0;color:#0a8f6a }
+  .bks-pub .ck svg{ width:26px;height:26px }
+  .bks-pub h3{ margin:0;font-size:24px;font-weight:700;line-height:32px;letter-spacing:-.04em;color:#191f28 }
+  .bks-pub p{ margin:4px 0 0;font-size:13px;line-height:20px;color:#636e7c;word-break:keep-all }
+  .cbrs.bks .bks-go svg{ width:20px;height:20px;margin-right:8px;vertical-align:-4px }
+  .cbrs.bks .bks-w{ display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:8px;border:1px solid #e5e8eb;border-radius:16px;background:#fff;
+    color:#191f28;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer }
+  .cbrs.bks .bks-later{ display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:#636e7c;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer }
+  /* 12/06(1206a) 직접 짜기 — 방식 카드 <새로> */
+  .cbx-new{ display:inline-flex;align-items:center;margin-left:4px;padding:0 8px;border-radius:999px;background:#f1631a;color:#fff;font-size:12px;font-weight:700;font-style:normal;line-height:20px;vertical-align:3px }
+  /* 12/06(1206b · 1206f) 새로운 버전이 나왔어요 카드(시안 C 모양) */
+  .wnov{ position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:20px 24px;box-sizing:border-box;background:rgba(18,23,29,0);transition:background .2s }
+  .wnov.on{ background:rgba(18,23,29,.45) }
+  .wnx{ width:100%;max-width:345px;max-height:100%;overflow-y:auto;box-sizing:border-box;padding:28px 20px 20px;border-radius:28px;background:#fff;text-align:center;
+    box-shadow:0 16px 48px rgba(0,0,0,.2);opacity:0;transform:scale(.96);transition:opacity .2s,transform .2s }
+  .wnov.on .wnx{ opacity:1;transform:none }
+  .wnx .mk{ display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto;border-radius:16px;background:#fff0e8 }
+  .wnx .mk svg{ width:40px;height:34px }
+  .wnx .ver{ display:inline-flex;margin-top:16px;padding:0 12px;border-radius:999px;background:#fff0e8;color:#c2410c;font-size:13px;font-weight:700;line-height:24px }
+  .wnx h3{ margin:8px 0 0;font-size:24px;font-weight:700;line-height:32px;letter-spacing:-.04em;color:#191f28 }
+  .wnx .ok{ display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:56px;margin-top:24px;border:0;border-radius:16px;background:#f1631a;color:#fff;font-size:17px;font-weight:700;font-family:inherit;text-decoration:none;cursor:pointer }
+  /* 12/06(1206c) 운영진 도구 — 대표님 시안(네 묶음 아이콘 판) */
+  .opz.opg{ padding-bottom:24px }
+  .opg-s{ margin:24px 0 0 }
+  .opg-s:first-child{ margin-top:8px }
+  .opg-s h4{ margin:0 0 12px;font-size:15px;font-weight:600;line-height:22px;color:#4e5968 }
+  .opg-g{ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:20px;column-gap:4px }
+  .opg-t{ display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0;border:0;background:none;color:#191f28;font-family:inherit;cursor:pointer }
+  .opg-t .ic{ position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#f2f4f6 }
+  .opg-t .ic svg{ width:32px;height:32px }
+  .opg-t .ic em{ position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#f1631a;color:#fff;
+    font-size:12px;font-weight:700;font-style:normal;line-height:20px;text-align:center;box-shadow:0 0 0 2px #fff }
+  .opg-t b{ max-width:100%;font-size:13px;font-weight:500;line-height:18px;text-align:center;word-break:keep-all }
+  .opg-t:active .ic{ background:#e5e8eb }
+  /* 12/06(1206f) 친구 부르기를 제때 — 신청했어요의 초대장 칸 · 마감 띠 · 호스트 단추(보냄) */
+  .omp-done.inv .hero{ margin:0 0 12px }
+  .omp-done .okx{ display:block;width:100%;max-width:175px;margin:-8px auto -8px }
+  .omp-done .okx svg{ display:block;width:100%;height:auto;overflow:visible }
+  .omp-done .okx .cr,.omp-done .okx .cf{ transform-box:fill-box;transform-origin:50% 50% }
+  .omp-done .okx .cr{ animation:omOkPop .45s cubic-bezier(.2,.9,.3,1.2) both }
+  .omp-done .okx .cf{ animation:omCfPop .5s .15s ease-out both }
+  .omp-done .okx + h3{ margin-top:12px }
+  @keyframes omOkPop{ 0%{transform:scale(.6);opacity:0} 100%{transform:scale(1);opacity:1} }
+  @keyframes omCfPop{ 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+  @media (prefers-reduced-motion:reduce){ .omp-done .okx .cr,.omp-done .okx .cf{ animation:none } }
+  .omp-inv{ display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:20px;background:#fff0e8;cursor:pointer }
+  .omp-inv .ic{ flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center }
+  .omp-inv .ic img{ display:block;width:64px;height:64px;object-fit:contain }
+  .omp-inv .c{ flex:1;min-width:0 }
+  .omp-inv .c b{ display:block;font-size:17px;font-weight:700;letter-spacing:-.03em;line-height:24px;color:#191f28;word-break:keep-all }
+  .omp-inv .c span{ display:block;margin-top:4px;font-size:13px;line-height:20px;color:#4e5968;word-break:keep-all }
+  .omp-done .ft{ position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:12px;margin:0 -20px calc(-24px - env(safe-area-inset-bottom,0px));padding:8px 20px calc(24px + env(safe-area-inset-bottom,0px));background:#fff }
+  .omp-done .lk{ display:flex;justify-content:center;gap:24px }
+  .omp-done .lk a{ display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:#4e5968;text-decoration:underline;text-underline-offset:3px;cursor:pointer }
+  .omdl{ display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:16px;border-radius:20px;background:#fff0e8;cursor:pointer }
+  .omdl > i{ flex:none;width:40px;height:40px;border-radius:50%;background:#fff;color:#f1631a;display:flex;align-items:center;justify-content:center }
+  .omdl .c{ flex:1;min-width:0 }
+  .omdl .c b{ display:block;font-size:15px;font-weight:700;line-height:22px;color:#191f28 }
+  .omdl .c span{ display:block;font-size:13px;line-height:20px;color:#4e5968 }
+  .omdl em{ flex:none;font-style:normal;font-size:15px;font-weight:700;color:#c2410c }
+  .omh-kt.dl .c span{ white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  .omh-kt.sent{ background:#f2f4f6;color:#191f28 }
+  .omh-kt.sent > i{ background:#fff;color:#0a8f6a }
+  .omh-kt.sent .c span{ color:#636e7c }
+  .omh-kt.sent em{ flex:none;font-style:normal;font-size:15px;font-weight:700;color:#c2410c }
+  /* 12/06(1206e) 직접 짜기 — 대표님 시안(라운드 회색 판 · 흰 칸 · 여자 분홍 · 쉬어요 N명 · 이름 + 게임 수) */
+  #frPage .tbx-pg .b i{ background:#333d4b }
+  #frPage .tbx-pg.ok .b i{ background:#00b884 }
+  #frPage .tbx-rd{ padding:24px 0 0;border-top:0 }
+  #frPage .tbx-rh{ align-items:center;margin:0 0 12px }
+  #frPage .tbx-rh b{ font-size:20px;line-height:28px }
+  #frPage .tbx-rh span{ font-size:15px;line-height:22px }
+  #frPage .frp{ padding:4px 12px;border-radius:24px;background:#f5f6f8 }
+  #frPage .tbx-row{ margin:0;padding:8px 0;gap:6px;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 22px minmax(0,1fr) minmax(0,1fr) }
+  #frPage .tbx-row + .tbx-row{ border-top:1px solid #e9ebef }
+  #frPage .tbx-lb{ font-size:15px;color:#4e5968 }
+  #frPage .tbx-lb small{ font-size:13px;line-height:18px }
+  #frPage .tbx-vs{ font-size:13px;font-weight:500 }
+  #frPage .tbx-st{ height:44px;padding:0 4px;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb;font-size:15px;font-weight:600;letter-spacing:-.03em }
+  #frPage .tbx-st.w{ background:#fde8f0;box-shadow:inset 0 0 0 1px #f6c7da }
+  #frPage .tbx-st.e{ background:transparent;box-shadow:none;border:1.5px dashed #c9ced4 }
+  #frPage .tbx-st.act{ background:#fff0e8;box-shadow:none;border:2px solid #f1631a;color:#c2410c }
+  #frPage .tbx-st.bad{ background:#fff0f1;box-shadow:none;border:2px solid #f04452;color:#e42939 }
+  #frPage .tbx-err{ margin:12px 4px 0 }
+  #frPage .frd{ padding-top:8px }
+  #frPage .frd-hdl{ display:flex;align-items:center;justify-content:center;width:100%;height:20px;margin:0 0 8px;padding:0;border:0;background:none;cursor:pointer }
+  #frPage .frd-hdl i{ display:block;width:36px;height:4px;border-radius:2px;background:#e5e8eb }
+  #frPage .tbx-dh{ justify-content:space-between }
+  #frPage .tbx-dh em{ flex:none;font-style:normal;font-size:13px;color:#636e7c }
+  #frPage .frd.shut .tbx-dh{ margin-bottom:0 }
+  #frPage .frt{ max-height:312px;margin-top:0 }
+  #frPage .frt .tbx-chip{ display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:48px;padding:0 12px;border-radius:14px }
+  #frPage .frt .tbx-chip .n{ min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:500 }
+  #frPage .frt .tbx-chip b{ flex:none;font-size:15px;font-weight:700;color:#4e5968;font-variant-numeric:tabular-nums }
+  #frPage .frt .tbx-chip.w{ background:#fde8f0 }
+  #frPage .frt .tbx-chip.full{ background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  #frPage .frt .tbx-chip.full.w{ background:#fff;box-shadow:inset 0 0 0 1px #f6c7da }
+  #frPage .frt .tbx-chip.full .n{ color:#636e7c }
+  #frPage .frt .tbx-chip.full b{ color:#0a8f6a }
+  #frPage .frt .tbx-chip.pick{ box-shadow:inset 0 0 0 2px #f1631a }
+  /* 12/06(1206i) 내 결과 카드(A) — 끝난 대진의 내 결과 칸 · 카드 창 */
+  #cb2v .cbmy.mcr{ flex-wrap:wrap }
+  #cb2v .mcr-g{ flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px }
+  #cb2v .mcr-g span{ display:flex;align-items:center;justify-content:center;gap:4px;height:36px;border-radius:12px;background:#fff;font-size:13px;font-weight:700;color:#191f28;font-variant-numeric:tabular-nums }
+  #cb2v .mcr-g span i{ font-style:normal;color:#c2410c }
+  #cb2v .mcr-g span.l,#cb2v .mcr-g span.l i,#cb2v .mcr-g span.d i{ color:#636e7c }
+  #cb2v .mcr-b{ flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:12px;border:0;border-radius:14px;background:#fff0e8;color:#c2410c;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer }
+  .mcrs .mcr-pv{ margin-top:20px;padding:20px 0;border-radius:20px;background:#f2f4f6;display:flex;justify-content:center }
+  .mcrs .mcr-pv img{ display:block;width:216px;height:270px;border-radius:14px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.12) }
+  .mcrs .mcr-pv img:not([src]){ visibility:hidden }
+  .mcrs .mcr-tg{ display:flex;align-items:center;gap:12px;min-height:56px;margin-top:8px;cursor:pointer }
+  .mcrs .mcr-tg .c{ flex:1;min-width:0 }
+  .mcrs .mcr-tg b{ display:block;font-size:15px;font-weight:600;color:#191f28 }
+  .mcrs .mcr-tg .c span{ display:block;font-size:13px;color:#636e7c;margin-top:2px }
+  .mcrs .mcr-tg input{ position:absolute;opacity:0;pointer-events:none }
+  .mcrs .mcr-tg i{ flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:#d5d9de;transition:background .15s }
+  .mcrs .mcr-tg i::after{ content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .15s }
+  .mcrs .mcr-tg input:checked + i{ background:#f1631a }
+  .mcrs .mcr-tg input:checked + i::after{ transform:translateX(20px) }
+  .mcrs .kk{ margin-top:8px }
+  .mcrs .row button{ display:flex;align-items:center;justify-content:center;gap:6px }
+  /* 12/06(1206h) 직접 짜기 — 대표님 시안(머리 오른쪽 게임 수 · 라운드 칸 · 한 라운드씩 · 지금 라운드에 든 사람은 흐리게 · 밸런스 확인) */
+  #frPage .frhd{ position:sticky;top:0;z-index:6;margin:0 -20px;padding:0 20px 8px;background:#fff }
+  #frPage .frhd .kpg-top{ position:relative;top:auto }
+  #frPage .frt0{ display:flex;align-items:center;justify-content:space-between;gap:12px }
+  #frPage .frt0 .kpg-t{ margin:8px 0 0 }
+  #frPage .frcn{ flex:none;margin-top:8px;font-size:15px;font-weight:700;color:#333d4b;font-variant-numeric:tabular-nums }
+  #frPage .frcn.ok{ color:#0a8f6a }
+  #frPage .frtb{ display:flex;gap:8px;margin-top:16px;overflow-x:auto;scrollbar-width:none }
+  #frPage .frtb::-webkit-scrollbar{ display:none }
+  #frPage .frtb button{ flex:1 0 48px;display:flex;align-items:center;justify-content:center;gap:4px;height:44px;padding:0;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb;color:#636e7c;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer }
+  #frPage .frtb button.dn{ background:#f2f4f6;box-shadow:none;color:#4e5968 }
+  #frPage .frtb button.dn svg{ color:#0a8f6a }
+  #frPage .frtb button.on{ background:#fff0e8;box-shadow:inset 0 0 0 2px #f1631a;color:#c2410c;font-weight:700 }
+  #frPage .tbx-rd.first{ padding-top:16px }
+  #frPage .frt .tbx-chip.in{ background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb }
+  #frPage .frt .tbx-chip.in.w{ box-shadow:inset 0 0 0 1px #f6c7da }
+  #frPage .frt .tbx-chip.in .n,#frPage .frt .tbx-chip.in b{ color:#636e7c;opacity:.6 }
+  #frPage .frhd{ padding-bottom:0 }
+  #frPage .frt0 .kpg-t{ margin:0 }
+  #frPage .frcn{ margin-top:0 }
+  #frPage .frtb{ margin-top:12px }
+  #frPage .frtb button{ height:36px }
+  #frPage .tbx-rd.first{ padding-top:12px }
+  #frPage .tbx-rd{ padding-top:20px }
+  #frPage .tbx-rh{ margin:0 0 4px }
+  #frPage .tbx-rh b{ line-height:24px }
+  #frPage .tbx-rh span{ line-height:24px }
+  #frPage .tbx-err{ margin:6px 0 0;gap:6px;font-size:13px;line-height:18px;letter-spacing:-.03em }
+  #frPage .tbx-err svg{ width:16px;height:16px }
+  #frPage .tbx-row{ padding:4px 0 }
+  #frPage .tbx-st{ height:34px;border-radius:12px }
+  #frPage .tbx-lb{ line-height:17px }
+  #frPage .tbx-lb small{ line-height:15px }
+  #frPage .frd{ padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px)) }
+  #frPage .frd-hdl{ height:16px;margin:0 0 4px }
+  #frPage .tbx-dh{ margin:0 0 8px }
+  #frPage .tbx-dh.ok{ justify-content:flex-start }
+  #frPage .frt{ max-height:238px;gap:6px }
+  #frPage .frt .tbx-chip{ min-height:34px;border-radius:12px }
+  #frPage .tbx-bt{ margin-top:14px }
+  #frPage .tbx-bt button{ min-height:52px }
+  .cbrs.frb{ max-height:88vh;overflow-y:auto }
+  .frb .sm{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px }
+  .frb .sm div{ padding:12px 4px;border-radius:16px;background:#f2f4f6;text-align:center }
+  .frb .sm b{ display:block;font-size:20px;font-weight:700;line-height:28px;color:#c2410c }
+  .frb .sm div.ok b{ color:#0a8f6a }
+  .frb .sm span{ display:block;margin-top:2px;font-size:13px;line-height:18px;color:#4e5968;word-break:keep-all }
+  .frb h4{ margin:24px 0 4px;font-size:15px;font-weight:700;line-height:22px;color:#191f28 }
+  .frb .rw{ display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid #f2f4f6;background:none;font-family:inherit;text-align:left;cursor:pointer }
+  .frb .rw .c{ flex:1;min-width:0 }
+  .frb .rw .c b{ display:block;font-size:15px;font-weight:600;line-height:22px;color:#191f28 }
+  .frb .rw .c span{ display:block;font-size:13px;line-height:20px;color:#636e7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  .frb .rw em{ flex:none;padding:0 8px;border-radius:999px;background:#fff0e8;color:#c2410c;font-style:normal;font-size:13px;font-weight:700;line-height:24px }
+  .frb .rw em.md{ background:#f2f4f6;color:#4e5968 }
+  .frb .gd{ display:flex;align-items:center;gap:8px;margin:20px 0 0;font-size:15px;font-weight:700;color:#0a8f6a }
+  .frb .bt{ display:flex;gap:8px;margin-top:24px }
+  .frb .bt button{ min-height:56px;border:0;border-radius:16px;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer }
+  .frb .bt .gh{ flex:0 0 38%;background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb;color:#191f28 }
+  .frb .bt .go{ flex:1;background:#f1631a;color:#fff }
   /* 12/04(1204c) 회원 정보 카드(시안 B · 가운데 카드) */
   .pcov{ position:fixed;inset:0;z-index:145;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(18,23,29,.4) }
   .pcov.on{ display:flex }
@@ -6533,131 +6939,18 @@
   /* ── 청백전 v2 — 청팀 파랑, 백팀 흰 바탕 + 검정 테두리. 빨강은 오류에만 ── */
   .cbw .sh-top h3{display:flex;align-items:center;gap:8px}
   .cbw-sq{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none;font-style:normal}
-  .cbw-sq.blue{background:#3182f6}.cbw-sq.white{background:#fff;box-shadow:inset 0 0 0 1.5px #191f28}
+  .cbw-sq.blue{background:#191f28}.cbw-sq.white{background:#fff;box-shadow:inset 0 0 0 1.5px #191f28}
   .cbw-tag{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;font-size:12px;font-weight:800;flex:none;font-style:normal}
   .cbw-tag.sm{width:18px;height:18px;font-size:11px;border-radius:5px}
-  .cbw-tag.blue{background:#3182f6;color:#fff}.cbw-tag.white{background:#fff;color:#191f28;box-shadow:inset 0 0 0 1.5px #191f28}
+  .cbw-tag.blue{background:#191f28;color:#fff}.cbw-tag.white{background:#fff;color:#191f28;box-shadow:inset 0 0 0 1.5px #191f28}
   .cbw-f{display:inline-block;width:6px;height:6px;border-radius:50%;background:#eb5a8a;flex:none;font-style:normal}
-  /* ① 팀 나누기 */
-  .cbw-cmp{margin-top:16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
-  .cbw-cmp .t{border-radius:16px;padding:12px 14px;min-width:0}
-  .cbw-cmp .t.blue{background:#3182f6;color:#fff}
-  .cbw-cmp .t.white{background:#fff;box-shadow:inset 0 0 0 1.5px #191f28;text-align:right}
-  .cbw-cmp .t b{display:block;font-size:17px;font-weight:800}
-  .cbw-cmp .t span{display:block;font-size:13px;margin-top:2px;opacity:.88}
-  .cbw-cmp .t.white span{color:var(--gray);opacity:1}
-  .cbw-cmp .vs{text-align:center}
-  .cbw-cmp .vs b{display:block;font-size:12px;color:var(--lgray);font-weight:600}
-  .cbw-cmp .vs i{display:block;font-style:normal;font-size:16px;font-weight:800;margin-top:1px}
-  .cbw-cmp .vs em{display:block;font-style:normal;font-size:12px;color:var(--lgray);margin-top:1px}
-  .cbw-lists{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-  .cbw-pl{display:flex;align-items:center;gap:7px;width:100%;height:46px;border-radius:13px;background:#fff;border:1px solid var(--line);padding:0 11px;margin-top:6px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
-  .cbw-pl:first-child{margin-top:0}
-  .cbw-pl .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cbw-pl .g{margin-left:auto;font-size:13px;font-weight:500;color:var(--lgray)}
-  .cbw-pl.sel.blue{border:2px solid #3182f6;padding:0 10px;background:#f4f9ff}
-  .cbw-pl.sel.white{border:2px solid #191f28;padding:0 10px;background:#f2f4f6}
-  .cbw-legend{font-size:13px;color:var(--lgray);margin-top:10px;line-height:1.6}
-  .cbw-legend span{display:flex;align-items:center;gap:5px}
-  .cbw-foot{position:sticky;bottom:0;margin:14px -22px -22px;padding:10px 22px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 22px)}
-  .cbw-bar{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:10px;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.16)}
-  .cbw-bar span{flex:1;min-width:0}
-  .cbw-bar button{border:0;background:#fff;color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;flex:none}
-  .cbw-btns{display:flex;gap:8px}.cbw-btns .btn{flex:1;margin:0}.cbw-btns .btn.ghost{flex:0 0 36%}
-  .om-detail .btn.cbw-go{background:var(--ink);box-shadow:0 6px 16px rgba(25,31,40,.18)}
-  /* ② 오더 표 */
-  .cbw-pg{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .cbw-pg .b{flex:1;height:6px;border-radius:3px;background:var(--felt);overflow:hidden}
-  .cbw-pg .b i{display:block;height:100%;background:var(--tc);transition:width .2s}
-  .cbw-pg span{font-size:13px;font-weight:700;color:var(--td);font-variant-numeric:tabular-nums}
-  .cbw-grid{margin-top:12px;border-radius:16px;border:1px solid var(--line);overflow:hidden}
-  .cbw-grid .hd{display:grid;background:var(--felt);font-size:12px;font-weight:700;color:var(--lgray);height:30px;align-items:center;text-align:center}
-  .cbw-grid .row{display:grid;border-top:1px solid #f2f4f6;min-height:58px}
-  .cbw-grid .r{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--lgray)}
-  .cbw-grid .cell{padding:6px;display:flex;flex-direction:column;gap:4px;border-left:1px solid #f2f4f6;min-width:0}
-  .cbw-grid .cell.no{background:#fafbfc}
-  .cbw-grid .nm{height:24px;border:0;border-radius:7px;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;background:var(--ts);color:var(--td);cursor:pointer;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .cbw-grid .nm.e{background:#fff;border:1.5px dashed #cdd3d9;color:#b0b8c1;font-weight:500}
-  .cbw-grid .nm.act{background:#fff;color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc);font-weight:700}
-  .cbw-grid .nm.bad{background:#fff0f1;color:#f04452;box-shadow:inset 0 0 0 1.5px #f04452}
-  .cbw-grid .nm.lk{background:#f2f4f6;color:#8b95a1;cursor:default}
-  .cbw-grid .err{font-size:12px;color:#f04452;padding:6px 10px 8px 40px;border-top:1px solid #f2f4f6;background:#fffafa;line-height:1.5}
-  .cbw-info{font-size:13px;color:var(--gray);margin-top:8px;line-height:1.5;padding:0 2px}
-  .cbw-dock{position:sticky;bottom:0;margin:14px -22px -22px;background:#fff;border-top:1px solid var(--line);padding:12px 22px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.05);z-index:2}
-  .cbw-dock .h{display:flex;gap:8px;font-size:13px;font-weight:700;color:var(--lgray);margin-bottom:8px}
-  .cbw-dock .h b{color:var(--td)}
-  .cbw-dock .h .r{margin-left:auto;font-weight:500;flex:none}
-  .cbw-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:150px;overflow-y:auto}
-  .cbw-tray .tp{border:0;border-radius:11px;background:var(--felt);padding:7px 9px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
-  .cbw-tray .tp b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cbw-tray .tp .d{display:flex;gap:3px;margin-top:4px}
-  .cbw-tray .tp .d i{flex:1;height:4px;border-radius:2px;background:#d6dbe0}
-  .cbw-tray .tp .d i.on{background:var(--tc)}
-  .cbw-tray .tp.full{opacity:.45}
-  .cbw-tray .tp.pick{background:var(--tc);color:#fff}
-  .cbw-tray .tp.pick .d i{background:rgba(255,255,255,.35)}.cbw-tray .tp.pick .d i.on{background:#fff}
-  .cbw-dock .bt{display:flex;gap:8px;margin-top:10px}
-  .cbw-dock .bt .btn{flex:1;height:48px;margin:0}.cbw-dock .bt .btn.ghost{flex:0 0 36%}
-  .cbw-dock .bt .btn.sv{background:var(--tc)}
-  .cbw-dock .bt .btn.sv.off{background:#d6dbe0}
-  /* 기다리는 화면 */
-  .cbw-team{border-radius:16px;padding:12px 14px;margin-top:10px;background:#fff}
-  .cbw-team.blue{box-shadow:inset 0 0 0 1.5px #3182f6;background:#f4f9ff}
-  .cbw-team.white{box-shadow:inset 0 0 0 1.5px #191f28}
-  .cbw-team .h{display:flex;align-items:center;justify-content:space-between}
-  .cbw-team .h b{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800}
-  .cbw-team .h span{font-size:13px;color:var(--lgray);font-weight:500}
-  .cbw-team .h span.ok{color:var(--ink);font-weight:700}
-  .cbw-team .m{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-  .cbw-team .m span{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px;font-weight:500}
-  .om-detail .cbw-cta{margin-top:14px}.om-detail .cbw-cta.blue{background:#3182f6}.om-detail .cbw-cta.white{background:#191f28}
-  .cbw-two{display:flex;gap:8px;margin-top:14px}.om-detail .cbw-two .btn{flex:1;margin:0}
-  /* ③ 경기 중 점수판 */
-  .cbw-board{margin-top:12px;border-radius:20px;border:1px solid var(--line);padding:16px 16px 14px;background:#fff}
-  .cbw-board .top{display:flex;align-items:center;gap:6px}
-  .cbw-board .sd{flex:1;min-width:0;margin:0}
-  .cbw-board .sd b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--ink)}
-  .cbw-board .sd span{display:block;font-size:12px;color:var(--lgray);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cbw-board .sd.r{text-align:right}.cbw-board .sd.r b{justify-content:flex-end}
-  .cbw-board .num{display:flex;align-items:center;gap:10px;font-size:44px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink)}
-  .cbw-board .num em{font-style:normal;font-size:24px;color:#d1d6db}
-  .cbw-mine{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#3182f6;border-radius:5px;padding:1px 5px}
-  .cbw-board .sd.r .cbw-mine{background:#191f28}
-  .cbw-board .track{display:grid;gap:3px;margin-top:14px}
-  .cbw-board .track i{height:8px;border-radius:2px;background:#e9ecef}
-  .cbw-board .track i.b{background:#3182f6}.cbw-board .track i.w{background:#191f28}
-  .cbw-board .cap{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--gray);margin-top:8px}
-  .cbw-board .cap b{color:#1b64da}
-  .cbw-next{margin-top:10px;border-radius:16px;background:#f4f9ff;padding:13px 14px}
-  .cbw-next .k{font-size:13px;font-weight:700;color:#1b64da}
-  .cbw-next .v{font-size:15px;font-weight:700;margin-top:3px;color:var(--ink)}
-  .cbw-next .v span{color:var(--lgray);font-weight:500}
-  /* ④ 결과 */
-  .cbw-res{margin:8px -22px 0;padding:22px;text-align:center}
-  .cbw-res .tr{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto;box-shadow:0 8px 20px rgba(25,31,40,.18)}
+  /* 12/06(1206a) 흑백전 화면은 .hbx · .hbo · .hbb · .hbm · .hbg · .hbr · .tbx 가 그린다(예전 ①~④ 모양은 뺐다) — 우승 트로피만 그대로 */
   .cbw-cup{position:relative;height:164px;display:flex;align-items:flex-end;justify-content:center}
   .cbw-cup img{position:relative;height:160px;width:auto;z-index:1;animation:cbwCup .5s cubic-bezier(.2,1.3,.4,1) both}
   .cbw-cup::before{content:'';position:absolute;left:50%;top:50%;width:210px;height:200px;transform:translate(-50%,-52%);background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))}
   .cbw-cup::after{content:'';position:absolute;left:50%;bottom:-2px;width:96px;height:14px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(25,31,40,.22),rgba(25,31,40,0))}
   @keyframes cbwCup{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.cbw-cup img{animation:none}}
-  .cbw-res h2{font-size:28px;font-weight:800;letter-spacing:-.045em;margin-top:14px;color:var(--ink)}
-  .cbw-res h2 em{font-style:normal}
-  .cbw-res .fs{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
-  .cbw-res .fs em{font-style:normal;font-size:20px;color:#c9ced4}
-  .cbw-res p{font-size:14px;color:var(--gray);margin-top:4px;min-height:1px}
-  .cbw-st3{display:flex;margin-top:4px;border-radius:16px;background:var(--felt)}
-  .cbw-st3 div{flex:1;text-align:center;padding:13px 0}
-  .cbw-st3 div+div{border-left:1px solid #e3e6ea}
-  .cbw-st3 b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
-  .cbw-st3 span{font-size:12px;color:var(--lgray)}
-  .cbw-sec{font-size:13px;font-weight:700;color:var(--lgray);margin:16px 2px 4px}
-  .cbw-mv{display:flex;align-items:center;gap:10px;height:50px;padding:0 4px;border-bottom:1px solid #f2f4f6}
-  .cbw-mv .n{width:22px;font-size:15px;font-weight:800;color:var(--lgray);text-align:center}
-  .cbw-mv .n.g{color:var(--coral)}
-  .cbw-mv b{font-size:16px;font-weight:700}
-  .cbw-mv .r{margin-left:auto;font-size:14px;color:var(--gray);font-variant-numeric:tabular-nums}
-  .cbw-res2{display:flex;gap:8px;margin-top:14px}.cbw-res2 .btn{flex:1;margin:0}
   /* ── 호스트 매치 열기 (시안 openmatch_host) ──
      색은 잉크 하나 · 주황은 마지막 <매치 열기> 한 곳에만 */
   .hm .sh-top .hm-stp{margin-left:auto;margin-right:14px;font-size:13px;font-weight:700;color:var(--lgray)}
@@ -7847,7 +8140,7 @@
   .cbg .mv{font-size:14px;color:#6b7684;margin-top:10px}
   .cbg .mv b{color:#d9500a;font-weight:700;cursor:pointer}
   .cbg .gv{font-size:13px;color:#8b95a1;margin-top:10px;padding-top:10px;border-top:1px dashed #efe2d6;line-height:1.5}
-  .cbg .tm .nm.ca{color:#3182f6}                 /* 청백전 — 청팀은 파랑, 백팀은 검정 */
+  .cbg .tm .nm.ca{color:#191f28}                 /* 흑백전(12/06 1206a) — 흑팀도 검정 */
 
   /* ── 결과 공유 시트 (10/28 시안) — 대진 화면 위로 올라온다 ── */
   .cbrs-ov{position:fixed;inset:0;z-index:9000;background:rgba(18,17,15,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s}
@@ -15940,7 +16233,7 @@ const state={
     'dm:운영팀':{name:'Matsu 운영팀',type:'dm',color:'#00b884',msgs:[{them:1,t:'안녕하세요! 궁금한 점이 있으면 편하게 물어보세요.'}]},
   },
 };
-const BUILD='v1.3.4-1204f';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
+const BUILD='v1.3.4-1206i';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
 /* 오늘 날짜는 반드시 '이 폰의 날짜'로 센다.
    toISOString() 은 UTC라, 한국 시간 자정~오전 9시 사이에는 하루 전 날짜를 돌려준다.
    그 시간대에 대진을 만들거나 열면 저장된 날짜와 오늘이 어긋나서
@@ -16808,36 +17101,52 @@ function showMaint(){
   const left = m.until ? Math.max(0, Math.round((m.until-Date.now())/60000)) : 0;
   el.textContent = (m.msg || '잠시 점검 중이에요') + (left?` · 약 ${left}분 남았어요`:'');
 }
-function checkAppUpdate(){
-  if(!nativeNow()) return;
-  /* 내 폰 종류의 최신 버전과 비교한다 — 아이폰만 새로 나왔는데 안드로이드 회원에게 띄우지 않게 */
-  const and=(typeof IS_ANDROID_APP!=='undefined' && IS_ANDROID_APP);
+/* 12/06(1206b) 대표님 <그냥 C로만> — 새 버전을 알리던 검정 띠는 뺐다. 가운데 카드(시안 C) 하나만 쓴다(아래 wnMaybe). */
+function checkAppUpdate(){ try{ wnMaybe(); }catch(e){} }
+/* 12/06(1206f) 대표님 <업데이트 했어요가 아니라 새로운 버전이 나왔어요 · 확인 누르면 앱스토어나 플레이스토어로>
+   앱은 index.html 을 통째로 품고 있어 서버만 올려도 앱 화면은 그대로다. 서버가 아는 내 폰 종류의 최신 판(WEB_BUILD_IOS · WEB_BUILD_ANDROID)이
+   내 것보다 새것일 때만 카드를 띄운다 — 마크 · 새 판 번호 · 새로운 버전이 나왔어요 · [확인](스토어로).
+   닫아도 · 확인해도 그 판에는 다시 띄우지 않는다(스토어까지 다녀왔는데 또 뜨면 안내가 아니라 잔소리 — 예전 띠와 같은 규칙 upd_done). 웹은 늘 최신이라 해당 없음 */
+const WN_KEY='upd_done';
+let WN_CUR='';
+function wnVer(b){ const m=String(b||BUILD||'').match(/^v?(\d+\.\d+\.\d+)/); return m?m[1]:''; }
+function wnIsOpen(){ return !!document.querySelector('#wnOv.on'); }
+function wnLatest(){
+  if(!nativeNow()) return '';
+  const and=(typeof IS_ANDROID_APP!=='undefined' && IS_ANDROID_APP);       // 아이폰만 새로 나왔는데 안드로이드 회원에게 띄우지 않게
   const latest=CFG && ((and ? CFG.web_build_android : CFG.web_build_ios) || CFG.web_build);
+  return latest && cbVerCmp(latest, BUILD)>0 ? String(latest) : '';        // 서버가 더 최신일 때만(같거나 옛것 · 못 읽는 값이면 안 띄운다)
+}
+function wnMaybe(){
+  const latest=wnLatest(); if(!latest) return;
+  try{ if(localStorage.getItem(WN_KEY)===latest) return; }catch(e){}
+  try{ if(sessionStorage.getItem('upd_seen')===latest) return; sessionStorage.setItem('upd_seen', latest); }catch(e){}   // 한 번 켠 동안 한 번만
+  let tries=0;
+  const go=()=>{ /* 다른 창 · 시작 화면이 떠 있으면 조금 기다린다 */
+    const busy=!!document.querySelector('#ov.on, #pcOv.on, #cbrsOv, #bootveil');
+    if(busy && ++tries<20){ setTimeout(go, 800); return; }
+    wnOpen(latest); };
+  setTimeout(go, 600);
+}
+function wnOpen(latest){
   if(!latest) return;
-  const cmp=cbVerCmp(latest, BUILD);
-  if(!(cmp>0)) return;                       // 서버가 더 최신일 때만 (같거나 옛것이면 안 띄운다)
-  if(sessionStorage.getItem('upd_seen')===latest) return;   // 한 세션에 한 번만
-  /* 눌러서 스토어까지 다녀왔는데도 계속 뜨면 그건 안내가 아니라 잔소리다.
-     한 번 닫으면 그 버전에 대해서는 다시 띄우지 않는다. */
-  try{ if(localStorage.getItem('upd_done')===latest) return; }catch(e){}
-  sessionStorage.setItem('upd_seen', latest);
-  const u=storeUrl();
-  const el=document.createElement('div');
-  el.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));'
-    +'z-index:999;background:#14171a;color:#fff;border-radius:16px;padding:14px 16px;'
-    +'display:flex;align-items:center;gap:12px;box-shadow:0 6px 22px rgba(0,0,0,.25)';
-  el.innerHTML=`<div style="flex:1;min-width:0;font-size:14px;line-height:1.55">
-      <b style="font-weight:700">새 버전이 나왔어요</b><br>
-      <span style="color:#b9c0c8">${storeName()}에서 업데이트하면 새 기능을 쓸 수 있어요</span></div>
-    ${u?`<a href="${u}" target="_blank" rel="noopener" style="flex:none;background:#d9500a;color:#fff;
-      border-radius:11px;padding:9px 14px;font-size:14px;font-weight:700;text-decoration:none">업데이트</a>`:''}
-    <span style="flex:none;color:#79828d;font-size:20px;cursor:pointer;padding:0 2px">×</span>`;
-  el.lastElementChild.onclick=()=>{ el.remove();
-    try{ localStorage.setItem('upd_done', latest); }catch(e){} };   // 닫으면 이 버전은 끝
-  const a=el.querySelector('a');
-  if(a) a.onclick=()=>{ try{ localStorage.setItem('upd_done', latest); }catch(e){} };
-  document.body.appendChild(el);
-  setTimeout(()=>{ if(el.parentNode) el.remove(); }, 12000);
+  WN_CUR=String(latest);
+  let ov=document.getElementById('wnOv');
+  if(!ov){ ov=document.createElement('div'); ov.id='wnOv'; ov.className='wnov'; document.body.appendChild(ov);
+    ov.addEventListener('click', e=>{ if(e.target===ov) wnClose(); }); }
+  const v=wnVer(latest), u=storeUrl();
+  ov.innerHTML=`<div class="wnx" role="dialog" aria-label="새로운 버전이 나왔어요">
+    <span class="mk"><svg viewBox="0 0 834 714" aria-hidden="true"><use href="#matsuMark"/></svg></span>
+    ${v?`<span class="ver">${esc(v)}</span>`:''}
+    <h3>새로운 버전이 나왔어요</h3>
+    <a class="ok" role="button" href="${esc(u)}" target="_blank" rel="noopener" onclick="wnClose()">확인</a>
+  </div>`;
+  requestAnimationFrame(()=>ov.classList.add('on'));
+}
+function wnClose(){
+  try{ if(WN_CUR) localStorage.setItem(WN_KEY, WN_CUR); }catch(e){}
+  const ov=document.getElementById('wnOv'); if(!ov) return;
+  ov.classList.remove('on'); setTimeout(()=>{ if(!ov.classList.contains('on')) ov.remove(); }, 200);
 }
 async function loadConfig(){
   if(!API_BASE) return CFG;
@@ -20353,7 +20662,7 @@ async function openAttendSummary(){
 }
 function markAtt(nm,st){ const c=AC(); c.att=c.att||{}; c.att[nm]=c.att[nm]===st?'none':st; openAttend(); }
 // ── 경기 기록/히스토리 ──
-const HFMT={club:'일반(복식)',kdk:'KDK',level:'실력별',monthly:'월례회',bw:'청백전',hanul:'KDK',double:'복식',single:'단식',mixed:'혼합복식',team:'팀전',rr:'리그전',ko:'토너먼트'};
+const HFMT={club:'일반(복식)',kdk:'KDK',level:'실력별',monthly:'월례회',bw:'흑백전',hanul:'KDK',double:'복식',single:'단식',mixed:'혼합복식',team:'팀전',rr:'리그전',ko:'토너먼트'};
 /* 모임 상세: 경기별 선수·점수·득실차 */
 function openHistMeet(bi){
   const ME=meName();
@@ -20594,7 +20903,7 @@ async function openHistory(){
     document.getElementById('sheet').innerHTML=h; document.getElementById('ov').classList.add('on');
     return;
   }
-  if(!c.history){ const dates=['6/28 (토)','6/21 (토)','6/14 (토)','6/7 (토)']; const fmts=['일반(복식)','월례회','청백전','실력별'];
+  if(!c.history){ const dates=['6/28 (토)','6/21 (토)','6/14 (토)','6/7 (토)']; const fmts=['일반(복식)','월례회','흑백전','실력별'];
     c.history=dates.map((d,i)=>({date:d,fmt:fmts[i],people:8+((i*2)%6),myW:1+(i%3),myL:3-(i%3)})); }
   let h=`<div class="sh-top"><h3>경기 기록</h3><div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="closeOv()">×</div></div>
     <div class="sd">${state.activeClub} · 지난 모임 기록이에요. 내 누적 전적도 여기 쌓여요.</div>`;
@@ -25025,8 +25334,7 @@ function closeOpsPage(){
    → 묶음 목록(아이콘은 칸 없이 선만). 처리할 일이 있으면 맨 위가 <처리할 일> 목록이 된다. */
 
 /* ══ 11/25(1125f) 운영진 도구 · 멤버 관리 · 회장 넘기기 ══ */
-const OPZ_IC={plus:IMG('op_plus.7eaf551c.webp'), bracket:IMG('op_bracket.da0e5c8b.webp'), person:IMG('op_person.46902999.webp'), env:IMG('op_env.2c91ce26.webp'), check:IMG('op_check.ba481b02.webp'),
-  check2:IMG('op_check2.42dd75f1.webp'), mega:IMG('op_mega.6b8c5a6e.webp')};   // 11/25(1125g) 주황 한 가지로
+const OPZ_IC={plus:IMG('op_plus.7eaf551c.webp'), person:IMG('op_person.46902999.webp'), check:IMG('op_check.ba481b02.webp')};   // 12/06(1206c) 운영진 도구 판은 OPG_IC(SVG)   // 11/25(1125g) 주황 한 가지로
 let OPZ={cid:0, jr:null, jrAt:0, mb:null, mbAt:0, req:undefined, reqAt:0};
 function opzLoad(cid){
   if(OPZ.cid!==cid){ OPZ={cid, jr:null, jrAt:0, mb:null, mbAt:0, req:undefined, reqAt:0}; }
@@ -25035,77 +25343,56 @@ function opzLoad(cid){
   if(SERVER_OK&&cid&&Date.now()-OPZ.mbAt>60e3){ OPZ.mbAt=Date.now(); api(`/clubs/${cid}/members`).then(r=>{ OPZ.mb=Array.isArray(r)?r:[]; re(); }).catch(()=>{}); }
 }
 function opzSince(t){ if(!t) return ''; const d=Math.floor((Date.now()-(+t<1e12?t*1000:+t))/864e5); return d<=0?'오늘':d===1?'어제':`${d}일 전`; }
+/* 12/06(1206c) 운영진 도구 그림 — 대표님 시안의 색 그림을 맞수가 새로 그렸다(32 × 32 · 두 가지 색) */
+const OPG_SV=(d)=>`<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">${d}</svg>`;
+const OPG_PERSON='<circle cx="13" cy="10" r="5" fill="#3182f6"/><path d="M4 26c0-5.2 4-8.6 9-8.6s9 3.4 9 8.6z" fill="#3182f6"/>';
+const OPG_BADGE=(c,inner)=>`<circle cx="23.5" cy="23" r="6.5" fill="${c}" stroke="#f2f4f6" stroke-width="2"/>${inner}`;
+const OPG_IC={
+  event:OPG_SV('<rect x="5" y="7" width="22" height="20" rx="5" fill="#3182f6"/><rect x="10" y="4" width="3" height="6" rx="1.5" fill="#1b64da"/><rect x="19" y="4" width="3" height="6" rx="1.5" fill="#1b64da"/><path d="M16 12.5v9M11.5 17h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'),
+  bracket:OPG_SV('<path d="M5 8.5h7.5v15H5" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 16H27" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round"/><path d="M5 12.5h3.5M5 19.5h3.5" stroke="#c4b2fb" stroke-width="3" stroke-linecap="round"/>'),
+  attend:OPG_SV('<rect x="6" y="6" width="20" height="22" rx="5" fill="#3fb37f"/><rect x="11" y="3.5" width="10" height="5.5" rx="2.2" fill="#2a8f61"/><path d="M10.5 14.8l2 2 3.6-3.6M10.5 21.8l2 2 3.6-3.6" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 15.6h3M19.2 22.6h3" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/>'),
+  notice:OPG_SV('<path d="M6.5 12.5h3.8L20 6.8v18.4l-9.7-5.7H6.5a2.5 2.5 0 0 1-2.5-2.5v-2a2.5 2.5 0 0 1 2.5-2.5z" fill="#f5b52e"/><path d="M8.5 19.5h3.8l1 4.7a1.6 1.6 0 0 1-1.6 1.9h-.8a1.6 1.6 0 0 1-1.5-1.2z" fill="#e0962a"/><path d="M23.6 11.2l2.6-1.6M24.4 16h3.1M23.6 20.8l2.6 1.6" stroke="#f5b52e" stroke-width="2.2" stroke-linecap="round"/>'),
+  join:OPG_SV(OPG_PERSON+OPG_BADGE('#3fb37f','<path d="M23.5 19.8v6.4M20.3 23h6.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>')),
+  members:OPG_SV('<circle cx="21" cy="9.5" r="4.3" fill="#a9c9fb"/><path d="M14.5 25c.6-4.6 3.3-7.6 7-7.6 4 0 6.6 3.2 6.6 7.6z" fill="#a9c9fb"/>'+OPG_PERSON),
+  cold:OPG_SV(OPG_PERSON+OPG_BADGE('#f0a030','<path d="M23.5 20.2V23l2 1.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')),
+  rest:OPG_SV(OPG_PERSON+OPG_BADGE('#8b5cf6','<path d="M25.6 25.4a3.6 3.6 0 1 1-3-5.9 3 3 0 0 0 3 5.9z" fill="#fff"/>')),
+  skill:OPG_SV('<rect x="6" y="18" width="5.2" height="9" rx="1.6" fill="#a8e6d2"/><rect x="13.4" y="13" width="5.2" height="14" rx="1.6" fill="#5cc6a4"/><rect x="20.8" y="8" width="5.2" height="19" rx="1.6" fill="#3aa784"/><path d="M8 5.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#f5b52e"/>'),
+  invite:OPG_SV('<path d="M4 15.2 27.5 5 20 27.3l-4.8-8.6z" fill="#4aa3f0"/><path d="M15.2 18.7 27.5 5 12.6 16.3z" fill="#2d84d6"/>'),
+  recur:OPG_SV('<rect x="5" y="7" width="22" height="20" rx="5" fill="#e8669a"/><rect x="10" y="4" width="3" height="6" rx="1.5" fill="#c94a7e"/><rect x="19" y="4" width="3" height="6" rx="1.5" fill="#c94a7e"/><path d="M20.3 18.3a4.4 4.4 0 1 1-1.4-4.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M19.8 11.6l-.6 3 3-.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
+  cup:OPG_SV('<path d="M9.5 6.5H6.6a3.6 3.6 0 0 0 3.6 5.6M22.5 6.5h2.9a3.6 3.6 0 0 1-3.6 5.6" fill="none" stroke="#f0b43c" stroke-width="2.4" stroke-linecap="round"/><path d="M9.5 4.5h13v7.2a6.5 6.5 0 0 1-13 0z" fill="#f0b43c"/><rect x="14.4" y="17.5" width="3.2" height="5" fill="#d99a2b"/><rect x="9.5" y="22" width="13" height="5.5" rx="2.2" fill="#e0a634"/><path d="M16 7.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="#fff"/>'),
+  challenge:OPG_SV('<rect x="4" y="8" width="24" height="17" rx="4" fill="#e8669a"/><path d="M5.8 10.4 16 18l10.2-7.6" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'),
+  logo:OPG_SV('<path d="M16 3.5 26 7.4v7.2c0 6.4-4.2 10.9-10 13-5.8-2.1-10-6.6-10-13V7.4z" fill="#8b6cf0"/><path d="M16 10.2l1.6 3.2 3.5.5-2.5 2.4.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.4 3.5-.5z" fill="#fff"/>'),
+  basic:OPG_SV('<path d="M5 15.4 16 5.6l11 9.8V24a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#3fb37f"/><path d="M13.4 27v-4.8a2.6 2.6 0 0 1 5.2 0V27z" fill="#fff"/>'),
+  intro:OPG_SV('<path d="M7 6h18a3.5 3.5 0 0 1 3.5 3.5v10A3.5 3.5 0 0 1 25 23H14.5l-6 4.6V23H7a3.5 3.5 0 0 1-3.5-3.5v-10A3.5 3.5 0 0 1 7 6z" fill="#4aa3f0"/><path d="M9.5 12.5h13M9.5 17h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'),
+  rename:OPG_SV('<g transform="rotate(45 16 16)"><rect x="12.6" y="2.5" width="6.8" height="5.2" rx="1.6" fill="#ef6f9a"/><rect x="12.6" y="7.7" width="6.8" height="15" fill="#f5b52e"/><path d="M12.6 22.7h6.8L16 29z" fill="#f6dcb0"/><path d="M15 27.2 16 29l1-1.8z" fill="#4e5968"/></g>'),
+  remove:OPG_SV('<rect x="12.5" y="3.8" width="7" height="3.4" rx="1.6" fill="#86909b"/><rect x="5.5" y="6.8" width="21" height="3.4" rx="1.7" fill="#86909b"/><path d="M8 11.5h16l-1.2 13.2a2.8 2.8 0 0 1-2.8 2.5h-8a2.8 2.8 0 0 1-2.8-2.5z" fill="#86909b"/><path d="M13.6 15v8M18.4 15v8" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/>')
+};
 function opzMain(){
-  const c=AC()||{}, n=state.activeClub||'', d=(state.clubData||{})[n]||{}, cid=clubId();
+  const c=AC()||{}, n=state.activeClub||'', cid=clubId();
   opzLoad(cid);
   const srvPend=!(c.pending||[]).length&&SERVER_OK;
   const pend=srvPend?((OPZ.jr&&OPZ.jr.length)||state._joinReqN||0):(c.pending||[]).length;
-  const pendGo=srvPend?"closeClubOps();openJoinRequests()":"opsPage('가입 신청',()=>{openAdmin()})";
-  const CL=chList(cid), chTodo=(CL&&CL.todo)||[], PL=prList(cid), prTodo=(PL&&PL.ready)||[];
+  const CL=chList(cid), chTodo=(CL&&CL.todo)||[];
   if(cid&&!CL) setTimeout(()=>{ const l=chList(cid); const el=document.getElementById('clubops'); if(l&&el&&el.style.display==='flex') openClubOps(); }, 900);
-  const done=((CL&&CL.done)||[]).filter(x=>x.handled_name&&x.status!=='expired')[0];
-  let h='';
-  const todoN=(pend?1:0)+(chTodo.length?1:0)+(prTodo.length?1:0);
-  if(todoN){
-    h+=`<div class="opz-h"><b>할 일</b><em>${todoN}</em></div>`;
-    if(pend){
-      const nm=(OPZ.jr||[]).map(r=>r.name).filter(Boolean), since=(OPZ.jr||[]).map(r=>+r.created_at||0).filter(Boolean).sort((a,b)=>a-b)[0];
-      const who=nm.length?`${nm.slice(0,2).map(esc).join(' · ')}${nm.length>2?` 외 ${nm.length-2}명`:''}${since?` · ${opzSince(since)}부터 기다려요`:''}`:'승인하면 바로 명단에 들어가요';
-      h+=`<div class="opz-t"><span class="ic"><img src="${OPZ_IC.person}" alt="" aria-hidden="true"></span><span class="c"><b>가입 신청 ${pend}명</b><span>${who}</span></span>
-        <button type="button" class="or" onclick="${pendGo}">살펴보기</button></div>`;
-    }
-    if(chTodo.length){ const x=chTodo[0];
-      h+=`<div class="opz-t"><span class="ic"><img src="${OPZ_IC.env}" alt="" aria-hidden="true"></span><span class="c"><b>도전장 ${chTodo.length}개</b><span>${esc(chOther(x,cid))} · ${esc(chDateOnly(x.when))} ${esc(x.start||'')}${chTodo.length>1?` 외 ${chTodo.length-1}개`:''}</span></span>
-        <button type="button" class="pc" onclick="closeClubOps();${chTodo.length>1?'openChallenge()':`openChDetail(${x.id})`}">답하기</button></div>`; }
-    if(prTodo.length){ const p=prTodo[0];
-      h+=`<div class="opz-t"><span class="ic"><img src="${OPZ_IC.env}" alt="" aria-hidden="true"></span><span class="c"><b>회원 제안 ${prTodo.length}개</b><span>${esc(p.proposer)} 님 · 같이 갈래요 ${p.votes}명</span></span>
-        <button type="button" class="pc" onclick="closeClubOps();openPr(${p.id})">살펴보기</button></div>`; }
-  } else {
-    h+=`<div class="opz-ok"><span class="ic"><img src="${OPZ_IC.check}" alt="" aria-hidden="true"></span><span class="c"><b>밀린 일이 없어요</b><span>가입 신청 · 도전장이 오면 여기에 떠요</span></span></div>`;
-  }
-  if(done) h+=`<div class="opz-rc" role="button" tabindex="0" onclick="openChallenge()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-    <span>최근 기록 · ${esc(done.handled_name)} 님이 도전장을 ${done.status==='accepted'?'확정했어요':done.status==='declined'?'거절했어요':'거둬들였어요'} · ${chMD(done.handled_at)}</span>${OMZ_I.chev}</div>`;
-  /* 이번 모임 */
-  const up=(SRV_EVENTS||[]).filter(e=>!evIsPast(e)&&e.tag!=='교류전').sort((a,b)=>evTime(a)-evTime(b))[0];
-  const mc=(OPZ.mb&&OPZ.mb.filter(m=>m.role!=='guest').length)||memberCount()||d.members||c.m||0, att=c.attendRate!=null?c.attendRate:null, mon=new Date(Date.now()+9*36e5).getUTCMonth()+1;
-  h+=`<div class="opz-h"><b>이번 모임</b></div>`;
-  if(up){
-    const p=evParseDate(up.date), t=evTime(up), dd=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
-    const go=+up.count||(up.attendees||[]).length||0, W='일월화수목금토', dt=new Date(t);
-    h+=`<div class="opz-ev"><div class="hd"><span class="ic"><img src="${NP_IC.meet}" alt="" aria-hidden="true"></span><span class="c"><b>${dt.getMonth()+1}/${dt.getDate()} (${W[dt.getDay()]}) ${esc(omzEvTitle(up))}</b>
-        <span>${esc([p.time||'', p.place||'', dd<=0?'오늘':dd===1?'내일':dd===2?'이틀 남음':`${dd}일 남음`].filter(Boolean).join(' · '))}</span></span></div>
-      <div class="pg"><span class="bar"><i style="width:${mc?Math.min(100,Math.round(go/mc*100)):0}%"></i></span><span class="n"><b>${go}명</b> 참석 · 회원 ${mc}명</span></div>
-      <div class="bt">${f13Live()?`<button type="button" onclick="opzNudge('${up.id}',this)">참석 체크 알림 보내기</button>`:''}<button type="button" onclick="closeClubOps();go('club');setTimeout(()=>openEventDetail('${up.id}'),120)">명단 보기</button></div></div>`;
-  } else h+=`<div class="opz-ev z"><b>다가오는 모임이 없어요</b><span>모임을 만들면 회원들이 참석을 체크해요</span></div>`;
-  h+=`<p class="opz-n">${att!=null?`${mon}월 참석률 ${att}%`:`${mon}월 참석률은 이번 달 모임이 끝나면 보여요`}</p>`;
-  /* 자주 쓰는 것 */
   const opGo=(t,fn)=>`opsPage('${t}',()=>{${fn}})`;
-  const tile=(ic,lbl,fn)=>`<button type="button" class="opz-q" onclick="${fn}"><img src="${ic}" alt="" aria-hidden="true"><b>${lbl}</b></button>`;
-  h+=`<div class="opz-h"><b>자주 쓰는 것</b></div><div class="opz-qs">
-    ${tile(OPZ_IC.plus,'모임 만들기',opGo('모임 만들기','openEventCreate()'))}${tile(OPZ_IC.bracket,'대진 짜기',opGo('대진 짜기','openClubBracketBuild()'))}
-    ${tile(OPZ_IC.check2,'출석',opGo('출석 · 노쇼','openClubBracketView()'))}${tile(OPZ_IC.mega,'공지 보내기',opGo('공지 보내기','openClubPost({notice:1})'))}</div>`;
-  /* 전체 메뉴 */
-  const ms=OPZ.mb||[], off=ms.filter(m=>['owner','officer'].includes(m.role)).length, rest=ms.filter(m=>m.resting).length;
-  const cold=ms.filter(m=>!m.resting&&(!m.last_active||Date.now()-m.last_active>30*864e5)&&(!m.last_seen_at||Date.now()-m.last_seen_at>30*864e5)).length;
-  const row=(t,dsc,on,right)=>`<button type="button" class="opz-r" onclick="${on}"><span class="ic">${opIcon(t)}</span><span class="c"><b>${t}</b><span>${dsc}</span></span>${right||''}<i class="ar">${OPS_CHEV}</i></button>`;
-  const badge=v=>v?`<em class="bd">${v}</em>`:'', gray=v=>v?`<em class="gy">${v}</em>`:'', chip=(v,k)=>v?`<em class="ch ${k}">${v}</em>`:'';
-  h+=`<div class="opz-h m"><b>회원</b>${ms.length?`<em class="g">${ms.length}명</em>`:''}</div><div class="opz-g">
-    ${row('가입 신청','승인 · 거절',srvPend?'closeClubOps();openJoinRequests()':opGo('가입 신청','openAdmin()'),badge(pend))}
-    ${row('회원 관리','운영진 임명 · 회장 넘기기',opGo('멤버 관리','openRoleMgmt()'),gray(off?`운영진 ${off}`:''))}
-    ${row('안 나오는 회원','한 달 넘게 안 보이는 분 · 바로 부르기',opGo('안 나오는 회원','openLapsed()'),chip(cold?`${cold}명`:'','or'))}
-    ${row('휴회 처리','휴회 · 복회 · 처리한 날 기록',opGo('휴회 처리','openRestOps()'),gray(rest?`휴회 ${rest}`:'')+badge(rsoCount(cid)))}
-    ${row('회원 실력','등록 구력과 실제 · 요즘 오르는 회원',opGo('회원 실력','openMemberSkill()'))}
-    <button type="button" class="opz-r" onclick="${opGo('클럽 초대장','openClubInvite()')}"><span class="ic">${opIcon('클럽 초대장')}</span><span class="c"><b>클럽 초대장</b><span>링크 하나로 바로 가입</span></span><em class="lk">링크 복사</em><i class="ar">${OPS_CHEV}</i></button></div>
-  <div class="opz-h m"><b>모임 · 경기</b></div><div class="opz-g">
-    ${f13Live()?row('정기 모임 자동 만들기','매주 같은 요일 · 미리 열어 둬요',opGo('정기 모임 자동 만들기','openRecur()')):''}
-    ${row('월례대회 설정','조 나누기 · 승강 인원',opGo('월례대회 설정','openTgSettings()'))}
-    ${row('도전장','다른 클럽에 보내기 · 받은 것 답하기','openChallenge()',badge(chTodo.length))}</div>
-  <div class="opz-h m"><b>클럽 정보</b></div><div class="opz-g">
-    ${row('클럽 로고','사진 · 심볼로 바꾸기',`closeClubOps();openClubLogoEdit(${esc(jsArg(n))})`)}
-    ${row('클럽 기본 정보','모집 · 회비 · 게스트 · 모이는 날',opGo('클럽 기본 정보','openClubBasicEdit(1)'))}
-    ${row('클럽 소개','소개글 · 게스트 설정',opGo('클럽 소개','openIntroEditOps()'))}
-    ${cb2Owner()?row('클럽 이름 변경','오타 · 잘못 만든 이름 고치기',opGo('클럽 이름 변경','renameClub()'))+row('클럽 삭제','나 혼자 남았을 때만',opGo('클럽 삭제','deleteClub()')):''}</div>`;
-  document.getElementById('opsBody').innerHTML=`<div class="opz">${h}</div>`;
+  const tile=([ic,lbl,fn,bd])=>`<button type="button" class="opg-t" onclick="${fn}"><span class="ic">${OPG_IC[ic]}${bd?`<em>${bd>99?'99+':bd}</em>`:''}</span><b>${lbl}</b></button>`;
+  const sec=(t,L)=>`<section class="opg-s"><h4>${t}</h4><div class="opg-g">${L.filter(Boolean).map(tile).join('')}</div></section>`;
+  const h=sec('맨 위 · 자주 쓰는 것',[
+      ['event','모임 만들기',opGo('모임 만들기','openEventCreate()')], ['bracket','대진 짜기',opGo('대진 짜기','openClubBracketBuild()')],
+      ['attend','출석',opGo('출석 · 노쇼','openClubBracketView()')], ['notice','공지 보내기',opGo('공지 보내기','openClubPost({notice:1})')]])
+    + sec('회원',[
+      ['join','가입 신청',srvPend?'closeClubOps();openJoinRequests()':opGo('가입 신청','openAdmin()'),pend],
+      ['members','회원 관리',opGo('멤버 관리','openRoleMgmt()')], ['cold','안 나오는 회원',opGo('안 나오는 회원','openLapsed()')],
+      ['rest','휴회 처리',opGo('휴회 처리','openRestOps()'),rsoCount(cid)], ['skill','회원 실력',opGo('회원 실력','openMemberSkill()')],
+      ['invite','클럽 초대장',opGo('클럽 초대장','openClubInvite()')]])
+    + sec('모임 · 경기',[
+      f13Live()?['recur','정기 모임 자동 만들기',opGo('정기 모임 자동 만들기','openRecur()')]:null,
+      ['cup','월례대회 설정',opGo('월례대회 설정','openTgSettings()')], ['challenge','도전장','openChallenge()',chTodo.length]])
+    + sec('클럽 정보',[
+      ['logo','클럽 로고',`closeClubOps();openClubLogoEdit(${esc(jsArg(n))})`], ['basic','클럽 기본 정보',opGo('클럽 기본 정보','openClubBasicEdit(1)')],
+      ['intro','클럽 소개',opGo('클럽 소개','openIntroEditOps()')],
+      cb2Owner()?['rename','클럽 이름 변경',opGo('클럽 이름 변경','renameClub()')]:null, cb2Owner()?['remove','클럽 삭제',opGo('클럽 삭제','deleteClub()')]:null]);
+  document.getElementById('opsBody').innerHTML=`<div class="opz opg">${h}</div>`;
   document.getElementById('opsClub').textContent=n;
   const el=document.getElementById('clubops'); el.classList.add('opzp'); el.style.display='flex';
 }
@@ -28176,7 +28463,8 @@ function resumePendingXinv(){
   try{ const t=sessionStorage.getItem('pending_xinv');
     if(t && SERVER_OK && authToken()){ sessionStorage.removeItem('pending_xinv'); setTimeout(()=>openXinv(t), 900); } }catch(e){}
   try{ const v=sessionStorage.getItem('pending_ev');   // 12/02(1202d) 카톡으로 받은 모임 링크
-    if(v && SERVER_OK && authToken()){ sessionStorage.removeItem('pending_ev'); const [a,b]=v.split(':'); setTimeout(()=>evLinkOpen(+a, +b||0), 900); } }catch(e){}
+    if(v && SERVER_OK && authToken()){ sessionStorage.removeItem('pending_ev'); const [a,b,k,r,me]=v.split(':');
+      setTimeout(()=>evLinkOpen(+a, +b||0, k==='bk'?{bk:1, r:r||'', me:me==='1'?1:0}:null), 900); } }catch(e){}
 }
 function xinvCreate(){
   const d=XINV&&XINV.d; if(!d) return;
@@ -38167,7 +38455,7 @@ function pickOrder(ri,ci,team,si){
   const pool=team==='b'?bw.blue:bw.white;
   const cap=team==='b'?bw.capB:bw.capW;
   const cur=(state.bw.order[ri+'-'+ci]||bw.rounds[ri].courts[ci]);
-  let h=`<div class="sh-top"><h3>${team==='b'?'청팀':'백팀'} 선수 배치</h3><div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="closeOv()">×</div></div>
+  let h=`<div class="sh-top"><h3>${team==='b'?'흑팀':'백팀'} 선수 배치</h3><div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="closeOv()">×</div></div>
     <div class="sd">${ri+1}번째 게임 ${ci+1}번 코트 · ${si+1}번 자리에 넣을 선수를 고르세요. (팀장 ${cap} 작성)</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px">`;
   pool.forEach(nm=>{ const on=cur[team][si]===nm; h+=`<div onclick="setOrder(${ri},${ci},'${team}',${si},'${nm}')" class="ptag" style="cursor:pointer;border:1.5px solid ${on?'var(--coral)':'#dbe1e7'};background:${on?'var(--coral-s)':'#fff'};color:${on?'var(--coral-d)':'var(--ink)'};font-weight:700">${nm}${nm===cap?' (C)':''}</div>`; });
@@ -38646,7 +38934,7 @@ async function openClubStats(){
 /* ═══ 클럽 대진 v2.1 — 테르메스 스타일 · 만들기/보기 분리 · 한울 포함 ═══ */
 let CB2=null, CB2_SEL=new Set(), CB2_TIMER=null, CB2_EVENT=0, CB2_LIST=null;
 let CB2_ERR='', CB2_LIST_ERR=false;   // 11/20(1120a) 대진(어느 클럽 · 모임 것을 못 받았나) · 대진 목록을 못 받았나(연결) — <없어요>와 가른다
-const CB2_MODE_NAME={normal:'시간 대진', hanulaa:'한울', hanul:'KDK', gender:'성비', monthly:'월례대회', cheongbaek:'청백전', tourney:'대회 준비'};
+const CB2_MODE_NAME={normal:'시간 대진', hanulaa:'한울', hanul:'KDK', gender:'성비', monthly:'월례대회', cheongbaek:'흑백전', tourney:'대회 준비', free:'직접 짜기'};
 let CB2_SEED=1;
 let CB2_HSPLIT=false;           // 한울 · 여자 코트와 남자 코트를 갈라놓기                 // '다시 섞기'를 누르면 올라간다 — 같은 시드면 같은 대진이 나온다
 const cbQ=()=>CB2_EVENT?`?event=${CB2_EVENT}`:'';
@@ -40830,7 +41118,7 @@ function cbMyCard(){
       const mineDone=!!(o[side]&&o[side].length);
       const other=side==='blue'?'white':'blue';
       const otherDone=!!(o[other]&&o[other].length);
-      const teamNm=side==='blue'?'청팀':'백팀';
+      const teamNm=CBW_COL[side].nm;
       if(!mineDone) return {kind:'now', lb:`${teamNm} 캡틴`,
         big:'대진을 짜주세요',
         m:`우리 팀 순서를 정하면 경기가 만들어져요\n한 사람이 정확히 4경기예요`,
@@ -40838,12 +41126,12 @@ function cbMyCard(){
       return {kind:'rest', lb:`${teamNm} 캡틴 · 우리 팀 완료`,
         big: otherDone ? '대진이 만들어졌어요' : '상대 팀을 기다려요',
         m: otherDone ? '곧 경기가 시작돼요'
-                     : `${side==='blue'?'백팀':'청팀'} 캡틴이 짜는 중이에요`,
+                     : `${side==='blue'?'백팀':'흑팀'} 캡틴이 짜는 중이에요`,
         btn:'우리 팀 다시 보기 ›', act:'cb2OrderSheet()'};
     }
-    return {kind:'rest', lb:'청백전',
+    return {kind:'rest', lb:'흑백전',
       big:'캡틴이 대진을\n짜는 중이에요',
-      m:`청팀 ${esc((cap.blue||{}).name||'-')} · 백팀 ${esc((cap.white||{}).name||'-')}\n곧 시작해요`};
+      m:`흑팀 ${esc((cap.blue||{}).name||'-')} · 백팀 ${esc((cap.white||{}).name||'-')}\n곧 시작해요`};
   }
 
   if(!mine.length) return {kind:'rest', lb:'오늘 대진',
@@ -40890,8 +41178,8 @@ function cbMyCard(){
       let A=0,B=0;
       gs.filter(done).forEach(g=>{ if(g.sa>g.sb) A++; else if(g.sb>g.sa) B++; });
       const my=(typeof cbwSideOf==='function')?cbwSideOf(me):'blue';
-      extra = my ? `\n우리 팀(${my==='white'?'백팀':'청팀'}) ${my==='white'?B:A}승 · 상대 팀 ${my==='white'?A:B}승`
-                 : `\n청팀 ${A}승 · 백팀 ${B}승`;
+      extra = my ? `\n우리 팀(${my==='white'?'백팀':'흑팀'}) ${my==='white'?B:A}승 · 상대 팀 ${my==='white'?A:B}승`
+                 : `\n흑팀 ${A}승 · 백팀 ${B}승`;
     }
     /* 승패만 남기면 코트 밖에서 한 일은 아무 데도 안 남는다 */
     const helped=(typeof scoreHelpCount==='function')?scoreHelpCount():0;
@@ -42066,7 +42354,8 @@ function cbStartInfo(){
 function cbHeadHTML(off){
   const ev=(SRV_EVENTS||[]).find(e=>String(e.id)===String(CB2_EVENT)) || (SRV_EVENT&&String(SRV_EVENT.id)===String(CB2_EVENT)?SRV_EVENT:null);
   const t0=String((CB2&&CB2.event&&CB2.event.title)||(ev&&ev.title)||'클럽 대진').trim();
-  const title=/대진$/.test(t0)?t0:`${t0} · 대진`;
+  const hb=!!(CB2&&CB2.mode==='cheongbaek');                         // 12/06(1206a) 흑백전은 제목이 <흑백전>
+  const title=hb?'흑백전':/대진$/.test(t0)?t0:`${t0} · 대진`;
   const d=ev?evParseDate(ev.date):{};
   let when='';
   const ymdS=String((CB2&&CB2.date)||'');
@@ -42074,13 +42363,27 @@ function cbHeadHTML(off){
   if(mm){ const dt=new Date(+mm[1], +mm[2]-1, +mm[3]); when=`${+mm[2]}월 ${+mm[3]}일 (${'일월화수목금토'[dt.getDay()]})`; }
   else if(d.m!=null) when=`${d.m+1}월 ${d.day}일`;
   const place=String(d.place||'').replace(/\s*\d+\s*면\s*$/,'');
-  const sub=[when+(d.time?` ${d.time}`:''), place, (CB2&&CB2.courts)?`${CB2.courts}면`:''].map(s=>String(s).trim()).filter(Boolean).join(' · ');
+  const sub=(hb ? [when, CB2.courts?`${CB2.courts}코트`:'', ((CB2.games||[]).length && cbState()==='done')?'끝났어요':'']
+    : [when+(d.time?` ${d.time}`:''), place, (CB2&&CB2.courts)?`${CB2.courts}면`:'']).map(s=>String(s).trim()).filter(Boolean).join(' · ');
+  const canSh=!!(CB2 && (CB2.games||[]).length);                    // 12/06(1206a) 머리줄 <공유> — 누구나
   return `<div class="cbhd">
     <button type="button" class="bk" aria-label="닫기" onclick="clearInterval(CB2_TIMER);closeOv()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="c"><h3>${esc(title)}</h3>${sub?`<span>${esc(sub)}</span>`:''}</div>
+    ${canSh?`<button type="button" class="sh" onclick="cb2Share()">${TBX_I.share}<span>공유</span></button>`:''}
     ${off?`<button type="button" class="ed" onclick="cb2More()">대진 편집</button>`
         :`<button type="button" class="mo" aria-label="대진 도구" onclick="cb2More()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>`}
   </div>`;
+}
+/* 12/06(1206a) 운영진 한 줄 — 안 보냈으면 <카톡방에 대진 보내기 · 보내기>, 보냈으면 <오후 7:12에 카톡방에 보냈어요 · 다시 보내기>
+   보낸 때는 서버(cb_shares.sent_b_at)에 적는다 — 다른 운영진 폰에서도 같다 */
+function cbShareStripHTML(){
+  const t=+(CB2&&CB2.share_sent_at)||0;
+  if(t){
+    const d=new Date(t), n=new Date(), hh=d.getHours(), mm=String(d.getMinutes()).padStart(2,'0');
+    const day=(d.toDateString()===n.toDateString())?'':`${d.getMonth()+1}/${d.getDate()} `;
+    return `<div class="cbsh sent"><span class="ck">${TBX_I.ok}</span><span class="tx">${day}${hh<12?'오전':'오후'} ${hh%12||12}:${mm}에 카톡방에 보냈어요</span><button type="button" onclick="cb2Share()">다시 보내기</button></div>`;
+  }
+  return `<div class="cbsh"><span class="tx"><b>카톡방에 대진 보내기</b><span>아직 안 보냈어요 · 운영진만 보여요</span></span><button type="button" onclick="cb2Share()">보내기</button></div>`;
 }
 /* 진행 막대 — <3 / 13게임 끝>, 속도를 잴 수 있으면 끝나는 시각 */
 function cbProgHTML(){
@@ -42155,6 +42458,157 @@ function cbDoneCard(){
     <button type="button" class="b2" onclick="clearInterval(CB2_TIMER);closeOv();openNewEvent()">다음 모임 만들기</button>
   </div>`;
 }
+/* ═══ 12/06(1206i) 내 결과 카드 — 대표님 고른 A(기록지) ═══
+   흰 바탕 · 검정 글씨 · 주황은 「승」과 순위에만. 숫자는 이 대진의 점수 그대로(cb2Stats 와 같은 셈 — 승 3점 · 무 1점) */
+const MCR_I={
+  share:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  save:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
+  link:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>'
+};
+let MCR=null;   // {D, names, cv, url}
+/* 내 게임 · 승패 · 순위 — 뛴 게임이 없거나 점수가 다 안 들어갔으면 null */
+function mcrData(){
+  const all=(CB2&&CB2.games)||[], dn=g=>g.sa!=null&&g.sb!=null;
+  const nmOf=p=>String((p&&p.name)||'').trim();
+  let me='', games=[];
+  all.map((g,i)=>({...g,i})).sort((a,b)=>(a.r-b.r)||(a.c-b.c)).forEach(g=>{
+    const inA=(g.teamA||[]).some(p=>p&&cbIsMe(p)), inB=(g.teamB||[]).some(p=>p&&cbIsMe(p));
+    if(!inA&&!inB) return;
+    if(!me){ const p=[...(g.teamA||[]),...(g.teamB||[])].find(x=>x&&cbIsMe(x)); me=nmOf(p); }
+    if(!dn(g)) { games=null; return; }
+    if(!games) return;
+    const my=inA?g.sa:g.sb, op=inA?g.sb:g.sa, mt=(inA?g.teamA:g.teamB)||[], ot=(inA?g.teamB:g.teamA)||[];
+    games.push({my, op, res:my>op?'w':my<op?'l':'d', mate:mt.filter(p=>p&&!cbIsMe(p)).map(nmOf).filter(Boolean), opp:ot.map(nmOf).filter(Boolean)});
+  });
+  if(!games || !games.length) return null;
+  const w=games.filter(g=>g.res==='w').length, l=games.filter(g=>g.res==='l').length, d=games.length-w-l;
+  const gd=games.reduce((s,g)=>s+g.my-g.op,0), pt=w*3+d;
+  let rank=0, of=0;
+  try{ const R=cb2Stats().rank.filter(s=>String(s.name||'').trim()); of=R.length; const i=R.findIndex(s=>String(s.name||'').trim()===me); rank=i>=0?i+1:0; }catch(e){}
+  let date='';
+  const mm=String((CB2&&CB2.date)||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(mm){ const dt=new Date(+mm[1], +mm[2]-1, +mm[3]); date=`${+mm[2]}월 ${+mm[3]}일 (${'일월화수목금토'[dt.getDay()]})`; }
+  let place=''; try{ place=cbResultInfo().place||''; }catch(e){}
+  return {me:me||String((state.serverUser||{}).name||''), games, w, d, l, gd, pt, rank, of, date, club:String(state.activeClub||'').trim(), place, courts:+(CB2&&CB2.courts)||0};
+}
+function mcrRec(D){ return `${D.w}승${D.d?` ${D.d}무`:''} ${D.l}패`; }
+/* 카드 그림 — 360 × 450 시안을 세 배(1080 × 1350)로 */
+async function mcrCanvas(D, names){
+  const cv=document.createElement('canvas'); cv.width=1080; cv.height=1350;
+  const x=cv.getContext('2d'); if(!x) return cv;
+  try{ await invFonts(); }catch(e){}
+  const F=(w,s)=>`${w} ${s}px ${INV_SANS}`, P=84, W=1080;
+  x.fillStyle='#fff'; x.fillRect(0,0,W,1350);
+  try{ const mk=await matsuMarkImage('#F1631A'); if(mk) x.drawImage(mk, P, P, 84, 72); }catch(e){}
+  x.textBaseline='alphabetic';
+  x.fillStyle='#636e7c'; x.font=F(500,39); x.textAlign='right';
+  x.fillText([D.club, D.date].filter(Boolean).join(' · '), W-P, P+52);
+  x.textAlign='left';
+  x.fillStyle='#636e7c'; x.font=F(600,45); x.fillText(`${D.me} 님의 오늘`, P, 300);
+  x.fillStyle='#191f28'; x.font=F(800,168); x.fillText(mcrRec(D), P-6, 470);
+  /* 알약 — 순위(주황) · 득실 · 승점(회색) */
+  let px=P; const py=512, ph=84;
+  const pill=(t, bg, fg)=>{ x.font=F(700,39); const tw=x.measureText(t).width+72;
+    x.fillStyle=bg; x.beginPath(); if(x.roundRect) x.roundRect(px, py, tw, ph, 42); else x.rect(px, py, tw, ph); x.fill();
+    x.fillStyle=fg; x.fillText(t, px+36, py+56); px+=tw+18; };
+  if(D.rank) pill(`${D.of}명 중 ${D.rank}위`, '#fff0e8', '#c2410c');
+  pill(`득실 ${D.gd>0?'+':D.gd<0?'−':''}${Math.abs(D.gd)}`, '#f2f4f6', '#4e5968');
+  pill(`승점 ${D.pt}`, '#f2f4f6', '#4e5968');
+  /* 게임 줄 */
+  const top=656, bottom=1350-P-96, n=D.games.length, rh=Math.min(108, Math.floor((bottom-top)/Math.max(1,n)));
+  x.fillStyle='#e5e8eb'; x.fillRect(P, top, W-2*P, 3);
+  D.games.forEach((g,i)=>{ const y=top+3+i*rh, mid=y+rh/2;
+    x.fillStyle='#f2f4f6'; x.fillRect(P, y+rh-3, W-2*P, 3);
+    const lose=g.res==='l', fs=Math.min(45, Math.round(rh*0.42));
+    x.fillStyle='#636e7c'; x.font=F(500, Math.round(fs*0.87)); x.fillText(`${i+1}게임`, P, mid+fs*0.33);
+    x.fillStyle=lose?'#8d96a1':'#191f28'; x.font=F(700, fs); x.fillText(`${g.my} : ${g.op}`, P+180, mid+fs*0.35);
+    if(names){ const t=`${g.mate.length?`${g.mate.join('·')}${josa(g.mate[g.mate.length-1],'과','와')} `:''}vs ${g.opp.join(' · ')}`;
+      x.fillStyle='#636e7c'; x.font=F(500, Math.round(fs*0.8)); let s=t; const mw=W-2*P-180-210-60;
+      while(s.length>1 && x.measureText(s).width>mw) s=s.slice(0,-2)+'…';
+      x.fillText(s, P+390, mid+fs*0.3); }
+    x.textAlign='right'; x.fillStyle=g.res==='w'?'#c2410c':'#8d96a1'; x.font=F(700, Math.round(fs*0.87));
+    x.fillText(g.res==='w'?'승':g.res==='l'?'패':'무', W-P, mid+fs*0.33); x.textAlign='left'; });
+  /* 아래 — 장소 · 코트 · MATSU */
+  x.fillStyle='#636e7c'; x.font=F(500,36);
+  x.fillText([D.place, D.courts?`${D.courts}코트`:''].filter(Boolean).join(' · '), P, 1350-P);
+  x.textAlign='right'; x.fillStyle='#191f28'; x.font=F(800,39); x.fillText('MATSU', W-P, 1350-P); x.textAlign='left';
+  return cv;
+}
+function mcrIsOpen(){ return !!document.querySelector('#mcrOv.on'); }
+async function mcrOpen(){
+  const D=mcrData(); if(!D){ toast('점수가 다 들어가면 보낼 수 있어요'); return; }
+  MCR={D, names:false, cv:null, url:''};
+  { const old=document.getElementById('mcrOv'); if(old) old.remove(); }
+  const ov=document.createElement('div'); ov.id='mcrOv'; ov.className='cbrs-ov';
+  ov.innerHTML=`<div class="cbrs mcrs" role="dialog" aria-label="내 결과 카드"><div class="hdl"></div>
+    <h3>내 결과 카드</h3><p class="sub">카톡방에 보내거나 이미지로 저장해 올려 보세요</p>
+    <div class="mcr-pv"><img id="mcrImg" alt="내 결과 카드"></div>
+    <label class="mcr-tg"><span class="c"><b>함께 친 사람 이름 넣기</b><span>꺼 두면 내 이름과 점수만 들어가요</span></span><input type="checkbox" id="mcrNames" onchange="mcrNames(this.checked)"><i aria-hidden="true"></i></label>
+    <button type="button" class="kk" onclick="mcrKakao()">카카오톡으로 보내기</button>
+    <div class="row"><button type="button" onclick="mcrSave()">${MCR_I.save}이미지 저장</button><button type="button" onclick="mcrCopy()">${MCR_I.link}링크 복사</button></div></div>`;
+  ov.addEventListener('click', e=>{ if(e.target===ov) mcrClose(); });
+  document.body.appendChild(ov);
+  requestAnimationFrame(()=>ov.classList.add('on'));
+  await mcrDraw();
+}
+async function mcrDraw(){
+  const S=MCR; if(!S) return;
+  const cv=await mcrCanvas(S.D, S.names); if(MCR!==S) return;
+  S.cv=cv;
+  const im=document.getElementById('mcrImg'); if(im) im.src=cv.toDataURL('image/png');
+}
+function mcrNames(on){ if(!MCR) return; MCR.names=!!on; MCR.cv=null; mcrDraw(); }
+function mcrClose(){ const ov=document.getElementById('mcrOv'); if(!ov) return; ov.classList.remove('on'); setTimeout(()=>ov.remove(), 220); }
+async function mcrReady(){ const S=MCR; if(!S) return null; if(!S.cv) await mcrDraw(); return MCR===S?S:null; }
+/* 클럽 결과 공유 주소 — 그림 없이 주소만 받는다(클럽 결과 그림은 건드리지 않는다) */
+async function mcrUrl(){
+  const S=MCR; if(!S) return '';
+  if(S.url) return S.url;
+  try{ const q=CB2_EVENT?`?event=${encodeURIComponent(CB2_EVENT)}`:'';
+    const r=await api(`/clubs/${clubId()}/bracket2/share${q}`, {method:'POST', body:'{}'});
+    if(r&&r.url&&MCR===S) S.url=API_BASE+r.url; }catch(e){}
+  return S.url||'';
+}
+function mcrText(D){ return { title:`${D.me} 님의 오늘 결과 · ${mcrRec(D)}`, desc:[D.club, D.date, D.rank?`${D.of}명 중 ${D.rank}위`:''].filter(Boolean).join(' · ') }; }
+async function mcrKakao(){
+  const S=await mcrReady(); if(!S||!S.cv){ toast('카드를 만드는 중이에요 · 잠시 뒤 다시 눌러 주세요'); return; }
+  const T=mcrText(S.D), url=await mcrUrl();
+  const blob=await cbResultBlob(S.cv);
+  if(url && blob && kakaoShareReady()){
+    try{
+      const up=await Kakao.Share.uploadImage({file:[new File([blob], 'matsu_내결과.png', {type:'image/png'})]});
+      const img=up&&up.infos&&up.infos.original&&up.infos.original.url;
+      if(img){ const me=url+(url.includes('?')?'&':'?')+'me=1';
+        Kakao.Share.sendDefault({ objectType:'feed',
+          content:{ title:T.title, description:T.desc, imageUrl:img, imageWidth:1080, imageHeight:1350, link:{mobileWebUrl:url, webUrl:url} },
+          buttons:[{ title:'전체 결과 보기', link:{mobileWebUrl:url, webUrl:url} }, { title:'내 경기 보기', link:{mobileWebUrl:me, webUrl:me} }] });
+        return; }
+    }catch(e){ console.warn('mcr kakao', e&&e.message); }
+  }
+  /* 카카오톡이 안 되면 — 휴대폰 공유 창(그림 + 글) → 그래도 안 되면 저장 */
+  if(navigator.share && blob){
+    try{ const file=new File([blob], 'matsu_내결과.png', {type:'image/png'}), text=`${T.title}\n${T.desc}${url?`\n${url}`:''}`;
+      if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file], text}); else await navigator.share({title:T.title, text, url:url||undefined});
+      return; }catch(e){ if(e&&e.name==='AbortError') return; }
+  }
+  mcrSave();
+}
+async function mcrSave(){
+  const S=await mcrReady(); if(!S||!S.cv) return;
+  const blob=await cbResultBlob(S.cv); if(!blob){ toast('그림을 만들지 못했어요'); return; }
+  const file=new File([blob], `matsu-my-result-${String((CB2&&CB2.date)||'').replace(/[^0-9]/g,'')||'today'}.png`, {type:'image/png'});   // 영문 이름 — 한글 이름은 일부 브라우저가 <download>로 바꾼다
+  if(typeof IS_NATIVE!=='undefined' && IS_NATIVE && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('내 결과 카드를 저장했어요');
+}
+async function mcrCopy(){
+  const url=await mcrUrl(); if(!url){ toast('링크를 만들지 못했어요 · 연결을 확인해 주세요'); return; }
+  try{ await navigator.clipboard.writeText(url); toast('결과 링크를 복사했어요 · 카톡방에 붙여 넣으세요'); }
+  catch(e){ const t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); toast('결과 링크를 복사했어요 · 카톡방에 붙여 넣으세요'); }catch(_){ toast('복사하지 못했어요'); } t.remove(); }
+}
 /* 회원 · 시작 전 <내 경기 4게임 · 첫 경기는 1게임 2번 코트> / 다 끝남 <내 결과 · 2승 1무 1패> */
 function cbMySummary(st){
   const me=String((state.serverUser||{}).id||'');
@@ -42165,23 +42619,27 @@ function cbMySummary(st){
     let w=0,d=0,l=0;
     mine.forEach(g=>{ const a=(g.teamA||[]).some(p=>p&&cbIsMe(p)); const ms=a?g.sa:g.sb, os=a?g.sb:g.sa;
       if(ms>os) w++; else if(ms<os) l++; else d++; });
-    return `<div class="cbmy res"><div class="c"><small>내 결과 · ${mine.length}게임</small><b>${w}승${d?` ${d}무`:''} ${l}패</b></div>
-      <span class="go" role="button" tabindex="0" onclick="cbToRank()">순위 보기 ›</span></div>`;
+    const M=mcrData();                                    // 12/06(1206i) 내 결과 카드(A) — 게임별 승패 · 순위 · 보내기
+    const res=g=>g.res==='w'?'승':g.res==='l'?'패':'무';
+    return `<div class="cbmy res mcr"><div class="c"><small>내 결과 · ${mine.length}게임${M&&M.rank?` · ${M.of}명 중 ${M.rank}위`:''}</small><b>${w}승${d?` ${d}무`:''} ${l}패</b></div>
+      <span class="go" role="button" tabindex="0" onclick="cbToRank()">순위 보기 ›</span>
+      ${M?`<div class="mcr-g">${M.games.map(g=>`<span class="${g.res}"><i>${res(g)}</i>${g.my}:${g.op}</span>`).join('')}</div>
+      <button type="button" class="mcr-b" onclick="mcrOpen()">${MCR_I.share}내 결과 카드 보내기</button>`:''}</div>`;
   }
-  const rs=[...new Set(mine.map(g=>g.r))].sort((a,b)=>a-b);
   const f=mine.slice().sort((a,b)=>a.r-b.r)[0];
-  const all=[...new Set(gs.map(g=>g.r))].sort((a,b)=>a-b);
-  const rest=all.filter(r=>!rs.includes(r));
-  const seq=rs.length>1 && rs[rs.length-1]-rs[0]===rs.length-1;
-  const line2=[seq?`${rs[0]}–${rs[rs.length-1]}게임 연속이에요`:`${rs.join(' · ')}게임에 나가요`,
-    rest.length?`${rest.join(' · ')}게임은 쉬어요`:''].filter(Boolean).join(' · ');
+  /* 12/06(1206a) 시안 — <내 첫 경기는 2게임 · 1번 코트 / 한지호와 한 팀 · 오세린·문지환 상대> */
+  const inA=(f.teamA||[]).some(p=>p&&cbIsMe(p));
+  const nmOf=p=>String((p&&p.name)||'').trim()||'빈자리';
+  const mate=((inA?f.teamA:f.teamB)||[]).filter(p=>!(p&&cbIsMe(p))).map(nmOf), opp=((inA?f.teamB:f.teamA)||[]).map(nmOf);
+  const line2=[mate.length?`${mate.join('·')}${josa(mate[mate.length-1],'과','와')} 한 팀`:'', opp.length?`${opp.join('·')} 상대`:''].filter(Boolean).join(' · ');
   const nm=String((state.serverUser||{}).name||'나');
   const c=cbMyCard(), off=cb2Officer(), S=cbStartInfo();
   /* 운영진은 위 검정 카드로 시작한다. 회원은 — 일반 대진이면 먼저 온 사람이 시계를 켜고, 아니면 내 경기만 */
   const go=off ? '' : S.tb ? `<button type="button" class="b" onclick="${S.act}">${S.wait?`${S.at}부터 시작`:'모임 시작 ▶'}</button>`
     : (c && c.kind==='now' && c.act) ? `<button type="button" class="b" onclick="${c.act}">${f.r}게임 시작 ▶</button>` : '';
-  return `<div class="cbmy">${cbMyFace(nm)}
-    <div class="c"><b>내 경기 ${mine.length}게임 · 첫 경기는 ${f.r}게임 ${cbAt(f)}번 코트</b><span>${esc(line2)}</span>${go}</div></div>`;
+  void nm;
+  return `<div class="cbmy">
+    <div class="c"><b>내 첫 경기는 ${f.r}게임 · ${cbAt(f)}번 코트</b><span>${esc(line2)}</span>${go}</div></div>`;
 }
 function cbToRank(){ const el=document.getElementById('cbRank'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'start', behavior:'smooth'}); }
 /* 표 · 목록 속 내 이름 — 주황 칩. 이름이 빈 자리는 <빈자리> */
@@ -42782,8 +43240,10 @@ function drawCB2View(){
     if(off) h+=`<button class="btn" onclick="openClubBracketBuild()">대진 만들러 가기</button>`;
   }else{
     const {rank,rstat,live,rec,done}=cb2Stats();
-    /* 청백전 — 맨 위에 팀 점수판(끝나면 우승 팀). 내 다음 경기는 아래 내 카드가 이미 알려준다 */
-    if(CB2.mode==='cheongbaek') h+=cbwBoard()+'<div id="cbwGames"></div>';
+    const HB=CB2.mode==='cheongbaek';
+    if(off && !TRIAL && !CB2._trial && cbState()!=='done') h+=cbShareStripHTML();   // 12/06(1206a) 운영진 한 줄(다 끝나면 결과 공유가 맡는다)
+    /* 흑백전 — 맨 위에 팀 점수판(끝나면 우승 팀) */
+    if(HB) h+=cbwBoard();
     if(tbMode()) h+=`<div class="rtprog lite">
       <div class="top"><span class="n">${(CB2.games||[]).filter(done).length}</span><span class="of">/ ${(CB2.games||[]).length}경기</span>
         ${(()=>{ /* 클럽 대진은 대관 시간에 묶이지 않는다 — 남은 경기 수만 알려준다.
@@ -42869,9 +43329,11 @@ function drawCB2View(){
     /* 운영진 카드 — 지금 손봐야 할 것 하나. 회원 카드와 같은 함수라 크기가 같다. */
     /* 10/27 시안 — 시작 전: 운영진 <모임 시작> + 내 경기 요약 / 진행 중: 운영진 할 일 + 내 경기 + 진행 막대 / 끝남: 결과 카드 + 내 결과 */
     const _st=cbState();
-    if(off) h+= (_st==='pre' && !tbMode()) ? cbStartAllCard() : _st==='done' ? cbDoneCard() : cbBigCard(cbOfficerCard(), true);
-    if(!tbIsOn()) h+= _st==='pre' ? cbMySummary('pre') : _st==='done' ? cbMySummary('done') : cbBigCard(cbMyCard(), false);
-    if(!tbMode() && _st==='run') h+=cbProgHTML();
+    if(off && !(HB && _st==='done')) h+= (_st==='pre' && !tbMode()) ? cbStartAllCard() : _st==='done' ? cbDoneCard() : cbBigCard(cbOfficerCard(), true);
+    /* 12/06(1206a) 흑백전 — 경기 중엔 내 경기 카드(시안) · 끝나면 결과가 위에 있다 */
+    if(HB && _st==='run') h+= cbwMyCard() || cbBigCard(cbMyCard(), false);
+    else if(!(HB && _st==='done') && !tbIsOn()) h+= _st==='pre' ? cbMySummary('pre') : _st==='done' ? cbMySummary('done') : cbBigCard(cbMyCard(), false);
+    if(!tbMode() && _st==='run' && !HB) h+=cbProgHTML();
 
     /* 진행 중 경기·선수 집계 → 시작 게이팅 (아래 코트 카드에서 쓴다) */
     /* <경기 종료>를 누른 경기는 코트도 선수도 잡아두지 않는다 — 점수만 남은 상태다 */
@@ -42889,6 +43351,7 @@ function drawCB2View(){
       if(cs.length<=1) CB2_COURT=(cs[0]||{}).c||1;
       /* 코트별 성비 줄은 뺐다 — <성별로 코트 나누기>를 켠 날에만 뜻이 있는데
          조건 없이 늘 떠서, 전원 남자인 날에도 '남 7 · 여 0'이 코트마다 늘어섰다. */
+      if(HB) h+='<div id="cbwGames"></div>';                       // 결과의 <게임별 점수 보기>가 찾아가는 자리
       if(cs.length>1){
         /* '전체' 를 맨 앞에 둔다 — 내 다음 경기를 보려고 탭을 세 번 누르지 않게.
            점수를 넣을 때는 한 코트만 보는 게 나으니 코트별 탭도 그대로 둔다. */
@@ -42907,19 +43370,21 @@ function drawCB2View(){
         }).join('')}</div>`;
       }
       /* 전체 보기 — 공유 이미지와 같은 배치. 세로로 훑으면 내 다음 경기가 보인다. */
-      if(CB2_COURT===0 && cs.length>1){
+      if(CB2_COURT===0 && cs.length>1 && HB){ h+=cbwRowsHTML(); }   // 12/06(1206a) 흑백전 — 게임 줄
+      else if(CB2_COURT===0 && cs.length>1){
         const rs=[...new Set((CB2.games||[]).map(g=>g.r))].sort((a,b)=>a-b);
         /* 겹친 사람은 이름에 밑줄을 그어 '어느 이름이 문제인지' 를 바로 보이게 한다 */
         const dupBy={}; rs.forEach(r=>{ dupBy[r]=cb2ClashAt(CB2.games||[], r).map(d=>d.name); });
         const nm=(arr,r)=>(arr||[]).map(p=>{
           const t=p&&(dupBy[r]||[]).includes(p.name) ? `<u>${esc(p.name)}</u>` : null;
-          return cbNameHTML(p, t);                               // 나는 주황 칩 · 빈 자리는 <빈자리> (10/27)
-        }).join('·');
+          if(!p || !String(p.name||'').trim()) return '<span class="cbvac">빈자리</span>';
+          return t!=null?t:esc(p.name);                          // 12/06(1206a) 내 이름도 똑같이(대표님 <표시 없이>) · 빈 자리는 <빈자리>
+        }).join(' · ');
         const nmP=(arr,r)=>`<span class="cbpr">${nm(arr,r)}</span>`;   // 한 팀은 한 줄 — 좁으면 글자를 줄인다 (10/28)
         /* 이동 안내 — 그 넷에게만 칸을 덮는다. 탭하면 점수, 다시 탭하면 안내. */
         const MV=cbMoveHint();
         { const _s=cbState();                  // 시작 전엔 쓰는 법 한 줄, 진행 중엔 칸 색 설명 (10/27)
-          h+= _s==='pre' ? `<div class="cbinfo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg><span>칸을 누르면 그 코트로 가서 점수를 넣어요 · <b>나</b> 는 주황으로 표시돼요</span></div>`
+          h+= _s==='pre' ? ''                                      // 12/06(1206a) 시작 전 안내 줄은 뺐다(시안)
             : _s==='run' ? `<div class="cblg"><span><s class="q qd"></s>끝남 · 점수✓</span><span><s class="q qo"></s>지금</span><span><s class="q"></s>남음</span></div>` : ''; }
         h+=`<div class="cbwide"><table>
           <tr><th></th>${cs.map(({c})=>`<th>${c}번 코트</th>`).join('')}</tr>
@@ -42993,7 +43458,7 @@ function drawCB2View(){
         /* 혼성 = 남녀가 섞였지만 팀별 인원이 안 맞는 경기(여성 1명 등) */
         const LB={'남복':['#e8f3ff','#3182f6'],'여복':['#fdecf2','#eb5a8a'],'혼복':['#f0edff','#7b61ff'],
                   '혼성':['#eceff2','#57606b'],'남복 vs 여복':['#fdf0e8','#b8481f'],
-                  '청백':['#e8f3ff','#3182f6']}[g.label]||['#eceef0','#57606b'];
+                  '청백':['#f2f4f6','#191f28'],'흑백':['#f2f4f6','#191f28']}[g.label]||['#eceef0','#57606b'];
         /* 남2·여2 조는 짝이 세 가지뿐이라 이 조합을 한 번은 피할 수 없다.
            불만이 나올 바로 그 자리에 이유를 적어 둔다. */
         const gvNote = (g.label==='남복 vs 여복')
@@ -44112,22 +44577,10 @@ const CB2_MODES=[
      }},
   /* 성비 대진은 목록에서 뺐다 — 시간 대진이 성별 균형까지 함께 본다.
      지난 기록은 CB2_MODE_NAME 에 이름이 남아 있어 그대로 열린다. */
-  {k:'cheongbaek', n:'청백전',   d:'두 팀으로 나눠 단체전 · 짝수 8명부터', min:8,
+  {k:'cheongbaek', n:'흑백전',   d:'두 팀으로 나눠 단체전 · 짝수 8명부터', min:8,
      check:()=> (CB2_SEL.size%2) ? `짝수여야 해요 (지금 ${CB2_SEL.size}명)` : null},
-  /* 대회 준비 — 평소 대진과 정반대다. 파트너를 섞지 않고 나갈 조를 고정한다. */
-  {k:'tourney',    n:'대회 준비', d:'조를 고정해서 그 조끼리 · 혼복·남복·여복 · 짝수 4명부터', min:4,
-     check:()=>{
-       const n=CB2_SEL.size;
-       if(n%2) return `짝수여야 조가 떨어져요 (지금 ${n}명)`;
-       /* 종목(혼복·남복·여복)은 이 방식을 고른 <다음 화면>에서 정한다.
-          그런데 여기서 기본값(혼복) 기준으로 막고 있어서, 남자만 10명이면
-          남복 대회를 준비할 수 있는데도 방식 자체를 고를 수 없었다.
-          그래서 <어느 종목으로든 조가 하나라도 나오는가>만 본다. */
-       const g=cb2GenderCount();
-       const can = Math.min(g.m,g.f) >= 1 || Math.floor(g.m/2) >= 2 || Math.floor(g.f/2) >= 2;
-       if(!can) return `조를 만들 수 없어요 · 같은 성별 4명 또는 남녀 각 1명 이상이 필요해요 (지금 남${g.m}·여${g.f})`;
-       return null;
-     }},
+  /* 12/06(1206a) 대회 준비 → 직접 짜기(대표님) — 캡틴 없이 운영진이 참석자 전체에서 한 게임씩. 지난 <대회 준비> 기록은 CB2_MODE_NAME 으로 열린다 */
+  {k:'free',       n:'직접 짜기', d:'운영진이 참석자 전체에서 한 게임씩 짜요 · 캡틴 없이 · 1인 4게임', min:4},
 ];
 /* 대회 준비 — 종목과 조 */
 let TR_KIND='mixed';            // mixed | men | women
@@ -44419,7 +44872,7 @@ function cbxBind(){
   if(!sh._cbx){ sh.addEventListener('scroll', cbxScroll, {passive:true}); sh._cbx=true; }
   cbxScroll();
 }
-function cbxModeName(k){ const m=CB2_MODES.find(x=>x.k===k); return m ? m.n : '시간 대진'; }
+function cbxModeName(k){ const m=CB2_MODES.find(x=>x.k===k); return m ? m.n : (CB2_MODE_NAME[k] || '시간 대진'); }   // 12/06(1206a) 목록에서 뺀 방식(대회 준비)도 이름 그대로
 /* 참석자 전원 넣기 · 전원 빼기 */
 function cb2SelAll(){
   const ids=cb2All().map(p=>String(p.user_id));
@@ -44502,6 +44955,7 @@ function cb2ModeInfo(k){
       if(thin.length) out.checks.push(`${thin.join('·')}조는 4명이 안 돼 옆 조와 합쳐요`);
       return out;
     }
+    if(k==='free'){ const L=frPlan(n, c); out.chips.push(`${L.G}게임`, `${L.R}라운드`, '빈칸 자동 채우기'); return out; }   // 12/06(1206a)
     if(k==='cheongbaek'){ if(n>=8 && !(n%2)) out.chips.push(`${n/2}명씩 두 팀`); return out; }
     if(k==='tourney'){
       const T=(typeof TR_TEAMS!=='undefined'&&TR_TEAMS)?TR_TEAMS.filter(t=>t&&t.length===2).length:0;
@@ -44534,7 +44988,7 @@ function drawCB2Step2(){
   const card=({m})=>{
     const on=CB2_MODE===m.k, inf=cb2ModeInfo(m.k);
     let h=`<div class="cbx-md${on?' on':''}" role="radio" aria-checked="${on}" tabindex="0" onclick="cb2PickMode('${m.k}')" onkeydown="if(enterKey(event)){event.preventDefault();cb2PickMode('${m.k}')}">
-      <div class="h"><b>${m.n}</b><i class="rd"></i></div><p>${m.d}</p>
+      <div class="h"><b>${m.n}${m.k==='free'?' <em class="cbx-new">새로</em>':''}</b><i class="rd"></i></div><p>${m.d}</p>
       ${inf.chips.length?`<div class="cbx-chips">${inf.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}
       ${on&&inf.checks.length?`<ul class="cbx-chk">${inf.checks.map(c=>`<li>${CBX_I.ck}<span>${esc(c)}</span></li>`).join('')}</ul>`:''}
       ${on&&m.k==='hanul'?cbxHSplit(courts):''}</div>`;
@@ -44560,7 +45014,7 @@ function drawCB2Step2(){
     ${no.length?`<div class="cbx-sec"><h4>지금은 안 돼요 <em class="g">${no.length}</em></h4></div><div class="cbx-no">${no.map(row).join('')}</div>`:''}
     ${(ev&&ev.tag==='번개')?`<div class="cbx-bn"><b>번개</b><span>이 대진은 기록에 남지만 시즌 랭킹에는 안 들어가요.</span></div>`:''}
     <div class="cbx-gd">${cbBannerHTML()}</div>
-    <div class="cbx-bar"><button type="button" class="cbx-go" onclick="cb2Gen(CB2_MODE)"${ok.length?'':' disabled'}>대진 만들기${CB2_MODE==='cheongbaek'||!ok.length?'':`<small>${games}경기 · 1인 4경기</small>`}</button></div>
+    <div class="cbx-bar"><button type="button" class="cbx-go" onclick="cb2Gen(CB2_MODE)"${ok.length?'':' disabled'}>${CB2_MODE==='free'&&ok.length?`표 열기<small>${frPlan(n, courts).G}게임 · 1인 4게임</small>`:`대진 만들기${CB2_MODE==='cheongbaek'||!ok.length?'':`<small>${games}경기 · 1인 4경기</small>`}`}</button></div>
   </div>`;
   document.getElementById('sheet').innerHTML=h;
   document.getElementById('ov').classList.add('on');
@@ -45120,6 +45574,7 @@ function cb2LoadPreset(){
 }
 async function cb2Gen(mode){
   { const why=cb2ModeWhy(mode); if(why){ toast(whyMsg(why)); return; } }
+  if(mode==='free') return frOpen();                     // 12/06(1206a) 직접 짜기 — 표에서 운영진이 짠다
   await loadPastPairs();
   await cbEnsureSkillData();              // 성적·명단 없이 짜지 않는다
   const all=cb2All();
@@ -45377,8 +45832,8 @@ async function cb2Gen(mode){
     genderNote = `${TR_KIND_NAME[TR_KIND]} · ${T}조 · 전원 4경기`
       + (T<5 ? ` · 조가 ${T}개뿐이라 같은 상대를 다시 만나요` : '');
   } else if(mode==='cheongbaek'){
-    if(sel.length%2){ toast('청백전은 짝수 인원이어야 해요'); return; }
-    if(sel.length<8){ toast('청백전은 8명 이상이 좋아요'); return; }
+    if(sel.length%2){ toast('흑백전은 짝수 인원이어야 해요'); return; }
+    if(sel.length<8){ toast('흑백전은 8명 이상이 좋아요'); return; }
     /* 바로 발행하지 않고 운영진에게 먼저 보여준다 — 실력 차 · 남녀 · 캡틴을 보고 맞바꾼 뒤 시작.
        나누는 규칙(남녀 따로 스네이크)은 cbwSplit 에 있다. */
     if(!CBW_PICK){ cbwOpenPreview(ps, courts, mode); return; }
@@ -45387,7 +45842,7 @@ async function cb2Gen(mode){
     if(blue.length+white.length!==ps.length){ toast('명단이 바뀌었어요 · 다시 나눠 주세요'); return; }
     const slim=p=>p&&({id:p.id,name:p.name,gender:p.gender,grade:p.grade});
     captains={ blue:slim(byId(CBW_PICK.capB)||blue[0]), white:slim(byId(CBW_PICK.capW)||white[0]) };
-    groups=[{name:'청팀', side:'blue', members:blue.map(slim)},
+    groups=[{name:'흑팀', side:'blue', members:blue.map(slim)},
             {name:'백팀', side:'white', members:white.map(slim)}];
     // 게임은 만들지 않는다 — 양 팀 캡틴이 오더 시트를 작성하면 그때 생성
   } else {
@@ -45497,14 +45952,14 @@ async function cb2Gen(mode){
     }):null,
     late: CB2_LATE.size?{names:ps.filter(p=>p.late).map(p=>p.name), from:lateAfter, note:lateNote}:null,
     guests: CB2_GUESTS.length?CB2_GUESTS.map(g=>g.name):null };
-  const nm={hanulaa:'한울', hanul:'KDK', gender:'성비', cheongbaek:'청백전', monthly:'월례대회'}[mode]||'일반';
+  const nm={hanulaa:'한울', hanul:'KDK', gender:'성비', cheongbaek:'흑백전', monthly:'월례대회'}[mode]||'일반';
   if(mode!=='cheongbaek'){ CB2_DRAFT={data, nm, mode}; drawPreview(); return; }   // 청백은 오더 단계가 따로
   if(TRIAL){ CB2={...data,_trial:true,updated_at:Date.now()};
-    toast(mode==='cheongbaek'?'청백 팀을 나눴어요 · 캡틴이 오더를 작성해 주세요':`${nm} 대진을 발행했어요 (체험)`);
+    toast(mode==='cheongbaek'?'흑백 팀을 나눴어요 · 캡틴이 오더를 작성해 주세요':`${nm} 대진을 발행했어요 (체험)`);
     openClubBracketView(); if(mode==='cheongbaek') setTimeout(cb2CaptainPopup,400); return; }
   try{ await api(`/clubs/${clubId()}/bracket2${cbQ()}`,{method:'PUT',body:JSON.stringify(data)});
     CB2={...data,updated_at:Date.now()}; cbFreshBrackets();
-    toast(mode==='cheongbaek'?'청백 팀을 나눴어요 · 캡틴이 오더를 작성해 주세요':`${nm} 대진을 발행했어요 · 1인 ${GPP}경기`);
+    toast(mode==='cheongbaek'?'흑백 팀을 나눴어요 · 캡틴이 오더를 작성해 주세요':`${nm} 대진을 발행했어요 · 1인 ${GPP}경기`);
     openClubBracketView(); if(mode==='cheongbaek') setTimeout(cb2CaptainPopup,400);
   }catch(e){ toast('임원만 발행할 수 있어요'); }
 }
@@ -45588,7 +46043,7 @@ function cb2CaptainPopup(){
   if(!CB2||CB2.mode!=='cheongbaek') return;
   const side=cb2MySide(); if(!side) return;
   if(cb2OrderDone()) return;
-  const nm=side==='blue'?'청팀':'백팀', col=CBW_COL[side].c;          // 백팀은 흰 유니폼 — 검정으로. 빨강은 오류에만
+  const nm=CBW_COL[side].nm, col='#191f28';                          // 12/06(1206a) 흑백전 — 두 팀 모두 검정 단추
   document.getElementById('sheet').innerHTML=`<div class="om-detail">
     <div style="text-align:center;padding:8px 4px 4px">
       <div style="width:64px;height:64px;border-radius:50%;background:${col};color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;margin:0 auto">C</div>
@@ -45603,15 +46058,335 @@ function cb2CaptainPopup(){
 function cb2Team(side){
   const g=(CB2&&CB2.groups||[]).find(x=>x.side===side); return (g&&g.members)||[];
 }
+/* ═══ 12/06(1206a) 직접 짜기 — 대표님 시안(대회 준비 대신 · 캡틴 없이 운영진이 참석자 전체에서 한 게임씩) ═══
+   0/4 에서 시작해 모두 4/4 가 되면 발행. 같은 라운드에 두 번이면 빨강(발행 막음). 빈칸은 자동으로 채울 수 있다.
+   한 게임 = 네 자리(2 vs 2) · 게임 수 = 인원(1인 4게임 × 인원 ÷ 4) · 한 라운드에 코트는 인원 ÷ 4 까지 */
+let FR=null;      // {sig, ps, C, G, R, seats:[[id|null × 4] × G], at:{i,k}|null, seed}
+function frPlan(n, courts){ const C=Math.max(1, Math.min(courts||1, Math.floor(n/4))); return {C, G:n, R:Math.ceil(n/C)}; }
+async function frOpen(){
+  try{ await cbEnsureSkillData(); }catch(e){}
+  const all=cb2All();
+  const sel=[...CB2_SEL].map(id=>all.find(r=>String(r.user_id)===String(id))).filter(Boolean);
+  if(sel.length<4){ toast('직접 짜기는 4명부터예요'); return; }
+  const ps=sel.map(p=>({id:p.user_id, name:p.name, gender:cbSexOf(p), sexAdj:cbSexAdj(p), grade:p.grade||'', glabel:p.glabel||'',
+      months:(p.months!=null?p.months:undefined), guest:cbIsGuest(p)}));
+  ps.sort((a,b)=>(isFem(a.gender)?1:0)-(isFem(b.gender)?1:0));        // 남자 먼저 · 여자 뒤(시안) — 그 안은 고른 순서
+  const L=frPlan(ps.length, cb2Courts());
+  const sig=ps.map(p=>String(p.id)).sort().join(',')+'|'+L.C;
+  if(!FR || FR.sig!==sig) FR={sig, ps, ...L, seats:Array.from({length:L.G},()=>[null,null,null,null]), at:{i:0,k:0}, seed:Date.now()%9973};
+  else FR.ps=ps;                                          // 같은 사람 · 같은 코트면 짜던 표를 그대로
+  frDraw(); pgAnim('f');
+  setTimeout(()=>{ const e=document.getElementById('sheet'); if(e) e.scrollTop=0; }, 0);
+}
+function frPOf(id){ return FR && FR.ps.find(p=>String(p.id)===String(id)); }
+function frCount(){ const c={}; FR.ps.forEach(p=>c[String(p.id)]=0); FR.seats.forEach(g=>g.forEach(id=>{ if(id!=null) c[String(id)]=(c[String(id)]||0)+1; })); return c; }
+/* 같은 라운드에 두 번(두 코트 · 한 게임) */
+function frCheck(){
+  const bad=new Set(), errs={};
+  for(let r=0;r<FR.R;r++){
+    const at={};
+    for(let i=r*FR.C;i<Math.min(FR.G,(r+1)*FR.C);i++) FR.seats[i].forEach((id,k)=>{ if(id==null) return; (at[String(id)]=at[String(id)]||[]).push([i,k]); });
+    Object.entries(at).forEach(([id,l])=>{ if(l.length<2) return;
+      l.forEach(([i,k])=>bad.add(i+'-'+k)); (errs[r]=errs[r]||[]).push({id, two:new Set(l.map(x=>x[0])).size>1}); });
+  }
+  return {bad, errs};
+}
+function frKind(g){
+  if(g.some(x=>x==null)) return '';
+  const k=cb2Label([frPOf(g[0]),frPOf(g[1])].filter(Boolean), [frPOf(g[2]),frPOf(g[3])].filter(Boolean));
+  return k==='남복 vs 여복' ? '남 vs 여' : k;
+}
+function frReady(){ if(!FR) return false; const c=frCount();
+  return !frCheck().bad.size && FR.seats.every(g=>g.every(x=>x!=null)) && FR.ps.every(p=>c[String(p.id)]===4); }
+function frDraw(){
+  if(!FR) return;
+  const {ps,C,G,R,seats}=FR, cnt=frCount(), v=frCheck(), ok=frReady();
+  const full=seats.filter(g=>g.every(x=>x!=null)).length;
+  const nm=id=>{ const p=frPOf(id); return p?p.name:'?'; };
+  const fem=id=>{ const p=frPOf(id); return !!(p&&isFem(p.gender)); };
+  const idxOf=r=>{ const l=[]; for(let c=0;c<C;c++){ const i=r*C+c; if(i<G) l.push(i); } return l; };
+  const rdDone=r=>idxOf(r).every(i=>seats[i].every(x=>x!=null)) && !(v.errs[r]||[]).length;
+  const all=full===G;                                              // 12/06(1206h) 다 채우면 모든 라운드를 이어서 · 채우는 동안은 한 라운드만
+  const vr=frViewR();
+  const bal=ok&&frBalOk();
+  let h=`<div class="kpg frx" id="frPage"><div class="frhd">
+    <div class="kpg-top"><button type="button" class="kpg-bk" aria-label="뒤로" onclick="frBack()">${CBX_I.back}</button><span style="flex:1"></span><button type="button" class="kpg-bk" aria-label="닫기" onclick="closeOv()">${TBX_I.x}</button></div>
+    <div class="frt0"><h3 class="kpg-t">직접 짜기</h3><span class="frcn${ok?' ok':''}">${full} / ${G}게임${ok?' · 모두 4게임':''}</span></div>
+    <div class="frtb" role="tablist">${Array.from({length:R},(_,r)=>{ const dn=rdDone(r), on=!all&&r===vr;
+      return `<button type="button" role="tab" class="${on?'on':''}${dn?' dn':''}" aria-selected="${on}" aria-label="${r+1}라운드${dn?' · 다 채움':''}" onclick="frTab(${r})">${r+1}${dn?FR_CK:''}</button>`; }).join('')}</div></div>`;
+  for(let r=0;r<R;r++){
+    if(!all && r!==vr) continue;
+    const idx=idxOf(r);
+    const rest=Math.max(0, ps.length-idx.length*4);
+    h+=`<section class="tbx-rd${(all?r:0)?'':' first'}" data-r="${r+1}"><div class="tbx-rh"><b>${r+1}라운드</b>${rest?`<span>쉬어요 ${rest}명</span>`:''}</div><div class="frp">`;
+    idx.forEach(i=>{ const k0=frKind(seats[i]);
+      const st=k=>{ const id=seats[i][k], act=!!(FR.at&&FR.at.i===i&&FR.at.k===k), key=i+'-'+k;
+        if(id==null) return `<button type="button" class="tbx-st ${act?'act':'e'}"${act?' data-at="1"':''} aria-label="${act?'여기에 넣기':'빈 자리'}" onclick="frAt(${i},${k})">${act?'여기에':''}</button>`;
+        const cls=v.bad.has(key)?' bad':act?' act':'';
+        return `<button type="button" class="tbx-st${fem(id)?' w':''}${cls}"${act?' data-at="1"':''} onclick="frAt(${i},${k})"><span class="n">${esc(nm(id))}</span></button>`; };
+      h+=`<div class="tbx-row r4" data-i="${i}"><span class="tbx-lb">${i%C+1}코트${k0?`<small>${esc(k0)}</small>`:''}</span>${st(0)}${st(1)}<span class="tbx-vs">vs</span>${st(2)}${st(3)}</div>`; });
+    h+=`</div>`;
+    (v.errs[r]||[]).forEach(e=>{ h+=`<p class="tbx-err">${TBX_I.err}<span>${esc(nm(e.id))} 님이 ${r+1}라운드 ${e.two?'두 코트에 있어요':'한 게임에 두 번 들어갔어요'} · 한 자리를 바꿔 주세요</span></p>`; });
+    h+=`</section>`;
+  }
+  const pickId=FR.at?seats[FR.at.i][FR.at.k]:null;
+  const where=FR.at?`<b>${Math.floor(FR.at.i/C)+1}라운드 ${FR.at.i%C+1}코트</b>`:'';
+  const inR=new Set(); if(FR.at||!all) idxOf(FR.at?Math.floor(FR.at.i/C):vr).forEach(i=>seats[i].forEach(id=>{ if(id!=null) inR.add(String(id)); }));   // 지금 라운드에 들어간 사람(흐리게)
+  const open=FR.tray!=null ? FR.tray : !ok;
+  h+=`<div class="kpg-gap"></div><div class="tbx-dock frd${open?'':' shut'}">
+    <button type="button" class="frd-hdl" aria-label="${open?'선수 판 접기':'선수 판 펼치기'}" onclick="frTray()"><i></i></button>
+    ${ok?`<p class="tbx-dh ok">${TBX_I.ok}<span>모두 4게임이에요 · ${bal?'발행하면 회원들에게 알림이 가요':'다음은 밸런스 확인'}</span></p>`
+      :`<p class="tbx-dh"><span>${FR.at?`선수를 누르면 ${where}에 들어가요`:'바꿀 칸을 먼저 눌러 주세요'}</span><em>숫자 = 게임 수</em></p>`}
+    ${open?`<div class="tbx-tray frt">${ps.map(p=>{ const n=cnt[String(p.id)]||0, pk=pickId!=null&&String(pickId)===String(p.id), ir=n<4&&inR.has(String(p.id));
+      return `<button type="button" class="tbx-chip${isFem(p.gender)?' w':''}${n>=4?' full':''}${ir?' in':''}${pk?' pick':''}" onclick="frPut('${esc(String(p.id))}')"><span class="n">${esc(p.name)}</span><b>${n}</b></button>`; }).join('')}</div>`:''}
+    <div class="tbx-bt"><button type="button" class="gh${ok?' dim':''}" onclick="frAuto()">빈칸 자동 채우기</button><button type="button" class="go${ok?'':' off'}" onclick="${!ok?'frWhyNot()':bal?'frPublish()':'frBal()'}">${ok&&!bal?'밸런스 확인':'대진 발행'}</button></div>
+  </div></div>`;
+  const sh=document.getElementById('sheet'), y=sh.scrollTop;
+  sh.innerHTML=h; document.getElementById('ov').classList.add('on'); sh.scrollTop=y;
+  frSee();
+}
+const FR_CK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* 지금 보이는 라운드 — 고른 칸의 라운드 · 아니면 고른 라운드 칸 · 아니면 아직 덜 찬 첫 라운드 */
+function frViewR(){
+  if(!FR) return 0;
+  if(FR.at) return Math.floor(FR.at.i/FR.C);
+  if(FR.view!=null && FR.view<FR.R) return FR.view;
+  for(let r=0;r<FR.R;r++){ for(let c=0;c<FR.C;c++){ const g=FR.seats[r*FR.C+c]; if(g&&g.some(x=>x==null)) return r; } }
+  return 0;
+}
+/* 라운드 칸 — 채우는 동안은 그 라운드를 보여 주고 첫 빈칸을 고른다 · 다 채웠으면 그 라운드로 내려간다 */
+function frTab(r){
+  if(!FR) return;
+  FR.view=r;
+  const all=FR.seats.every(g=>g.every(x=>x!=null));
+  if(!all){
+    let at=null; for(let c=0;c<FR.C&&!at;c++){ const i=r*FR.C+c; if(i>=FR.G) break; const k=FR.seats[i].findIndex(x=>x==null); if(k>=0) at={i,k}; }
+    FR.at=at; frDraw();
+    const sh=document.getElementById('sheet'); if(sh) sh.scrollTop=0;
+    return;
+  }
+  FR.at=null; frDraw();
+  try{ const sh=document.getElementById('sheet'), s=sh.querySelector(`#frPage .tbx-rd[data-r="${r+1}"]`), hd=sh.querySelector('#frPage .frhd');
+    if(s) sh.scrollTop+=Math.round(s.getBoundingClientRect().top-(hd?hd.getBoundingClientRect().bottom:0)-8); }catch(e){}
+}
+/* 고른 칸이 선수 판 · 위 머리에 가리면 보이는 곳으로 */
+function frSee(){
+  try{
+    const sh=document.getElementById('sheet'), a=sh.querySelector('#frPage .tbx-st[data-at]'), d=sh.querySelector('#frPage .tbx-dock'), t=sh.querySelector('#frPage .frhd')||sh.querySelector('#frPage .kpg-top');
+    if(!a||!d) return;
+    const ar=a.getBoundingClientRect(), lo=d.getBoundingClientRect().top-16, hi=(t?t.getBoundingClientRect().bottom:0)+16;
+    if(ar.bottom>lo) sh.scrollTop+=Math.round(ar.bottom-lo);
+    else if(ar.top<hi) sh.scrollTop-=Math.round(hi-ar.top);
+  }catch(e){}
+}
+/* ── 밸런스 확인(12/06 1206h) — 발행 전에 한 번. 숫자는 대진을 짤 때 쓰는 실력 값(cbLv)과 지금 표 그대로 ── */
+function frBalSig(){ return FR?JSON.stringify(FR.seats):''; }
+function frBalOk(){ return !!(FR&&FR.balSig&&FR.balSig===frBalSig()); }
+function frBalData(){
+  const {C,G,R,seats,ps}=FR, P=id=>frPOf(id);
+  const lv=id=>{ try{ const x=cbLv(P(id)); return isFinite(x)?x:2; }catch(e){ return 2; } };
+  const names=ids=>ids.map(id=>{ const p=P(id); return p?p.name:'?'; }).join(' · ');
+  const games=seats.map((g,i)=>{ const ok4=g.every(x=>x!=null);
+    const gap=ok4?Math.abs(lv(g[0])+lv(g[1])-lv(g[2])-lv(g[3])):0;
+    let ta='', tb=''; try{ ta=cbTeamLv([P(g[0]),P(g[1])]); tb=cbTeamLv([P(g[2]),P(g[3])]); }catch(e){}
+    return {i, r:Math.floor(i/C), c:i%C, gap, ta, tb, kind:ok4?frKind(g):'', a:names([g[0],g[1]]), b:names([g[2],g[3]])}; });
+  const big=games.filter(x=>x.gap>=1).sort((a,b)=>b.gap-a.gap);
+  const pm=new Map();
+  seats.forEach((g,i)=>[[g[0],g[1]],[g[2],g[3]]].forEach(t=>{ if(t[0]==null||t[1]==null) return;
+    const k=[String(t[0]),String(t[1])].sort().join('|'); if(!pm.has(k)) pm.set(k,{ids:t.slice(), at:[]}); pm.get(k).at.push(i); }));
+  const pairs=[...pm.values()].filter(x=>x.at.length>=2).map(x=>({names:names(x.ids), n:x.at.length, at:x.at})).sort((a,b)=>b.n-a.n);
+  const rests=[];
+  ps.forEach(p=>{ const id=String(p.id), out=[];
+    for(let r=0;r<R;r++){ let inn=false; for(let c=0;c<C;c++){ const g=seats[r*C+c]; if(g&&g.some(x=>x!=null&&String(x)===id)) inn=true; } if(!inn) out.push(r); }
+    const rs=[]; out.forEach((r,j)=>{ if(j&&out[j-1]===r-1){ if(!rs.length||rs[rs.length-1]!==r-1) rs.push(r-1); rs.push(r); } });
+    if(rs.length) rests.push({name:p.name, rs}); });
+  const odd=games.filter(x=>x.kind==='남 vs 여'||x.kind==='혼성');
+  return {games, big, pairs, rests, odd};
+}
+function frbIsOpen(){ return !!document.querySelector('#frbOv.on'); }
+function frBal(){
+  if(!FR || !frReady()){ frWhyNot(); return; }
+  const D=frBalData();
+  const rw=(i, b, s, em, md)=>`<button type="button" class="rw" onclick="frbGo(${i})"><span class="c"><b>${b}</b><span>${s}</span></span>${em?`<em${md?' class="md"':''}>${em}</em>`:''}</button>`;
+  const where=x=>`${x.r+1}라운드 ${x.c+1}코트`;
+  let body='';
+  if(D.big.length) body+=`<h4>실력 차가 큰 게임</h4>`+D.big.slice(0,6).map(x=>rw(x.i, `${where(x)}${x.ta&&x.tb?` · ${esc(x.ta)} vs ${esc(x.tb)}`:''}`, `${esc(x.a)} vs ${esc(x.b)}`, '차이 큼')).join('');
+  if(D.pairs.length) body+=`<h4>같은 짝이 두 번 넘게</h4>`+D.pairs.slice(0,6).map(x=>rw(x.at[x.at.length-1], esc(x.names), x.at.map(i=>`${Math.floor(i/FR.C)+1}라운드`).join(' · ')+' 같은 편', `${x.n}번`, true)).join('');
+  if(D.rests.length) body+=`<h4>두 라운드 연속 쉬는 사람</h4>`+D.rests.slice(0,6).map(x=>rw(x.rs[0]*FR.C, esc(x.name), `${x.rs.map(r=>r+1).join(' · ')}라운드 연속으로 쉬어요`, '', true)).join('');
+  if(D.odd.length) body+=`<h4>남녀 수가 다른 게임</h4>`+D.odd.slice(0,6).map(x=>rw(x.i, `${where(x)} · ${esc(x.kind)}`, `${esc(x.a)} vs ${esc(x.b)}`, '', true)).join('');
+  const t=(n,l)=>`<div class="${n?'':'ok'}"><b>${n?n:'없음'}</b><span>${l}</span></div>`;
+  { const old=document.getElementById('frbOv'); if(old) old.remove(); }
+  const ov=document.createElement('div'); ov.id='frbOv'; ov.className='cbrs-ov';
+  ov.innerHTML=`<div class="cbrs frb" role="dialog" aria-label="밸런스 확인"><div class="hdl"></div>
+    <h3>밸런스 확인</h3><p class="sub">발행하기 전에 한 번 봐 주세요 · 줄을 누르면 그 자리로 가요</p>
+    <div class="sm">${t(D.big.length,'실력 차 큰 게임')}${t(D.pairs.length,'같은 짝 두 번')}${t(D.rests.length,'두 라운드 연속 쉼')}</div>
+    ${body||`<p class="gd">${TBX_I.ok}<span>고르게 짜였어요</span></p>`}
+    <div class="bt"><button type="button" class="gh" onclick="frbClose()">고칠게요</button><button type="button" class="go" onclick="frbOk()">확인했어요</button></div></div>`;
+  ov.addEventListener('click', e=>{ if(e.target===ov) frbClose(); });
+  document.body.appendChild(ov);
+  requestAnimationFrame(()=>ov.classList.add('on'));
+}
+function frbClose(){ const ov=document.getElementById('frbOv'); if(!ov) return; ov.classList.remove('on'); setTimeout(()=>ov.remove(), 220); }
+function frbOk(){ if(!FR) return; FR.balSig=frBalSig(); frbClose(); frDraw(); }
+function frbGo(i){
+  if(!FR) return;
+  frbClose();
+  FR.at={i, k:0}; FR.view=Math.floor(i/FR.C); FR.tray=true; frDraw();
+}
+/* 선수 판 접기 · 펼치기 */
+function frTray(){ if(!FR) return; const ok=frReady(); FR.tray = !(FR.tray!=null ? FR.tray : !ok); frDraw(); }
+function frBack(){ try{ drawCB2Build(); pgAnim('b'); }catch(e){ closeOv(); } }
+/* 다음 빈칸으로 */
+function frNext(){
+  const list=[]; FR.seats.forEach((g,i)=>g.forEach((_,k)=>list.push([i,k])));
+  const s=FR.at?list.findIndex(([i,k])=>i===FR.at.i&&k===FR.at.k):-1;
+  for(let n=1;n<=list.length;n++){ const [i,k]=list[(s+n+list.length)%list.length]; if(FR.seats[i][k]==null){ FR.at={i,k}; return; } }
+  FR.at=null;
+}
+function frAt(i,k){
+  if(!FR) return;
+  if(FR.at && FR.at.i===i && FR.at.k===k && FR.seats[i][k]!=null) FR.seats[i][k]=null;      // 고른 칸을 한 번 더 누르면 비운다
+  else FR.at={i,k};
+  FR.tray=true;                                           // 칸을 고르면 선수 판을 편다
+  frDraw();
+}
+function frPut(id){
+  if(!FR) return;
+  if(!FR.at) frNext();
+  if(!FR.at){ toast('빈칸이 없어요 · 바꿀 칸을 먼저 눌러 주세요'); return; }
+  const {i,k}=FR.at, cur=FR.seats[i][k];
+  if((frCount()[String(id)]||0)>=4 && String(cur)!==String(id)){ toast('이미 4게임이에요 · 다른 칸에서 빼고 넣어 주세요'); return; }
+  const p=frPOf(id); FR.seats[i][k]=p?p.id:id;
+  frNext(); frDraw();
+}
+function frWhyNot(){
+  if(!FR) return;
+  if(frCheck().bad.size){ toast('같은 라운드에 두 번 들어간 사람이 있어요 · 빨간 칸을 바꿔 주세요'); return; }
+  const empty=FR.seats.reduce((s,g)=>s+g.filter(x=>x==null).length,0);
+  if(empty){ toast(`${empty}자리가 비어 있어요 · 빈칸 자동 채우기로 한 번에 채울 수 있어요`); return; }
+  const c=frCount(), bad=FR.ps.filter(p=>c[String(p.id)]!==4);
+  toast(bad.length?`모두 4게임이 되어야 해요 · ${bad.slice(0,2).map(p=>`${p.name} ${c[String(p.id)]||0}게임`).join(' · ')}`:'아직 발행할 수 없어요');
+}
+/* 빈칸 채우기 — 넣어 둔 칸은 그대로. 라운드마다 <남은 게임 ÷ 남은 라운드>가 큰 사람부터(모두 4게임이 되게),
+   자리는 같은 짝 · 같은 상대가 덜 겹치고 남복 · 혼복 · 여복이 되게. 여러 번 섞어 가장 나은 표 */
+function frFill(seats0, ps, C, R, seed){
+  const G=seats0.length, ids=ps.map(p=>String(p.id)), fem=new Set(ps.filter(p=>isFem(p.gender)).map(p=>String(p.id)));
+  const idOf={}; ps.forEach(p=>idOf[String(p.id)]=p.id);
+  const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+  const kindCost=g=>{ const a=(fem.has(g[0])?1:0)+(fem.has(g[1])?1:0), b=(fem.has(g[2])?1:0)+(fem.has(g[3])?1:0);
+    if(a+b===0||a+b===4||(a===1&&b===1)) return 0; return Math.abs(a-b)===2 ? 6 : 3; };
+  let best=null;
+  for(let t=0;t<260;t++){
+    const rnd=_rng((seed||1)*131+t*977+ids.length*7+1);
+    const S=seats0.map(g=>g.map(x=>x==null?null:String(x)));
+    const used={}; ids.forEach(id=>used[id]=0); S.forEach(g=>g.forEach(id=>{ if(id!=null) used[id]=(used[id]||0)+1; }));
+    const pc={}; S.forEach(g=>{ [[0,1],[2,3]].forEach(([x,y])=>{ if(g[x]!=null&&g[y]!=null){ const q=pk(g[x],g[y]); pc[q]=(pc[q]||0)+1; } }); });
+    let ok=true;
+    for(let r=0;r<R && ok;r++){
+      const idx=[]; for(let c=0;c<C;c++){ const i=r*C+c; if(i<G) idx.push(i); }
+      const busy=new Set(idx.flatMap(i=>S[i]).filter(x=>x!=null));
+      const need=idx.reduce((s,i)=>s+S[i].filter(x=>x==null).length,0);
+      if(!need) continue;
+      /* 이 라운드부터 남은 자리 — 마지막 라운드가 짧으면 더 급하다 */
+      let seatsLeft=0; for(let i=r*C;i<G;i++) seatsLeft+=S[i].filter(x=>x==null).length;
+      const roundsLeft=R-r, key={}; ids.forEach(id=>key[id]=rnd());
+      const cand=ids.filter(id=>!busy.has(id)&&used[id]<4)
+        .sort((a,b)=>((4-used[b])/roundsLeft-(4-used[a])/roundsLeft)||((4-used[b])-(4-used[a]))||(key[a]-key[b]));
+      if(cand.length<need){ ok=false; break; }
+      /* 꼭 나와야 하는 사람(남은 게임 = 남은 라운드)은 반드시 · 나머지 자리는 앞쪽에서 조금 섞어 고른다 */
+      const must=cand.filter(id=>4-used[id]>=roundsLeft), rest=cand.filter(id=>4-used[id]<roundsLeft);
+      if(must.length>need){ ok=false; break; }
+      const win=rest.slice(0, Math.min(rest.length, need-must.length+2));
+      for(let k=win.length-1;k>0;k--){ if(rnd()<.5){ const j=Math.floor(rnd()*(k+1)); [win[k],win[j]]=[win[j],win[k]]; } }
+      const pool=must.concat(win.slice(0, need-must.length));
+      for(let k=pool.length-1;k>0;k--){ const j=Math.floor(rnd()*(k+1)); [pool[k],pool[j]]=[pool[j],pool[k]]; }
+      /* 자리마다 — 그 자리의 짝과 덜 겹치고 성별이 맞는 사람 */
+      idx.forEach(i=>{ for(let s=0;s<4;s++){ if(S[i][s]!=null) continue;
+        const mate=S[i][s^1];
+        let bi=0, bc=1e9;
+        pool.forEach((id,j)=>{ let c=0;
+          if(mate!=null) c+=(pc[pk(id,mate)]||0)*10;
+          const g=S[i].slice(); g[s]=id; if(g.every(x=>x!=null)) c+=kindCost(g);
+          else if(mate!=null){ /* 짝이 정해졌으면 — 반대편이 이미 혼성이면 혼성 짝을 */
+            const o=[g[s<2?2:0], g[s<2?3:1]].filter(x=>x!=null);
+            if(o.length===2){ const of=o.filter(x=>fem.has(x)).length, mf=(fem.has(id)?1:0)+(fem.has(mate)?1:0); if(of!==mf) c+=2; } }
+          c+=rnd()*.5;
+          if(c<bc){ bc=c; bi=j; } });
+        const id=pool.splice(bi,1)[0];
+        S[i][s]=id; used[id]++;
+        if(mate!=null){ const q=pk(id,mate); pc[q]=(pc[q]||0)+1; }
+      } });
+    }
+    if(!ok || S.some(g=>g.some(x=>x==null)) || !ids.every(id=>used[id]===4)) continue;
+    /* 점수 — 같은 짝 반복 · 같은 상대 반복 · 성별 */
+    const pp={}, oo={}; let cost=0;
+    S.forEach(g=>{ [[0,1],[2,3]].forEach(([x,y])=>{ const q=pk(g[x],g[y]); pp[q]=(pp[q]||0)+1; });
+      [0,1].forEach(x=>[2,3].forEach(y=>{ const q=pk(g[x],g[y]); oo[q]=(oo[q]||0)+1; })); cost+=kindCost(g); });
+    Object.values(pp).forEach(n=>{ if(n>1) cost+=(n-1)*10; });
+    Object.values(oo).forEach(n=>{ if(n>2) cost+=(n-2); });
+    if(!best || cost<best.cost) best={cost, S};
+    if(cost===0) break;
+  }
+  return best ? best.S.map(g=>g.map(x=>x==null?null:(x in idOf?idOf[x]:x))) : null;
+}
+function frAuto(){
+  if(!FR) return;
+  if(frReady()){ toast('모두 채워져 있어요'); return; }
+  if(frCheck().bad.size){ toast('빨간 칸을 먼저 바꿔 주세요'); return; }
+  FR.seed=(FR.seed||1)+1;                                 // 다시 누르면 다른 조합
+  const out=frFill(FR.seats, FR.ps, FR.C, FR.R, FR.seed);
+  if(!out){ toast('지금 넣은 칸으로는 모두 4게임을 맞출 수 없어요 · 몇 칸을 비우고 다시 눌러 주세요'); return; }
+  FR.seats=out; FR.at=null; FR.tray=null; frDraw(); toast('빈칸을 채웠어요 · 짝이 겹치지 않게 골고루');
+}
+async function frPublish(){
+  if(!FR || !frReady()){ frWhyNot(); return; }
+  if(!frBalOk()){ frBal(); return; }                    // 12/06(1206h) 밸런스 확인부터
+  const {C,R,seats}=FR;
+  const one=p=>({id:p.id, name:p.name, gender:p.gender, sexAdj:p.sexAdj||undefined, months:(p.months!=null?p.months:undefined),
+    is_guest:p.guest?1:undefined, grade:p.grade, glabel:p.glabel});
+  const games=seats.map((g,i)=>{ const t1=[frPOf(g[0]),frPOf(g[1])], t2=[frPOf(g[2]),frPOf(g[3])];
+    return {r:Math.floor(i/C)+1, c:i%C+1, label:cb2Label(t1,t2), teamA:t1.map(one), teamB:t2.map(one), sa:null, sb:null}; });
+  { const bad=cbFindClash(games); if(bad.length){ toast(`대진에 겹치는 사람이 있어 발행하지 않았어요 · ${bad[0]}`); return; } }
+  const data={date:ymd(), courts:C, rounds:R, mode:'free', gpp:4, mins:null, made_by:state.userName, games, captains:null, note:null, orders:null, groups:null, late:null,
+    guests: CB2_GUESTS.length?CB2_GUESTS.map(g=>g.name):null, sessionStart:Date.now()};
+  try{ cb2SavePreset('free', C); }catch(e){}
+  if(TRIAL){ CB2={...data,_trial:true,updated_at:Date.now()}; FR=null; toast('직접 짠 대진을 발행했어요 (체험)'); openClubBracketView(); return; }
+  try{ await api(`/clubs/${clubId()}/bracket2${cbQ()}`,{method:'PUT',body:JSON.stringify(data)});
+    CB2={...data,updated_at:Date.now()}; cbFreshBrackets(); FR=null;
+    openClubBracketView(); cbPubAsk();
+  }catch(e){ toast('임원만 발행할 수 있어요'); }
+}
+/* ═══ 12/06(1206a) 표 — 흑백전 오더 · 직접 짜기가 같이 쓴다(대표님 시안) ═══ */
+const TBX_I={
+  err:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".7" fill="currentColor"/></svg>',
+  ok:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  info:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg>',
+  lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  swap:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>',
+  x:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  share:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>'
+};
+/* 팀 표 — 흑은 검정 칸에 흰 글자, 백은 흰 칸에 검정 테두리 */
+function hbt(side, t, cls){ return `<span class="hbt ${side==='white'?'w':'b'}${cls?' '+cls:''}">${t||CBW_COL[side==='white'?'white':'blue'].one}</span>`; }
+function tbxDots(n){ return `<span class="tbx-d" aria-hidden="true">${[0,1,2,3].map(j=>`<i${j<n?' class="on"':''}></i>`).join('')}</span>`; }
+/* 아래 선수 칩 — 이름 · 여 · 막대 4칸 · n/4 */
+function tbxChip(name, fem, n, act, pick){
+  return `<button type="button" class="tbx-chip${n>=4?' full':''}${pick?' pick':''}" onclick="${act}"><b><span class="n">${esc(name)}</span>${fem?'<span class="tbx-f">여</span>':''}</b><span class="c">${tbxDots(n)}<u>${n}/4</u></span></button>`;
+}
+/* 위 진행 막대 — 다 채우면 초록 */
+function tbxProg(full, total, ok){
+  return `<div class="tbx-pg${ok?' ok':''}"><div class="b"><i style="width:${total?Math.round(full/total*100):0}%"></i></div><span>${ok?`${total} / ${total}게임 · 모두 4게임`:`${full} / ${total}게임`}</span></div>`;
+}
 /* ═══ 청백전 v2 ═══
    ① 운영진이 팀을 보고 고친 뒤 시작한다(맞바꾸기 · 캡틴 바꾸기)
    ② 캡틴은 라운드 × 코트 표에 선수를 눌러 넣는다 — 같은 라운드 두 코트 · 같은 짝 반복을 바로 알려준다
    ③ 경기 중에는 맨 위에 팀 점수판, 끝나면 우승 팀과 오늘의 선수
    팀 색 — 청팀은 파랑, 백팀은 흰 유니폼처럼 흰 바탕 + 검정 테두리. 빨강은 오류에만 쓴다. */
-const CBW_COL={blue:{c:'#3182f6',d:'#1b64da',s:'#e8f3ff',nm:'청팀',one:'청'},
+/* 12/06(1206a) 흑백전 — 흑팀은 검정, 백팀은 흰 바탕 + 검정 테두리(저장 값 side 는 예전 그대로 blue · white) */
+const CBW_COL={blue:{c:'#191f28',d:'#191f28',s:'#f2f4f6',nm:'흑팀',one:'흑'},
                white:{c:'#191f28',d:'#191f28',s:'#f2f4f6',nm:'백팀',one:'백'}};
 let CBW_PICK=null;      // 미리보기에서 확정한 팀 — cb2Gen 이 이걸 쓴다
-const CBW_CUP={blue:IMG('cbtrophy_blue.cdbcc93f.webp'), white:IMG('cbtrophy_white.2bac02e6.webp')};   // 파일 이름을 글자 그대로 적는다 — 그림 점검 테스트가 이 이름을 찾는다
+const CBW_CUP=IMG('cbtrophy.e6660f9c.webp');   // 12/06(1206b) 우승 트로피 — 대표님 디자인(MATSU CUP) · 파일 이름을 글자 그대로 적는다(그림 점검 시험)
 let CBW_PREV=null;      // 팀 나누기 미리보기 상태
 function cbwLad(v){ const i=Math.round((v-1)*3); return GRADE_LADDER[Math.max(0,Math.min(GRADE_LADDER.length-1,i))]||''; }
 /* 실력순 스네이크 — 남녀를 따로 돌려야 한 팀에 여성이 몰리지 않는다.
@@ -45654,34 +46429,32 @@ function cbwDrawPreview(){
   const T=Math.min(B.length,W.length), C=Math.max(1,Math.min(P.courts,Math.floor(T/2)));
   const row=(p,side)=>{
     const id=String(p.id), cap=(side==='blue'?P.capB:P.capW)===id, sel=P.sel.includes(id);
-    return `<button type="button" class="cbw-pl${sel?' sel '+side:''}" onclick="cbwTap('${esc(id)}')">
-      ${cap?`<span class="cbw-tag ${side}">C</span>`:''}<span class="n">${esc(p.name)}</span>${isF(p)?'<i class="cbw-f"></i>':''}
-      <span class="g">${esc(cbwLad(cbLv(p)))}</span></button>`; };
+    return `<button type="button" class="hbx-pl cbw-pl${sel?' sel':''}" onclick="cbwTap('${esc(id)}')">${cap?hbt(side,'C','cbw-tag'):''}<span class="n">${esc(p.name)}</span>${isF(p)?'<span class="tbx-f">여</span>':''}<span class="g">${esc(cbwLad(cbLv(p)))}</span></button>`; };
   let bar='';
   if(P.sel.length===1){
     const p=byId(P.sel[0]), side=P.blue.includes(P.sel[0])?'blue':'white';
     const isCap=(side==='blue'?P.capB:P.capW)===P.sel[0];
-    bar=`<div class="cbw-bar"><span>${esc(p.name)} · 상대 팀 이름을 누르면 맞바꿔요</span>${isCap?'':`<button type="button" onclick="cbwMakeCap()">캡틴으로</button>`}</div>`;
+    bar=`<div class="hbx-bar cbw-bar"><span>${TBX_I.swap}<span><b>${esc(p.name)}</b> · 상대 팀 이름을 누르면 맞바꿔요</span></span>${isCap?'':`<button type="button" onclick="cbwMakeCap()">캡틴으로</button>`}</div>`;
   } else if(P.sel.length===2){
-    bar=`<div class="cbw-bar"><span>${esc(byId(P.sel[0]).name)} ↔ ${esc(byId(P.sel[1]).name)}</span><button type="button" onclick="cbwSwap()">바꾸기</button></div>`;
+    bar=`<div class="hbx-bar cbw-bar"><span>${TBX_I.swap}<span><b>${esc(byId(P.sel[0]).name)} · ${esc(byId(P.sel[1]).name)}</b> 자리 바꾸기</span></span><button type="button" onclick="cbwSwap()">맞바꾸기</button></div>`;
   }
-  const diffTxt = diff<0.17 ? '거의 같아요' : diff<0.34 ? '조금 차이' : '차이가 커요';
-  document.getElementById('sheet').innerHTML=`<div class="om-detail cbw">
-    <div class="sh-top"><h3>청백전 팀 나누기</h3><div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="CBW_PREV=null;closeOv()">×</div></div>
-    <div class="sd">${B.length+W.length}명 · ${C}코트 · 1인 4게임 · 모두 ${B.length*2}경기</div>
-    <div class="cbw-cmp">
-      <div class="t blue"><b>청팀 ${B.length}명</b><span>평균 ${esc(cbwLad(aB))} · 남${B.length-fN(B)} 여${fN(B)}</span></div>
-      <div class="vs"><b>실력 차</b><i>${diff.toFixed(1)}</i><em>${diffTxt}</em></div>
-      <div class="t white"><b>백팀 ${W.length}명</b><span>평균 ${esc(cbwLad(aW))} · 남${W.length-fN(W)} 여${fN(W)}</span></div>
-    </div>
-    <div class="cbw-lists"><div>${B.map(p=>row(p,'blue')).join('')}</div><div>${W.map(p=>row(p,'white')).join('')}</div></div>
-    <div class="cbw-legend"><span><i class="cbw-f"></i>여자</span><span>이름을 눌러 상대 팀과 맞바꾸기 · 한 명만 고르면 캡틴으로 정할 수 있어요</span></div>
-    <div class="cbw-foot">${bar}
-      <div class="cbw-btns"><button type="button" class="btn ghost" onclick="cbwReshuffle()">다시 나누기</button>
-        <button type="button" class="btn cbw-go" onclick="cbwGo()">이대로 시작</button></div></div>
+  const lv = diff<0.17 ? ['ok','거의 같아요', TBX_I.ok] : diff<0.34 ? ['mid','조금 차이', TBX_I.info] : ['far','차이가 커요', TBX_I.err];
+  const team=(s,L)=>`<div class="t ${s==='blue'?'b':'w'}"><b>${CBW_COL[s].nm}</b><span>${L.length}명 · 남${L.length-fN(L)} 여${fN(L)} · 평균 ${esc(cbwLad(avg(L)))}</span></div>`;
+  document.getElementById('sheet').innerHTML=`<div class="kpg hbx cbw" id="hbSplit">
+    <div class="kpg-top"><button type="button" class="kpg-bk" aria-label="뒤로" onclick="cbwBack()">${CBX_I.back}</button></div>
+    <h3 class="kpg-t">흑백전 팀 나누기</h3>
+    <p class="kpg-s">${B.length+W.length}명 · ${C}코트 · 1인 4게임 · 모두 ${B.length*2}게임</p>
+    <div class="hbx-cmp cbw-cmp">${team('blue',B)}${team('white',W)}</div>
+    <p class="hbx-bal ${lv[0]}">${lv[2]}<span>실력 차 ${diff.toFixed(1)} · <b>${lv[1]}</b></span></p>
+    <div class="hbx-lists cbw-lists"><div>${B.map(p=>row(p,'blue')).join('')}</div><div>${W.map(p=>row(p,'white')).join('')}</div></div>
+    <p class="hbx-lg cbw-legend">${hbt('blue','C')}<span>캡틴 · 두 팀에서 한 명씩 누르면 맞바꿔요 · 한 명만 누르면 캡틴으로</span></p>
+    <div class="kpg-gap"></div>
+    <div class="hbx-ft cbw-foot">${bar}<div class="r"><button type="button" class="gh" onclick="cbwReshuffle()">다시 나누기</button><button type="button" class="go cbw-go" onclick="cbwGo()">이대로 시작</button></div></div>
   </div>`;
   document.getElementById('ov').classList.add('on');
 }
+/* 12/06(1206a) 팀 나누기 페이지의 ‹ — 방식 고르기로 */
+function cbwBack(){ CBW_PREV=null; try{ drawCB2Build(); pgAnim('b'); }catch(e){ closeOv(); } }
 function cbwTap(id){
   const P=CBW_PREV; if(!P) return; id=String(id);
   const sideOf=x=>P.blue.includes(x)?'blue':'white';
@@ -45816,21 +46589,51 @@ function cbwBoard(){
   const N=gs.length, need=Math.floor(N/2)+1;
   const mySide=cbwSideOf((state.serverUser||{}).id);
   const cap=CB2.captains||{};
-  const mine=s=>mySide===s?'<span class="cbw-mine">우리 팀</span>':'';
   if(gs.every(fin)) return cbwResult(A,B,pa,pb,mySide);
+  const mine=s=>mySide===s?'<span class="mine cbw-mine">우리 팀</span>':'';
   const segs=Array.from({length:N},(_,i)=>`<i class="${i<A?'b':(i>=N-B?'w':'')}"></i>`).join('');
-  const lead = A>=need ? '청팀 우승이 정해졌어요' : B>=need ? '백팀 우승이 정해졌어요'
-    : `먼저 <b>${need}승</b> 하는 팀이 우승${N%2?'':' · 같으면 득점'}`;
-  return `<div class="cbw-board">
+  const lead = A>=need ? '흑팀 우승이 정해졌어요' : B>=need ? '백팀 우승이 정해졌어요'
+    : `먼저 <b>${need}승</b>하면 우승${N%2?'':' · 같으면 득점'}`;
+  return `<div class="hbb cbw-board">
     <div class="top">
-      <div class="sd"><b><i class="cbw-sq blue"></i>청팀${mine('blue')}</b><span>캡틴 ${esc((cap.blue||{}).name||'-')}</span></div>
-      <div class="num"><span style="color:${CBW_COL.blue.c}">${A}</span><em>:</em><span>${B}</span></div>
-      <div class="sd r"><b>${mine('white')}백팀<i class="cbw-sq white"></i></b><span>캡틴 ${esc((cap.white||{}).name||'-')}</span></div>
+      <div class="sd"><b>${hbt('blue')}흑팀${mine('blue')}</b><span>캡틴 ${esc((cap.blue||{}).name||'-')}</span></div>
+      <div class="num"><span>${A}</span><em>:</em><span>${B}</span></div>
+      <div class="sd r"><b>${mine('white')}백팀${hbt('white')}</b><span>캡틴 ${esc((cap.white||{}).name||'-')}</span></div>
     </div>
     <div class="track" style="grid-template-columns:repeat(${N},1fr)">${segs}</div>
-    <div class="cap"><span>${lead}</span><span>득점 ${pa}:${pb}</span></div>
+    <div class="cap"><span>${lead}</span><span>득점 ${pa} : ${pb}</span></div>
   </div>`;
 }
+/* 12/06(1206a) 흑백전 · 내 경기 카드(시안) — 지금 하는 경기면 <점수 넣기>, 아니면 다음 경기 */
+function cbwMyCard(){
+  const gs=((CB2&&CB2.games)||[]).map((g,gi)=>({...g,gi})), dn=g=>g.sa!=null&&g.sb!=null;
+  const mine=gs.filter(g=>[...(g.teamA||[]),...(g.teamB||[])].some(p=>p&&cbIsMe(p)));
+  if(!mine.length) return '';
+  const run=mine.find(g=>g.startedAt&&!dn(g));
+  const g=run || mine.filter(x=>!dn(x)&&!x.startedAt).sort((a,b)=>a.r-b.r)[0];
+  if(!g) return '';
+  const nm=l=>(l||[]).map(p=>esc((p&&p.name)||'빈자리')).join(' · ');
+  let pill='', btn='', act='';
+  if(run){ pill=`${Math.max(0,Math.round((Date.now()-run.startedAt)/60000))}분째`; btn='점수 넣기'; act=`cb2Score(${run.gi})`; }
+  else { const c=cbMyCard()||{}; if(c.pill) pill=c.pill; if(c.btn&&c.act){ btn=String(c.btn).replace(/\s*[›▶]\s*$/,''); act=c.act; } }
+  return `<div class="hbm"><div class="k"><span><b>${run?'지금 내 경기':'다음 내 경기'}</b> · ${g.r}라운드 ${cbAt(g)}코트</span>${pill?`<em>${esc(pill)}</em>`:''}</div>
+    <div class="m"><span>${hbt('blue')}<span>${nm(g.teamA)}</span></span><i>vs</i><span><span>${nm(g.teamB)}</span>${hbt('white')}</span></div>
+    ${btn?`<button type="button" class="go" onclick="${act}">${esc(btn)}</button>`:''}</div>`;
+}
+/* 12/06(1206a) 흑백전 · 전체 — 라운드마다 게임 줄(왼쪽 흑팀 · 오른쪽 백팀 · 이긴 쪽 회색 바탕) · 누르면 그 코트로 */
+function cbwRowsHTML(){
+  const gs=((CB2&&CB2.games)||[]).map((g,gi)=>({...g,gi})), dn=g=>g.sa!=null&&g.sb!=null;
+  const rs=[...new Set(gs.map(g=>g.r))].sort((a,b)=>a-b);
+  const nm=l=>(l||[]).map(p=>esc((p&&p.name)||'빈자리')).join('<br>');
+  return `<div class="hbgl">${rs.map(r=>`<p class="hbg-r">${r}라운드</p>`+gs.filter(g=>g.r===r).sort((a,b)=>a.c-b.c).map(g=>{
+    const d=dn(g), aw=d&&+g.sa>+g.sb, bw=d&&+g.sb>+g.sa, run=!!(g.startedAt&&!d);
+    const ct=`${cbAt(g)}코트`;
+    const mid = d ? `<b><span class="${aw?'':'lo'}">${g.sa}</span><i>:</i><span class="${bw?'':'lo'}">${g.sb}</span></b><span>${ct}</span>`
+      : run ? `<b class="lv">진행 중</b><span>${ct}</span>` : `<b class="wt">vs</b><span>${ct}</span>`;
+    return `<button type="button" class="hbg${run?' live':''}" onclick="cb2GoGame(${g.gi})"><span class="s${aw?' win':''}"><span>${nm(g.teamA)}</span></span><span class="sc">${mid}</span><span class="s r${bw?' win':''}"><span>${nm(g.teamB)}</span></span></button>`;
+  }).join('')).join('')}</div>`;
+}
+function cbwToGames(){ const e=document.getElementById('cbwGames'); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',block:'start'}); }
 function cbwResult(A,B,pa,pb,mySide){
   const gs=(CB2&&CB2.games)||[];
   const win = A>B ? 'blue' : B>A ? 'white' : (pa>pb ? 'blue' : pb>pa ? 'white' : null);
@@ -45847,37 +46650,36 @@ function cbwResult(A,B,pa,pb,mySide){
   const t0=Math.min(...gs.map(g=>g.startedAt||Infinity)), t1=Math.max(...gs.map(g=>g.atMs||g.endedAt||g.startedAt||0));
   const mins = (isFinite(t0)&&t1>t0) ? Math.round((t1-t0)/60000) : 0;
   const dur = mins ? `${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}` : '-';
-  /* 우승 트로피 — 맞수 로고를 얹은 은 트로피(Blender). 팀은 받침 띠 색(청 파랑 · 백 검정). 무승부는 회색 아이콘 */
-  const cup = win ? `<div class="cbw-cup"><img src="${CBW_CUP[win]}" alt="${K.nm} 우승 트로피" draggable="false"></div>`
-    : `<div class="tr" style="background:#8b95a1"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg></div>`;
-  return `<div class="cbw-res" style="background:linear-gradient(180deg,${K?K.s:'#f2f4f6'},#fff)">
+  /* 우승 트로피 — 맞수 마크를 얹은 은 트로피(Blender). 무승부는 회색 아이콘 */
+  const cup = win ? `<div class="cbw-cup"><img src="${CBW_CUP}" alt="${K.nm} 우승 트로피" draggable="false"></div>`
+    : `<div class="tr"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg></div>`;
+  return `<div class="hbr cbw-res">
       ${cup}
-      <h2>${win?`<em style="color:${K.c}">${K.nm}</em> 우승`:'무승부'}</h2>
-      <div class="fs"><span style="color:${CBW_COL.blue.c}">${A}</span><em>:</em><span>${B}</span></div>
+      <h2>${win?`${K.nm} 우승`:'무승부'}</h2>
+      <div class="fs"><span>${A}</span><em>:</em><span>${B}</span></div>
       <p>${[sub,why].filter(Boolean).join(' · ')}</p></div>
-    <div class="cbw-st3"><div><b>${pa}:${pb}</b><span>득점</span></div><div><b>${gs.length}</b><span>경기</span></div><div><b>${dur}</b><span>걸린 시간</span></div></div>
-    <div class="cbw-sec">오늘의 선수</div>
+    <div class="hbs cbw-st3"><div><b>${pa} : ${pb}</b><span>득점</span></div><div><b>${gs.length}</b><span>게임</span></div><div><b>${dur}</b><span>걸린 시간</span></div></div>
+    <div class="hbp-h"><b>오늘의 선수</b><button type="button" onclick="cbwToGames()">게임별 점수 보기 ›</button></div>
     ${top.map((s,i)=>{ const sd=cbwSideOf(s.id)||'blue';
-      return `<div class="cbw-mv"><span class="n${i?'':' g'}">${i+1}</span><span class="cbw-tag sm ${sd}">${CBW_COL[sd].one}</span><b>${esc(s.name)}</b>
+      return `<div class="hbp cbw-mv"><span class="n${i?'':' g'}">${i+1}</span>${hbt(sd)}<b>${esc(s.name)}</b>
         <span class="r">${s.w}승 ${s.l}패 · ${s.gf-s.ga>=0?'+':''}${s.gf-s.ga}</span></div>`; }).join('')}
-    <button type="button" class="btn" style="margin-top:14px;background:var(--ink)" onclick="cb2ShareImage()">결과 이미지로 공유</button>
-    <button type="button" class="btn ghost" style="margin-top:8px" onclick="const e=document.getElementById('cbwGames');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})">경기별 점수 보기</button>`;
+    <div class="hbr-ft"><button type="button" class="hbr-go" onclick="cbResultShare()">${TBX_I.share}카톡방에 결과 보내기</button></div>`;
 }
 /* 오더를 기다리는 동안 — 두 팀과 캡틴, 누가 다 짰는지 */
 function cbwWaitHTML(){
   const cap=CB2.captains||{}, o=CB2.orders||{}, me=String((state.serverUser||{}).id||'');
   const card=s=>{ const K=CBW_COL[s], mem=cb2Team(s), done=!!(o[s]&&o[s].length), c=cap[s]||{};
-    return `<div class="cbw-team ${s}">
-      <div class="h"><b><i class="cbw-sq ${s}"></i>${K.nm} ${mem.length}명</b><span class="${done?'ok':''}">${done?'오더 완료':'오더 짜는 중'}</span></div>
-      <div class="m">${mem.map(p=>`<span>${String(p.id)===String(c.id)?`<i class="cbw-tag sm ${s}">C</i>`:''}${esc(p.name)}${isF(p)?'<i class="cbw-f"></i>':''}</span>`).join('')}</div></div>`; };
+    return `<div class="hbw-t cbw-team ${s==='blue'?'b':'w'} ${s}">
+      <div class="h"><b>${K.nm} ${mem.length}명</b><span class="${done?'ok':''}">${done?'오더 완료':'오더 짜는 중'}</span></div>
+      <div class="m">${mem.map(p=>`<span>${String(p.id)===String(c.id)?hbt(s,'C','cbw-tag'):''}${esc(p.name)}${isF(p)?'<span class="tbx-f">여</span>':''}</span>`).join('')}</div></div>`; };
   const isCap=s=>!!me && String((cap[s]||{}).id)===me;
-  const btn=(s,t)=>`<button class="btn cbw-cta ${s}" onclick="cb2OrderSheet('${s}')">${t}</button>`;
   let act;
-  if(TRIAL || isCap('blue') || isCap('white')){ const s=cb2MySide()||'blue'; act=btn(s, `${CBW_COL[s].nm} 오더 짜기`); }
-  else if(cb2Officer()) act=`<div class="cbw-two">${btn('blue','청팀 대신 짜기')}${btn('white','백팀 대신 짜기')}</div>
-      <div class="note" style="margin-top:8px">캡틴이 앱을 안 쓰면 운영진이 대신 짤 수 있어요</div>`;
-  else act=`<div class="note" style="margin-top:12px">양 팀 캡틴이 오더를 저장하면 대진이 만들어져요.</div>`;
-  return `<div class="sd">${esc(CB2.date||'')} · 청백전 · ${cbwCourts()}코트 · 캡틴이 오더를 짜면 경기가 만들어져요</div>
+  if(TRIAL || isCap('blue') || isCap('white')){ const s=cb2MySide()||'blue';
+    act=`<div class="hbw-a"><button type="button" class="go cbw-cta ${s}" onclick="cb2OrderSheet('${s}')">${CBW_COL[s].nm} 오더 짜기</button></div>`; }
+  else if(cb2Officer()) act=`<div class="hbw-a cbw-two"><button type="button" class="gh cbw-cta blue" onclick="cb2OrderSheet('blue')">흑팀 대신 짜기</button><button type="button" class="gh cbw-cta white" onclick="cb2OrderSheet('white')">백팀 대신 짜기</button></div>
+      <p class="hbw-n">캡틴이 앱을 안 쓰면 운영진이 대신 짤 수 있어요</p>`;
+  else act=`<p class="hbw-n">양 팀 캡틴이 오더를 저장하면 대진이 만들어져요</p>`;
+  return `<p class="hbw-s sd">흑백전 · ${cbwCourts()}코트 · 캡틴이 오더를 짜면 경기가 만들어져요</p>
     ${card('blue')}${card('white')}${act}`;
 }
 /* 같은 라운드에 두 번 · 같은 짝 반복 */
@@ -45897,7 +46699,7 @@ function cbwCheck(cur, C){
   return {bad, errs, reps};
 }
 function cb2OrderSheet(want){
-  if(!CB2||CB2.mode!=='cheongbaek'){ toast('청백전에서만 쓸 수 있어요'); return; }
+  if(!CB2||CB2.mode!=='cheongbaek'){ toast('흑백전에서만 쓸 수 있어요'); return; }
   let side=cb2MySide(); if(!side){ toast('캡틴만 오더를 작성할 수 있어요'); return; }
   /* 운영진은 캡틴이 앱을 안 쓰는 팀도 대신 짤 수 있다 */
   if((want==='blue'||want==='white') && want!==side && !TRIAL && cb2Officer()) side=want;
@@ -45913,50 +46715,49 @@ function cb2OrderSheet(want){
 }
 function drawOrderSheet(){
   const o=window._cb2Order; if(!o) return;
-  const {side,team,cur,slots,C}=o, K=CBW_COL[side], oth=CBW_COL[side==='blue'?'white':'blue'];
-  const S=String, nameOf=id=>{ const p=team.find(x=>S(x.id)===S(id)); return p?p.name:'?'; };
+  const {side,team,cur,slots,C}=o, K=CBW_COL[side], othS=side==='blue'?'white':'blue', oth=CBW_COL[othS];
+  const S=String, pOf=id=>team.find(x=>S(x.id)===S(id)), nameOf=id=>{ const p=pOf(id); return p?p.name:'?'; };
   const cnt={}; team.forEach(p=>cnt[S(p.id)]=0);
   cur.forEach(pr=>pr.forEach(id=>{ if(id!=null) cnt[S(id)]=(cnt[S(id)]||0)+1; }));
   const R=Math.ceil(slots/C), v=cbwCheck(cur,C);
   const full=cur.filter(pr=>pr[0]!=null&&pr[1]!=null).length;
   const cap=((CB2.captains||{})[side])||{};
-  const gr=`grid-template-columns:34px repeat(${C},minmax(0,1fr))`;
-  let h=`<div class="om-detail cbw cbw-ord ${side}" style="--tc:${K.c};--td:${K.d};--ts:${side==='blue'?'#f4f9ff':'#f2f4f6'}">
-    <div class="sh-top"><h3><i class="cbw-sq ${side}"></i>${K.nm} 오더</h3><div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="drawCB2View()">×</div></div>
-    <div class="sd">캡틴 ${esc(cap.name||'-')} · ${oth.nm} 오더는 둘 다 저장해야 보여요</div>
-    <div class="cbw-pg"><div class="b"><i style="width:${Math.round(full/Math.max(1,slots)*100)}%"></i></div><span>${full} / ${slots}경기</span></div>
-    <div class="cbw-grid">
-      <div class="hd" style="${gr}"><span></span>${Array.from({length:C},(_,c)=>`<span>${c+1}코트</span>`).join('')}</div>`;
+  const ready=!v.bad.size && team.every(p=>cnt[S(p.id)]===4) && cur.every(pr=>pr[0]!=null&&pr[1]!=null);
+  const othDone=!!(((CB2.orders||{})[othS])||[]).length;
+  let h=`<div class="kpg hbo cbw cbw-ord ${side}" id="hbOrd">
+    <div class="kpg-top"><button type="button" class="kpg-bk" aria-label="뒤로" onclick="drawCB2View()">${CBX_I.back}</button><span style="flex:1"></span><button type="button" class="kpg-bk" aria-label="닫기" onclick="clearInterval(CB2_TIMER);closeOv()">${TBX_I.x}</button></div>
+    <h3 class="kpg-t hbo-t">${hbt(side,null,'lg')}${K.nm} 오더</h3>
+    <p class="kpg-s">캡틴 ${esc(cap.name||'-')} · ${oth.nm} 오더는 두 팀 다 저장하면 보여요</p>
+    ${tbxProg(full, slots, ready)}`;
   for(let r=0;r<R;r++){
-    h+=`<div class="row" style="${gr}"><span class="r">${r+1}R</span>`;
-    for(let c=0;c<C;c++){
-      const i=r*C+c;
-      if(i>=slots){ h+=`<div class="cell no"></div>`; continue; }
-      const lk=cbwLocked(i);
-      h+=`<div class="cell">${[0,1].map(k=>{ const id=cur[i][k], act=!lk&&o.at&&o.at.i===i&&o.at.k===k;
-          const cls=lk?'lk':v.bad.has(i+'-'+k)?'bad':act?'act':id==null?'e':'';
-          const txt=id!=null?esc(nameOf(id)):(act?'여기에 넣기':'선수');
-          return `<button type="button" class="nm ${cls}" ${lk?'disabled':''} onclick="cbwAt(${i},${k})">${txt}</button>`; }).join('')}</div>`;
-    }
-    h+=`</div>`;
+    const idx=[]; for(let c=0;c<C;c++){ const i=r*C+c; if(i<slots) idx.push(i); }
+    const ids=idx.flatMap(i=>cur[i]).filter(x=>x!=null).map(S);
+    const fullR=idx.every(i=>cur[i][0]!=null&&cur[i][1]!=null);
+    const rest=fullR?team.filter(p=>!ids.includes(S(p.id))).map(p=>p.name):[];
+    h+=`<section class="tbx-rd${r?'':' first'}"><div class="tbx-rh"><b>${r+1}라운드</b>${rest.length?`<span>쉬어요 · ${rest.map(esc).join(' · ')}</span>`:''}</div>`;
+    idx.forEach(i=>{ const lk=cbwLocked(i);
+      h+=`<div class="tbx-row" style="grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)"><span class="tbx-lb">${i%C+1}코트</span>${[0,1].map(k=>{
+        const id=cur[i][k], act=!lk&&o.at&&o.at.i===i&&o.at.k===k;
+        const cls=lk?'lk':v.bad.has(i+'-'+k)?'bad':act?'act':id==null?'e':'';
+        if(id==null) return `<button type="button" class="tbx-st nm ${cls}" ${lk?'disabled':''} onclick="cbwAt(${i},${k})">${act?'여기에':'선수'}</button>`;
+        const p=pOf(id);
+        return `<button type="button" class="tbx-st nm ${cls}" ${lk?'disabled':''} onclick="cbwAt(${i},${k})"><span class="n">${esc(nameOf(id))}</span>${p&&isF(p)?'<span class="tbx-f">여</span>':''}</button>`; }).join('')}<span class="tbx-hid">${TBX_I.lock}${oth.nm}</span></div>`; });
     (v.errs[r]||[]).forEach(e=>{
-      h+=`<div class="err">${esc(nameOf(e.id))} 님이 ${r+1}R ${e.two?'두 코트에 있어요':'한 경기에 두 번 들어갔어요'} · 한 자리를 바꿔 주세요</div>`; });
+      h+=`<p class="tbx-err err">${TBX_I.err}<span>${esc(nameOf(e.id))} 님이 ${r+1}라운드 ${e.two?'두 코트에 있어요':'한 게임에 두 번 들어갔어요'} · 한 자리를 바꿔 주세요</span></p>`; });
+    h+=`</section>`;
   }
-  h+=`</div>`;
   if(v.reps.length){
     const [a,b,n]=v.reps[0];
-    h+=`<div class="cbw-info">${esc(nameOf(a))}·${esc(nameOf(b))} 짝이 ${n}번이에요${v.reps.length>1?` 외 ${v.reps.length-1}쌍`:''} · 짝을 바꾸면 더 골고루 붙어요</div>`;
+    h+=`<p class="tbx-note cbw-info">${esc(nameOf(a))} · ${esc(nameOf(b))} 짝이 ${n}번이에요${v.reps.length>1?` 외 ${v.reps.length-1}쌍`:''} · 짝을 바꾸면 더 골고루 붙어요</p>`;
   }
-  if(cur.some((_,i)=>cbwLocked(i))) h+=`<div class="cbw-info">회색 칸은 이미 시작한 경기라 바꿀 수 없어요</div>`;
-  const ready=!v.bad.size && team.every(p=>cnt[S(p.id)]===4) && cur.every(pr=>pr[0]!=null&&pr[1]!=null);
+  if(cur.some((_,i)=>cbwLocked(i))) h+=`<p class="tbx-note cbw-info">회색 칸은 이미 시작한 게임이라 바꿀 수 없어요</p>`;
   const pickId=o.at ? cur[o.at.i][o.at.k] : null;
-  const where=o.at ? `<b>${Math.floor(o.at.i/C)+1}R ${o.at.i%C+1}코트</b>에` : '칸에';
-  h+=`<div class="cbw-dock">
-    <div class="h"><span>선수 — 눌러서 ${where} 넣어요</span><span class="r">막대 = 4경기 중</span></div>
-    <div class="cbw-tray">${team.map(p=>{ const n=cnt[S(p.id)]||0, pick=pickId!=null&&S(pickId)===S(p.id);
-      return `<button type="button" class="tp${n>=4&&!pick?' full':''}${pick?' pick':''}" onclick="cbwPut('${esc(S(p.id))}')"><b>${esc(p.name)}</b><span class="d">${[0,1,2,3].map(j=>`<i${j<n?' class="on"':''}></i>`).join('')}</span></button>`; }).join('')}</div>
-    <div class="bt"><button type="button" class="btn ghost" onclick="cb2OrderAuto()">자동 채우기</button>
-      <button type="button" class="btn sv${ready?'':' off'}" onclick="${ready?'cb2OrderSave()':'cbwWhyNot()'}">오더 저장</button></div>
+  const where=o.at ? `<b>${Math.floor(o.at.i/C)+1}라운드 ${o.at.i%C+1}코트</b>` : '';
+  h+=`<div class="kpg-gap"></div><div class="tbx-dock cbw-dock">
+    ${ready?`<p class="tbx-dh ok">${TBX_I.ok}<span>모두 4게임이에요 · ${othDone?'저장하면 대진이 만들어져요':`저장하고 ${oth.nm} 오더를 기다려요`}</span></p>`
+      : `<p class="tbx-dh"><span>${o.at?`선수를 누르면 ${where}에 들어가요`:'바꿀 칸을 먼저 눌러 주세요'}</span></p>`}
+    <div class="tbx-tray c3 cbw-tray">${team.map(p=>tbxChip(p.name, isF(p), cnt[S(p.id)]||0, `cbwPut('${esc(S(p.id))}')`, pickId!=null&&S(pickId)===S(p.id))).join('')}</div>
+    <div class="tbx-bt bt"><button type="button" class="gh${ready?' dim':''}" onclick="cb2OrderAuto()">빈칸 자동 채우기</button><button type="button" class="go sv${ready?'':' off'}" onclick="${ready?'cb2OrderSave()':'cbwWhyNot()'}">오더 저장</button></div>
   </div></div>`;
   const sh=document.getElementById('sheet'), y=sh.scrollTop;
   sh.innerHTML=h; document.getElementById('ov').classList.add('on');
@@ -46005,7 +46806,7 @@ async function cb2OrderSave(){
     const v=cbwCheck(o.cur, o.C||cbwCourts());
     if(v.bad.size){ const r=+Object.keys(v.errs)[0], e=v.errs[r][0];
       const nm=(o.team.find(p=>String(p.id)===String(e.id))||{}).name||'?';
-      toast(`${nm} 님이 ${r+1}R에 두 번 들어갔어요 · 한 자리를 바꿔 주세요`); return; }
+      toast(`${nm} 님이 ${r+1}라운드에 두 번 들어갔어요 · 한 자리를 바꿔 주세요`); return; }
   }
   CB2.orders=CB2.orders||{blue:null,white:null};
   CB2.orders[o.side]=o.cur;
@@ -46018,7 +46819,7 @@ async function cb2OrderSave(){
     const games=[];
     for(let i=0;i<n;i++){
       const prev=old[i]||{};
-      games.push({ r:Math.floor(i/C)+1, c:(i%C)+1, label:'청백',
+      games.push({ r:Math.floor(i/C)+1, c:(i%C)+1, label:'흑백',
         teamA:B[i].map(id=>{const p=nameOf('blue',id);return {id:p.id,name:p.name,gender:p.gender};}),
         teamB:W[i].map(id=>{const p=nameOf('white',id);return {id:p.id,name:p.name,gender:p.gender};}),
         sa:prev.sa!=null?prev.sa:null, sb:prev.sb!=null?prev.sb:null, startedAt:prev.startedAt||null });
@@ -46720,7 +47521,7 @@ async function cb2ShareImage(){
   try{
     const games=(CB2.games||[]).slice();
     const rounds=[...new Set(games.map(g=>g.r))].sort((a,b)=>a-b);
-    const modeNm={hanul:'한울 AB',gender:'성비',cheongbaek:'청백전',monthly:'월례대회',tourney:'대회 준비'}[CB2.mode]||'일반';
+    const modeNm={hanul:'한울 AB',gender:'성비',cheongbaek:'흑백전',monthly:'월례대회',tourney:'대회 준비',free:'직접 짜기'}[CB2.mode]||'일반';
 
     /* 카카오톡 말풍선 안에서 읽혀야 한다 — 세로로 길면 썸네일이 작아져
        탭하기 전엔 이름이 안 보인다. 두 칸으로 1:1 에 가깝게 맞춘다.
@@ -46950,7 +47751,7 @@ async function cb2ShareImage(){
 /* ── 대진표 공유 ── */
 function cb2ShareText(){
   if(!CB2) return '';
-  const head=`${CB2.date||''} ${state.activeClub||''} · ${{hanul:'한울 AB',gender:'성비',cheongbaek:'청백전',monthly:'월례대회',tourney:'대회 준비'}[CB2.mode]||'일반'} · ${CB2.courts}코트`;
+  const head=`${CB2.date||''} ${state.activeClub||''} · ${{hanul:'한울 AB',gender:'성비',cheongbaek:'흑백전',monthly:'월례대회',tourney:'대회 준비',free:'직접 짜기'}[CB2.mode]||'일반'} · ${CB2.courts}코트`;
   const lines=(CB2.games||[]).map(g=>`${g.r}게임 ${g.c}코트 ${(g.teamA||[]).map(p=>p.name).join('·')} vs ${(g.teamB||[]).map(p=>p.name).join('·')}${g.sa!=null?`  ${g.sa}:${g.sb}`:''}`);
   /* 단톡방에 붙여넣는 글이다 — 대진표만 보내면 회원은 볼 이유가 없다.
      앱을 열면 자기에게 무엇이 좋은지 세 줄로 적는다. 주어가 <나>여야 누른다. */
@@ -46964,10 +47765,27 @@ function cb2ShareText(){
   return head+'\n'+lines.join('\n')+'\n'+tail;
 }
 /* 대진 화면 · 참석자 화면 · 당번 — 지금 대진(CB2)으로 공유 시트 */
-function cb2Share(){
+function cb2Share(pub){
   if(!CB2 || !(CB2.games||[]).length){ toast('공유할 대진이 없어요'); return; }
   const ev=(SRV_EVENTS||[]).find(e=>String(e.id)===String(CB2_EVENT)) || (SRV_EVENT&&String(SRV_EVENT.id)===String(CB2_EVENT)?SRV_EVENT:null);
-  cbBkShareOpen({bk:CB2, ev, eid:CB2_EVENT||0});
+  cbBkShareOpen({bk:CB2, ev, eid:CB2_EVENT||0, pub:pub===true});
+}
+/* 12/06(1206a) 발행하자마자 <대진이 나왔어요> 창 — 대진 화면이 뜨면 연다(체험은 서버가 없어 뺀다) */
+async function cbPubAsk(){
+  if(TRIAL) return;
+  for(let i=0;i<40 && !document.getElementById('cb2v');i++) await new Promise(r=>setTimeout(r,100));
+  if(CB2 && (CB2.games||[]).length && document.getElementById('cb2v')) cb2Share(true);
+}
+/* 12/06(1206a) 카톡방에 보냈다 — 서버에 적고 대진 화면의 운영진 한 줄을 <보냈어요>로 */
+async function cbBkMarkSent(){
+  const S=CBBK; if(!S || !S.src) return;
+  const eid=+S.src.eid||0, at=Date.now();
+  const same=()=>CB2 && String(+CB2_EVENT||0)===String(eid);
+  if(same()) CB2.share_sent_at=at;
+  setTimeout(()=>{ if(document.getElementById('cb2v') && !(typeof SC_OPEN!=='undefined' && SC_OPEN)) drawCB2View(); }, 700);
+  if(TRIAL) return;
+  try{ const r=await api(`/clubs/${clubId()}/bracket2/share/sent${eid?`?event=${encodeURIComponent(eid)}`:''}`, {method:'POST', body:'{}'});
+    if(r && r.sent_at && same()) CB2.share_sent_at=r.sent_at; }catch(e){}
 }
 /* 모임 화면 그날 대진 — 그 모임의 대진으로 */
 function evBkShare(){
@@ -47123,19 +47941,26 @@ async function cbBkShareOpen(src){
   const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
   const CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
   const ov=document.createElement('div'); ov.id='cbrsOv'; ov.className='cbrs-ov';
-  ov.innerHTML=`<div class="cbrs bks" role="dialog" aria-label="대진 공유">
+  const pub=!!src.pub;                                   // 12/06(1206a) 발행하자마자 — <대진이 나왔어요>
+  const gpp=(()=>{ const c={}; I.games.forEach(g=>[...(g.teamA||[]),...(g.teamB||[])].forEach(p=>{ if(p&&String(p.name||'').trim()){ const k=p.id!=null&&p.id!=='-'?'i'+p.id:'n'+p.name; c[k]=(c[k]||0)+1; } }));
+    const v=Object.values(c); return v.length && v.every(x=>x===v[0]) ? v[0] : 0; })();
+  ov.innerHTML=`<div class="cbrs bks${pub?' pub':''}" role="dialog" aria-label="${pub?'대진이 나왔어요':'대진 공유'}">
     <div class="hdl"></div>
-    <div class="bks-hd"><h3>대진 공유</h3><button type="button" class="bks-x" aria-label="닫기" onclick="cbBkClose()">${X}</button></div>
-    <p class="bks-s">단톡방에 보내면 앱이 없어도 대진을 볼 수 있어요</p>
-    <p class="bks-l">카톡방에선 이렇게 보여요</p>
+    ${pub?`<div class="bks-pub"><span class="ck">${TBX_I.ok}</span><div><h3>대진이 나왔어요</h3><p>${I.n}게임${gpp?` · 1인 ${gpp}게임`:''} · 회원들에게 알림이 갔어요</p></div></div>`
+    :`<div class="bks-hd"><h3>대진 공유</h3><button type="button" class="bks-x" aria-label="닫기" onclick="cbBkClose()">${X}</button></div>
+    <p class="bks-s">단톡방에 보내면 앱이 없어도 대진을 볼 수 있어요</p>`}
+    <p class="bks-l">${pub?'카톡방에서는 이렇게 보여요':'카톡방에선 이렇게 보여요'}</p>
     <div class="bks-kc">
       <div class="im"><img id="bksImg" alt="대진 카드"></div>
       <div class="bd"><b>${esc(T.title)}</b>${T.l1?`<span>${esc(T.l1)}</span>`:''}<span>${esc(T.l2)}</span></div>
       <div class="bt"><span>대진 보기</span><span>내 경기 보기</span></div>
     </div>
-    <button type="button" class="bks-go" onclick="cbBkKakao()">카카오톡으로 보내기</button>
+    ${pub?`<button type="button" class="bks-go" onclick="cbBkKakao()">${TBX_I.share}카톡방에 대진 보내기</button>
+    <button type="button" class="bks-w" onclick="cbBkSave()">대진 그림 저장</button>
+    <button type="button" class="bks-later" onclick="cbBkClose()">나중에 할게요</button>`
+    :`<button type="button" class="bks-go" onclick="cbBkKakao()">카카오톡으로 보내기</button>
     <div class="bks-row"><button type="button" onclick="cbBkSave()">${DL}<span>대진 그림 저장</span></button><button type="button" onclick="cbBkCopy()">${CP}<span>글 복사</span></button></div>
-    <p class="bks-n">대진 그림은 사진으로 보내면 크게 열어 볼 수 있어요</p>
+    <p class="bks-n">대진 그림은 사진으로 보내면 크게 열어 볼 수 있어요</p>`}
   </div>`;
   ov.addEventListener('click', e=>{ if(e.target===ov) cbBkClose(); });
   document.body.appendChild(ov);
@@ -47173,6 +47998,7 @@ async function cbBkKakao(){
         Kakao.Share.sendDefault({ objectType:'feed',
           content:{ title:T.title, description:[T.l1, T.l2].filter(Boolean).join('\n'), imageUrl:img, imageWidth:800, imageHeight:800, link:{mobileWebUrl:url, webUrl:url} },
           buttons:[{ title:'대진 보기', link:{mobileWebUrl:url, webUrl:url} }, { title:'내 경기 보기', link:{mobileWebUrl:me, webUrl:me} }] });
+        cbBkMarkSent();
         return;
       }
     }catch(e){ console.warn('kakao bracket share', e&&e.message); }
@@ -47180,7 +48006,7 @@ async function cbBkKakao(){
   /* 카카오톡이 안 되면 — 휴대폰 공유 창(글 + 링크 · 그림 파일은 넣지 않는다 — <이미지 저장>이 먼저 뜬다) → 그래도 안 되면 글 복사 */
   const text=`${T.title}\n${[T.l1, T.l2].filter(Boolean).join('\n')}`;
   if(navigator.share){
-    try{ await navigator.share(url?{title:T.title, text, url}:{title:T.title, text}); return; }
+    try{ await navigator.share(url?{title:T.title, text, url}:{title:T.title, text}); cbBkMarkSent(); return; }
     catch(e){ if(e && e.name==='AbortError') return; }
   }
   cbBkCopy();
@@ -47189,7 +48015,7 @@ async function cbBkCopy(){
   const S=CBBK; if(!S) return;
   for(let i=0;i<20 && CBBK===S && !S.url; i++) await new Promise(r=>setTimeout(r,100));   // 링크가 곧 오면 넣는다
   const t=cbBkCopyText(S.I, S.url);
-  try{ await navigator.clipboard.writeText(t); toast('대진을 복사했어요 · 단톡방에 붙여넣으세요'); }
+  try{ await navigator.clipboard.writeText(t); toast('대진을 복사했어요 · 단톡방에 붙여넣으세요'); cbBkMarkSent(); }
   catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select();
     try{ document.execCommand('copy'); toast('대진을 복사했어요 · 단톡방에 붙여넣으세요'); }catch(_){ toast('복사하지 못했어요'); } a.remove(); }
 }
@@ -47610,7 +48436,7 @@ async function cbPublish(){
   if(TRIAL){ CB2={...data,_trial:true,updated_at:Date.now()}; toast(`${nm} 대진을 발행했어요 (체험)`); openClubBracketView(); return; }
   try{ await api(`/clubs/${clubId()}/bracket2${cbQ()}`,{method:'PUT',body:JSON.stringify(data)});
     CB2={...data,updated_at:Date.now()}; cbFreshBrackets();
-    toast(`${nm} 대진을 발행했어요 · 1인 4경기`); openClubBracketView();
+    openClubBracketView(); cbPubAsk();                   // 12/06(1206a) 토스트 대신 <대진이 나왔어요> 창
   }catch(e){ toast('임원만 발행할 수 있어요'); }
 }
 /* ── 경기 바꾸기 ⋮ ──────────────────────────────────────────
@@ -48391,7 +49217,7 @@ async function openPlayerReport(uid, name){
         <div style="font-size:12px;font-weight:400;color:#d9500a;margin-top:2px">${worstR?`${worstR.g}회 만나 ${worstR.w}승 ${worstR.l}패`:'데이터 부족'}</div></div></div>
     <div style="font-size:15px;font-weight:400;margin-top:22px">종목별 승률</div>
     <div style="margin-top:10px">${Object.entries(byLabel).map(([k,v])=>{ const p=Math.round(v.w/v.g*100);
-      const c={'남복':'#3182f6','여복':'#eb5a8a','혼복':'#7b61ff','청백':'#3182f6'}[k]||'#79828d';
+      const c={'남복':'#3182f6','여복':'#eb5a8a','혼복':'#7b61ff','청백':'#191f28','흑백':'#191f28'}[k]||'#79828d';
       return `<div style="margin-top:9px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:400">
         <span style="color:${c}">${esc(k)} <span style="color:#98a0aa;font-weight:400">${v.g}경기</span></span><span style="font-weight:400">${p}%</span></div>
         <div style="height:6px;background:#eceef0;border-radius:3px;margin-top:4px"><div style="width:${p}%;height:100%;border-radius:3px;background:${c}"></div></div></div>`;}).join('')}</div>
@@ -48679,7 +49505,7 @@ function evBracketBlock(accent){
   /* 12/02(1202a) 대표님 시안 — 경기마다 두 줄(팀 하나에 한 줄 · 점수는 오른쪽 · 이긴 팀 굵게) · 내 경기 한 줄 ·
      코트 탭 44(고른 탭은 연한 주황) · 처음 열 때 내 코트 · 아래에 <대진표 열고 점수 넣기>(+ 작은 <대진 다시 짜기>) 또는 <대진표 크게 보기> */
   const done=g=>g.sa!=null&&g.sb!=null;
-  const mode={hanulaa:'한울',hanul:'KDK',gender:'성비',cheongbaek:'청백전',monthly:'월례대회'}[bk.mode]||'일반';
+  const mode={hanulaa:'한울',hanul:'KDK',gender:'성비',cheongbaek:'흑백전',monthly:'월례대회',free:'직접 짜기'}[bk.mode]||'일반';
   const courts=[]; for(let c=1;c<=(bk.courts||0);c++){ const cg=gs.filter(g=>g.c===c); if(cg.length) courts.push({c,cg}); }
   if(!courts.length){ const cs=[...new Set(gs.map(g=>g.c))].sort((x,y)=>x-y); cs.forEach(c=>courts.push({c, cg:gs.filter(g=>g.c===c)})); }
   const isMe=p=>!!(p && typeof cbIsMe==='function' && cbIsMe(p));
@@ -49134,19 +49960,34 @@ function evDeepLink(u){
     if(!kl && !mt) return false;
     const ev=u.searchParams.get('ev'), c=u.searchParams.get('c');
     if(!/^\d+$/.test(ev||'')) return true;               // 모임 값이 없는 카톡 카드 — 앱만 연다(로그인 실패로 읽지 않는다)
-    const k=ev+':'+(c||''), now=Date.now();
+    const o=evLinkOpts(u.searchParams);                    // 12/04(1204g) 대진 카드면 대진 화면으로
+    const k=ev+':'+(c||'')+(o?':bk':''), now=Date.now();
     if(evDeepLink._k===k && now-evDeepLink._t<10000) return true;
     evDeepLink._k=k; evDeepLink._t=now;
-    setTimeout(()=>{ try{ evLinkOpen(+ev, /^\d+$/.test(c||'')?+c:0); }catch(e){} }, 300);
+    setTimeout(()=>{ try{ evLinkOpen(+ev, /^\d+$/.test(c||'')?+c:0, o); }catch(e){} }, 300);
     return true;
   }catch(e){ return false; }
 }
-/* 카톡으로 받은 모임 링크 — 로그인 전이면 기억해 두고 로그인 화면으로. 내 클럽이 아니면 알려만 준다 */
-function evLinkOpen(eid, cid){
+/* 12/04(1204g) 대진 링크 값 — bk=1 · r=토큰 · me=1 (모임 링크면 null) */
+function evLinkOpts(q){
+  try{ if(String(q.get('bk')||'')!=='1') return null;
+    const r=String(q.get('r')||''); return { bk:1, r:/^[A-Za-z0-9_-]{8,40}$/.test(r)?r:'', me:q.get('me')==='1'?1:0 }; }catch(e){ return null; }
+}
+/* 클럽 회원이 아닌데 대진 링크 — 앱 없이 보는 그 링크 페이지(/r/토큰)를 연다 */
+function evBkWeb(o){
+  if(!o || !o.r){ toast('이 클럽 회원만 대진을 볼 수 있어요'); return false; }
+  const url=`${API_BASE||REMOTE_API||''}/r/${o.r}?web=1${o.me?'&me=1':''}`;
+  const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;
+  if(typeof IS_NATIVE!=='undefined' && IS_NATIVE && B){ try{ B.open({url}); return true; }catch(e){} }
+  location.href=url; return true;
+}
+/* 카톡으로 받은 모임 링크 — 로그인 전이면 기억해 두고 로그인 화면으로. 내 클럽이 아니면 알려만 준다
+   12/04(1204g) o = {bk, r, me} 대진 카드면 모임 화면 대신 그 모임 대진 화면 */
+function evLinkOpen(eid, cid, o){
   if(!authToken()){
-    try{ sessionStorage.setItem('pending_ev', `${eid}:${cid||0}`); }catch(e){}
+    try{ sessionStorage.setItem('pending_ev', `${eid}:${cid||0}${o&&o.bk?`:bk:${o.r||''}:${o.me?1:0}`:''}`); }catch(e){}
     try{ document.getElementById('auth').classList.add('on'); }catch(e){}
-    toast('로그인하면 그 모임이 바로 열려요');
+    toast(o&&o.bk ? '로그인하면 그 대진이 바로 열려요' : '로그인하면 그 모임이 바로 열려요');
     return;
   }
   let tries=0;
@@ -49158,10 +49999,14 @@ function evLinkOpen(eid, cid){
     }
     if(cid){
       const c=(SRV_MYCLUBS||[]).find(x=>String(x.id)===String(cid));
-      if(!c){ evGuestOpen(eid, cid); return; }          // 12/02(1202f) 그 클럽 회원이 아니면 — 게스트 신청 창
+      if(!c){ if(o&&o.bk){ evBkWeb(o); return; } evGuestOpen(eid, cid); return; }   // 12/02(1202f) 그 클럽 회원이 아니면 — 게스트 신청 창 · 1204g 대진이면 링크 페이지
       if(c.name && c.name!==state.activeClub) switchClub(c.name);
     }
     go('club');
+    if(o && o.bk){                                       // 12/04(1204g) 그 모임 대진 화면
+      setTimeout(()=>{ try{ CB2_EVENT=+eid||0; CB2_COURT=0; openClubBracketView(); }catch(e){} }, 160);
+      return;
+    }
     setTimeout(()=>{ try{ openEventDetail(String(eid)); }catch(e){} }, 160);
   };
   run();
@@ -52619,6 +53464,7 @@ async function omInvKakao(){
       Kakao.Share.sendDefault({ objectType:'feed',
         content:{ title:T.title, description:T.desc, ...(img?{imageUrl:img, imageWidth:1200, imageHeight:600}:{}), link:{mobileWebUrl:url, webUrl:url} },
         buttons:[{ title:'신청하기', link:{mobileWebUrl:join, webUrl:join} }, { title:'매치 보기', link:{mobileWebUrl:url, webUrl:url} }] });
+      omInvMarkSent();                                     // 12/06(1206f) — 보낸 때를 적는다
       return;
     }catch(e){ console.warn('kakao invite', e&&e.message); }
   }
@@ -52627,6 +53473,7 @@ async function omInvKakao(){
     try{ const file=new File([await invBlob(S.cv)], 'matsu_초대장.png', {type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file], text});
       else await navigator.share({title:T.title, text, url});
+      omInvMarkSent();
       return; }catch(e){ if(e&&e.name==='AbortError') return; }
   }
   omInvCopy();
@@ -55308,7 +56155,7 @@ function omxGuest(m){
     <div class="tm">${esc(omxbWhen(m))}</div>
     <div class="s">${esc([`${hrs}시간`, `${m.courts||1}코트`, `${cap}명`, omxbGames(hrs, m)].join(' · '))}</div>`;
   let h=omxbHero(vi&&vi.photo, HERO_MATCH, inner, omxbTop(m,true));
-  h+=`<div class="omxb-sheet">`+omxStateBanner(m);
+  h+=`<div class="omxb-sheet">`+omxStateBanner(m)+omDlBanner(m);          // 12/06(1206f) — 마감 3시간 안 · 확정 전이면 남은 시간 + 초대장 보내기
   h+=`<div class="omxb-ph"><b>참가자 ${n} / ${cap}명</b>${dead?'':`<span>${need?`${need}명 더 오면 확정`:n>=cap?'정원이 다 찼어요':'확정됐어요'}</span>`}</div>`+omxbPeople(m);
   /* 혼복 남녀 자리 줄은 뺐다(11/15) — 내 성별의 남은 자리는 아래 고정 줄(<N자리 남음>)이 말한다 */
   h+=omPayBox(m);                                  // 11/15 직접 송금 — 신청했으면 <참가비 보내기>(확정 뒤 계좌 · 링크)
@@ -55845,8 +56692,7 @@ function omxHost(m){
   if(!dead){
     h+=`<div class="omh-cnt"><div class="n"><b>${n}</b><span>/ ${cap}명</span></div><em>${need?`${need}명 더 오면 확정`:n>=cap?'다 찼어요':'확정됐어요'}</em></div>`+omh7Faces(m);
     h+=`<div class="omh-dl">${OMH7_I.clock}<span>${esc(omxClose(m))}${m.status==='open'&&need?' · 안 모이면 자동 취소돼요':''}</span></div>`;
-    h+=`${invOn?`<div class="omh-kt" role="button" tabindex="0" onclick="openOmInvite(${+m.id})"><i>${OMX_I.talk}</i>
-        <div class="c"><b>카톡으로 알리기</b><span>${left?`빈자리 ${left}개 링크 · 초대장 같이 보내기`:'매치 링크 · 초대장 같이 보내기'}</span></div>${OMX_I.chev}</div>`:''}
+    h+=`${invOn?omhInvTile(m, left):''}
       <div class="omh-2">
         ${ombTile(m, n)}
         ${m.pay_direct?omPayTile(m):`<div role="button" tabindex="0" onclick="${ended&&m.status==='confirmed'?`omHostSettleNow(${+m.id})`:`toast('경기가 끝나고 12시간 뒤 자동으로 정산돼요')`}"><i>${OMX_I.won}</i><div class="c"><b>정산</b><span>${ended?'지금 받기':`${OMH7_I.clock}끝나고 12시간 뒤`}</span></div></div>`}</div>
@@ -57707,9 +58553,11 @@ async function joinMatch(id, go){
     const n=(m.fill&&m.fill.n)||m.cur||0, N=m.need||m.cap||0;
     /* 11/15 직접 송금 — 이미 확정된(최소 인원이 모인) 매치에 신청했으면 바로 보낼 수 있게 매치 화면을 열고 송금 칸으로 내려간다 */
     const due=!!(m.pay_direct&&omPayCf(m)&&m.my_send&&!m.my_send.sent_at&&!m.my_send.got_at&&(m.price_base||m.price));
-    toast(due ? '신청했어요 · 호스트에게 참가비를 보내 주세요' : n>=N ? `참가했어요 · ${n}명이 모여 곧 확정돼요` : `참가했어요 · ${n}/${N}명`);
+    const inv=!due&&omDoneInvOk(m);                    // 12/06(1206f) — 자리가 남았으면 토스트 대신 <신청했어요> 화면(초대장 · 친구 부르기)
+    if(!inv) toast(due ? '신청했어요 · 호스트에게 참가비를 보내 주세요' : n>=N ? `참가했어요 · ${n}명이 모여 곧 확정돼요` : `참가했어요 · ${n}/${N}명`);
     omAfterChange(m);
     if(due){ try{ openOmDetail(m.id); setTimeout(()=>{ try{ omPayJump(); }catch(e){} }, 350); }catch(e){} }
+    else if(inv){ try{ openOmJoined(m); }catch(e){} }
   }catch(e){ const s=String(e.message);
     if(s.includes('pay_required')){ openOmApply(id); return; }
     toast(omJoinErrText(s)); }
@@ -57820,24 +58668,121 @@ async function openOmPaid(id, amount){
   if(!m) m=(typeof omyFind==='function'&&omyFind(id))||{id};
   try{ omAfterChange(m); }catch(e){}
   if(m.my_pay&&m.my_pay.receipt) OMP_RC[m.id]=m.my_pay.receipt;
-  const t=new Date(m.start_at||''), n=omxN(m), cap=omxCap(m), min=omxMin(m), need=omxNeed(m);
+  const min=omxMin(m), need=omxNeed(m);
   const cl=String(omxClose(m)||'').replace(' 마감','');
-  const host=m.host&&m.host.name?` · 호스트 ${esc(m.host.name)}`:'';
-  const line=[omyHM(t), OMX_DISC[m.disc||'mixed']||'', m.courts?`${m.courts}코트`:''].filter(Boolean).join(' · ');
   const nt=need&&cl&&cl!=='모집'?`${esc(cl)}까지 ${min}명이 안 모이면 자동 취소되고, <b>결제한 카드로 전액</b> 돌아가요.`
     :need?`${min}명이 안 모이면 자동 취소되고, <b>결제한 카드로 전액</b> 돌아가요.`
     :'경기가 확정됐어요. 취소하면 시점에 따라 <b>결제한 카드로</b> 돌려받아요.';
-  document.getElementById('sheet').innerHTML=`<div class="omp omp-done">
+  const inv=omDoneInvOk(m);                              // 12/06(1206f) — 자리가 남았으면 초대장 칸 + [친구 부르기]
+  document.getElementById('sheet').innerHTML=`<div class="omp omp-done${inv?' inv':''}">
     <div class="tp"><b class="cl" role="button" aria-label="닫기" onclick="closeOv()">${OMX_I.x}</b></div>
-    <div class="hero"><span class="ok">${OMP_I.ok}</span><h3>신청했어요</h3><p>${wonS(amount||((m.my_pay||{}).paid)||m.price||0)}을 카드로 결제했어요</p></div>
-    <div class="mc"><div class="r1"><span class="dt"><span>${isNaN(t)?'':OMX_WD[t.getDay()]}</span><b>${isNaN(t)?'-':t.getDate()}</b></span>
-      <div class="c"><b>${esc(line)}</b><span>${esc([m.loc||'', m.court_no||''].filter(Boolean).join(' '))}${host}</span></div></div>
-      <i class="ln"></i><div class="r2"><span>지금 ${n} / ${cap}명</span><b>${need?`${need}명 더 오면 확정`:'확정됐어요'}</b></div></div>
+    <div class="hero">${omDoneOk()}<h3>신청했어요</h3><p>${wonS(amount||((m.my_pay||{}).paid)||m.price||0)}을 카드로 결제했어요</p></div>
+    ${omDoneMc(m)}
     <div class="nt">${OMP_I.shield}<p>${nt}</p></div>
+    ${inv?omDoneInv(m):''}
     <span class="sp"></span>
-    <a class="rc" role="button" tabindex="0" onclick="ompReceipt(${+m.id})">영수증 보기</a>
-    <button class="go" onclick="closeOv();openOmDetail(${+m.id})">내 매치 보기</button></div>`;
+    ${inv?`<div class="ft"><div class="lk"><a role="button" tabindex="0" onclick="ompReceipt(${+m.id})">영수증 보기</a><a role="button" tabindex="0" onclick="closeOv();openOmDetail(${+m.id})">내 매치 보기</a></div>
+    <button class="go" onclick="openOmInvite(${+m.id})">친구 부르기</button></div>`
+    :`<a class="rc" role="button" tabindex="0" onclick="ompReceipt(${+m.id})">영수증 보기</a>
+    <button class="go" onclick="closeOv();openOmDetail(${+m.id})">내 매치 보기</button>`}</div>`;
   document.getElementById('ov').classList.add('on');
+}
+/* ═══ 12/06(1206f) 친구 부르기를 제때(대표님 <친구 부르기 기능 만들어주세요> · 시안 ⑥) ═══
+   안 모이면 자동 취소되는 매치 — 초대장은 이미 있으니, 부르고 싶은 순간에 먼저 꺼내 준다.
+   ① 신청하자마자(자리가 남았을 때만) ② 모집 마감 3시간 안 · 확정 전 ③ 호스트가 보낸 뒤에는 보낸 때만 남긴다 */
+const OM_DL_H=3;
+/* <신청했어요> 체크 — 옅은 겹 두 겹 + 둘레의 색 도형(대표님 <레이어 · 주변에 도형으로 축하하는 듯하게>) */
+function omDoneOk(){
+  return `<span class="okx" aria-hidden="true"><svg viewBox="60 126 1050 972" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g class="cr"><circle cx="585" cy="624" r="336" fill="#fdefe7"/><circle cx="585" cy="624" r="264" fill="#fad5c0"/><circle cx="585" cy="624" r="192" fill="#f1631a"/>
+      <path d="M522 625 567 668 646 588" stroke="#fff" stroke-width="22"/></g>
+    <g class="cf">
+      <circle cx="525" cy="162" r="21" fill="#1b2559"/>
+      <path d="M716 280C762 277 795 252 817 222 840 191 836 159 811 158 786 159 782 195 808 222 836 250 885 250 912 188" stroke="#f1631a" stroke-width="14"/>
+      <path d="M268 217C248 220 236 231 240 246 244 260 263 262 266 279 268 295 251 305 233 310" stroke="#ee7193" stroke-width="12"/>
+      <circle cx="1023" cy="413" r="48" fill="#c9e05b"/><path d="M988 379C1021 394 1037 432 1019 463" stroke="#fff" stroke-width="8"/>
+      <circle cx="105" cy="606" r="30" fill="#ec97b8"/>
+      <circle cx="1065" cy="636" r="27" fill="#86b8ee"/>
+      <path d="M980 812 1093 793 1081 850Z" fill="#f4c542" stroke="#f4c542" stroke-width="6"/>
+      <path d="M117 928C122 880 137 864 151 885 166 908 186 910 189 875 192 846 211 840 228 858" stroke="#6fa3ee" stroke-width="14"/>
+      <circle cx="315" cy="1062" r="18" fill="#b7d84b"/>
+      <path d="M787 1025C830 1051 872 1046 897 997 895 1040 876 1068 845 1068 818 1068 800 1050 787 1025Z" fill="#3d7be0"/></g></svg></span>`;
+}
+function omDoneInvOk(m){ return !!(m&&m.start_at&&omInvOpen(m)&&omxCap(m)-omxN(m)>0); }
+/* 완료 화면의 매치 한 칸 — 날짜 · 시각 · 코트 · 호스트 / 지금 N / 정원 · 확정까지 */
+function omDoneMc(m){
+  const t=new Date(m.start_at||''), n=omxN(m), cap=omxCap(m), need=omxNeed(m);
+  const host=m.host&&m.host.name?` · 호스트 ${esc(m.host.name)}`:'';
+  const line=[omyHM(t), OMX_DISC[m.disc||'mixed']||'', m.courts?`${m.courts}코트`:''].filter(Boolean).join(' · ');
+  return `<div class="mc"><div class="r1"><span class="dt"><span>${isNaN(t)?'':OMX_WD[t.getDay()]}</span><b>${isNaN(t)?'-':t.getDate()}</b></span>
+      <div class="c"><b>${esc(line)}</b><span>${esc([m.loc||'', m.court_no||''].filter(Boolean).join(' '))}${host}</span></div></div>
+      <i class="ln"></i><div class="r2"><span>지금 ${n} / ${cap}명</span><b>${need?`${need}명 더 오면 확정`:'확정됐어요'}</b></div></div>`;
+}
+/* 초대장 칸 — 누르면 초대장 창. 그림은 앱에 있는 3D 종이비행기를 바탕 없이(대표님 <3D 기존 있는 이미지로 누끼>) */
+const OMP_INV_IC=`<img src="${IMG('hm_q_inv.72687b4e.webp')}" alt="" width="64" height="64" decoding="async">`;   // 12/06(1206h) 3D 종이비행기(누끼)
+function omDoneInv(m){
+  const need=omxNeed(m), left=Math.max(0, omxCap(m)-omxN(m));
+  return `<div class="omp-inv" role="button" tabindex="0" onclick="openOmInvite(${+m.id})"><span class="ic">${OMP_INV_IC}</span>
+    <div class="c"><b>${need?`${need}명만 더 오면 확정돼요`:`빈자리가 ${left}개 남았어요`}</b><span>같이 칠 친구에게 초대장을 보내 보세요</span></div></div>`;
+}
+/* 카드 결제가 아닌 신청(직접 송금 · 무료) — 자리가 남았을 때 토스트 대신 */
+function openOmJoined(m){
+  const t=new Date(m.start_at||''), min=omxMin(m), need=omxNeed(m);
+  const cl=String(omxClose(m)||'').replace(' 마감','');
+  const nt=need?`${cl&&cl!=='모집'?`${esc(cl)}까지 `:''}${min}명이 안 모이면 자동 취소돼요.${m.pay_direct?' <b>확정 전에는 돈이 오가지 않아요.</b>':''}`
+    :'경기가 확정됐어요. 늦을 땐 호스트에게 알려 주세요.';
+  document.getElementById('sheet').innerHTML=`<div class="omp omp-done inv">
+    <div class="tp"><b class="cl" role="button" aria-label="닫기" onclick="closeOv()">${OMX_I.x}</b></div>
+    <div class="hero">${omDoneOk()}<h3>신청했어요</h3><p>${esc([isNaN(t)?'':`${OMX_WD[t.getDay()]} ${omyHM(t)}`, m.loc||''].filter(Boolean).join(' · '))}</p></div>
+    ${omDoneMc(m)}
+    <div class="nt">${OMP_I.shield}<p>${nt}</p></div>
+    ${omDoneInv(m)}
+    <span class="sp"></span>
+    <div class="ft"><div class="lk"><a role="button" tabindex="0" onclick="closeOv();openOmDetail(${+m.id})">내 매치 보기</a></div>
+    <button class="go" onclick="openOmInvite(${+m.id})">친구 부르기</button></div></div>`;
+  const sh=document.getElementById('sheet'); sh.scrollTop=0;
+  document.getElementById('ov').classList.add('on');
+}
+/* 모집 마감까지 남은 때(ms) — 모집 중 · 확정 전 · 마감 3시간 안일 때만. 아니면 0 */
+function omDlLeft(m){
+  if(!m||(m.status&&m.status!=='open')||!omxNeed(m)) return 0;
+  const t=Date.parse(String(m.close_at||'').slice(0,16)+':00+09:00'); if(isNaN(t)) return 0;
+  const d=t-Date.now(); return d>0&&d<=OM_DL_H*3600e3?d:0;
+}
+function omDlText(ms){ const mn=Math.max(1,Math.round(ms/60e3)), h=Math.floor(mn/60), r=mn%60; return h?(r?`${h}시간 ${r}분`:`${h}시간`):`${r}분`; }
+/* ② 신청한 사람의 매치 화면 맨 위 — <마감까지 2시간 55분 · 2명만 더 오면 확정돼요 · 초대장 보내기> */
+function omDlBanner(m){
+  if(!m||!m.joined) return '';
+  const left=omDlLeft(m); if(!left||!omInvOpen(m)) return '';
+  return `<div class="omdl" role="button" tabindex="0" onclick="openOmInvite(${+m.id})"><i>${OMH7_I.clock}</i>
+    <div class="c"><b>마감까지 ${omDlText(left)}</b><span>${omxNeed(m)}명만 더 오면 확정돼요</span></div><em>초대장 보내기 ›</em></div>`;
+}
+/* ③ 호스트의 <카톡으로 알리기> — 안 보냄(주황) · 보냄(회색 · 보낸 때 · 다시 보내기) · 마감 3시간 안인데 확정 전(다시 주황) */
+function omInvWhen(t){
+  const d=new Date(t), n=new Date(), hh=d.getHours(), mm=String(d.getMinutes()).padStart(2,'0');
+  return `${d.toDateString()===n.toDateString()?'':`${d.getMonth()+1}/${d.getDate()} `}${hh<12?'오전':'오후'} ${hh%12||12}:${mm}`;
+}
+function omhInvTile(m, left){
+  const dl=omDlLeft(m), t=+m.my_inv_sent_at||0, go=`role="button" tabindex="0" onclick="openOmInvite(${+m.id})"`;
+  if(dl) return `<div class="omh-kt dl" ${go}><i>${OMX_I.talk}</i>
+        <div class="c"><b>${t?'한 번 더 알리기':'카톡으로 알리기'}</b><span>마감까지 ${omDlText(dl)} · 확정까지 ${omxNeed(m)}명</span></div>${OMX_I.chev}</div>`;
+  if(t) return `<div class="omh-kt sent" ${go}><i>${TBX_I.ok}</i>
+        <div class="c"><b>${omInvWhen(t)}에 알렸어요</b><span>${[left?`빈자리 ${left}개`:'', omxClose(m)].filter(Boolean).join(' · ')||'초대장을 보냈어요'}</span></div><em>다시 보내기</em></div>`;
+  return `<div class="omh-kt" ${go}><i>${OMX_I.talk}</i>
+        <div class="c"><b>카톡으로 알리기</b><span>${left?`빈자리 ${left}개 링크 · 초대장 같이 보내기`:'매치 링크 · 초대장 같이 보내기'}</span></div>${OMX_I.chev}</div>`;
+}
+/* 초대장을 보냈다 — 서버에 보낸 때를 적고(내 것만) 열려 있는 매치 화면을 다시 그린다. 못 적어도 보내기는 그대로 */
+async function omInvMarkSent(){
+  const S=INV; if(!S||!S.m||(typeof TRIAL!=='undefined'&&TRIAL)) return;
+  const m=S.m;
+  try{
+    const r=await api(`/open-matches/${+m.id}/invites/sent`, {method:'POST', body:JSON.stringify({code:S.code||''})});
+    const t=+(r&&r.sent_at)||Date.now();
+    m.my_inv_sent_at=t;
+    [OM_LIST, (typeof HOME_OM_ALL!=='undefined'?HOME_OM_ALL:null), window.MY_OM].forEach(L=>{ const x=Array.isArray(L)&&L.find(y=>y&&y.id===m.id); if(x) x.my_inv_sent_at=t; });
+    const ov=document.getElementById('ov');
+    if(ov&&ov.classList.contains('on')&&document.querySelector('#sheet .omx-d .omh7')){ const sh=document.getElementById('sheet'), y=sh.scrollTop; openOmDetail(m.id); sh.scrollTop=y; }
+  }catch(e){}
 }
 /* 결제는 됐는데 그사이 자리가 찼다 — 서버가 바로 전액 취소했다 */
 function openOmPayFail(id, r){
@@ -60697,7 +61642,7 @@ function _renderBracketLegacy(){
   h+=`<div class="rolebar"><span class="rl">보기</span>
     <div class="roletog"><div class="${officer?'on':''}" onclick="setRole('officer')">임원진</div><div class="${!officer?'on':''}" onclick="setRole('member')">일반 회원</div></div></div>`;
   // ② 대진 종류 (주 탭) — 가장 잘 보이게
-  h+=`<div class="seg big segfill">${[['double','일반'],['single','단식'],['level','실력별'],['hanul','KDK'],['monthly','월례회'],['bw','청백전']].map(([v,t])=>`<div class="o ${f===v?'on':''}" onclick="setBF('${v}')">${t}</div>`).join('')}</div>`;
+  h+=`<div class="seg big segfill">${[['double','일반'],['single','단식'],['level','실력별'],['hanul','KDK'],['monthly','월례회'],['bw','흑백전']].map(([v,t])=>`<div class="o ${f===v?'on':''}" onclick="setBF('${v}')">${t}</div>`).join('')}</div>`;
   // ③ 임원진 전용 설정 / 회원 안내
   if(officer){
     const lateTxt=cf.lateNames.length?`${cf.lateNames.length}명 · ${cf.lateAfter}게임 후`:'＋ 늦참자 지정';
@@ -60728,9 +61673,9 @@ function _renderBracketLegacy(){
     const nmB=(nm)=>nm===bw.capB?(hi(nm)+Cb):hi(nm);
     const nmW=(nm)=>nm===bw.capW?(hi(nm)+Cw):hi(nm);
     h+=`<div class="card" style="background:linear-gradient(135deg,#181a1c,#79828d);color:#fff;border:none">
-      <div style="font-size:13px;font-weight:400;opacity:.85">월례 청백전 · ${bw.R}라운드${cf.lateNames.length?` · 늦참 ${cf.lateNames.length}명 ${cf.lateAfter}R`:''}</div>
+      <div style="font-size:13px;font-weight:400;opacity:.85">월례 흑백전 · ${bw.R}라운드${cf.lateNames.length?` · 늦참 ${cf.lateNames.length}명 ${cf.lateAfter}R`:''}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
-        <div style="text-align:left"><div style="font-size:15px;font-weight:400">청팀 ${bw.blue.length}</div><div style="font-size:13px;opacity:.85;margin-top:2px">팀장 ${bw.capB||'-'}</div></div>
+        <div style="text-align:left"><div style="font-size:15px;font-weight:400">흑팀 ${bw.blue.length}</div><div style="font-size:13px;opacity:.85;margin-top:2px">팀장 ${bw.capB||'-'}</div></div>
         <div style="font-size:15px;font-weight:400;opacity:.8">vs</div>
         <div style="text-align:right"><div style="font-size:15px;font-weight:400">백팀 ${bw.white.length}</div><div style="font-size:13px;opacity:.85;margin-top:2px">팀장 ${bw.capW||'-'}</div></div></div>`;
     if(officer) h+=`<button onclick="reshuffleBW()" style="margin-top:12px;width:100%;background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:10px;padding:9px;font-family:inherit;font-weight:400;font-size:13px;cursor:pointer">팀·팀장 다시 뽑기</button>`;
@@ -60738,7 +61683,7 @@ function _renderBracketLegacy(){
     // 오더시트
     h+=`<div class="card" style="background:#e4f8f1;border-color:#e4ddf3"><div style="font-size:13px;font-weight:400;color:#5b3fd6;line-height:1.5">📋 오더시트는 <b>팀장(C)</b>이 작성해요. 코트의 선수를 탭하면 같은 팀에서 교체할 수 있어요.${officer?'':' (편성/오더는 팀장·임원만)'}</div></div>`;
     bw.rounds.forEach((rd,ri)=>{
-      h+=`<div class="round-block"><div class="round-top"><div class="round-name">${ri+1}게임</div><div class="round-mode" style="background:#e4f8f1;color:#5b3fd6">청백전</div></div><div class="round-body">`;
+      h+=`<div class="round-block"><div class="round-top"><div class="round-name">${ri+1}게임</div><div class="round-mode" style="background:#f2f4f6;color:#191f28">흑백전</div></div><div class="round-body">`;
       rd.courts.forEach((m,ci)=>{
         const ord=state.bw.order[ri+'-'+ci]||m; const col=CCB[ci%CCB.length];
         const chip=(team,si,nm)=>{ const lbl=team==='b'?nmB(nm):nmW(nm); const cc=team==='b'?'#5b3fd6':'#d6336c';
@@ -64602,7 +65547,8 @@ async function bootOnline(){
   { const _lp = new URL(location.href).searchParams.get('lp');   // 11/25(1125h) 공유 받은 이벤트 페이지(/e/:id → /app?lp=)
     if(_lp && /^\d+$/.test(_lp)){ history.replaceState({matsu:1}, '', location.pathname); setTimeout(()=>openLanding(+_lp), 600); } }
   { const _evq = new URL(location.href).searchParams, _ev = _evq.get('ev'), _evc = _evq.get('c');   // 12/02(1202d) 카톡방에 돌린 모임 링크(?ev=모임&c=클럽)
-    if(_ev && /^\d+$/.test(_ev)){ history.replaceState({matsu:1}, '', location.pathname); setTimeout(()=>evLinkOpen(+_ev, /^\d+$/.test(_evc||'')?+_evc:0), 400); } }
+    const _evo = evLinkOpts(_evq);                      // 12/04(1204g) &bk=1 이면 대진 화면
+    if(_ev && /^\d+$/.test(_ev)){ history.replaceState({matsu:1}, '', location.pathname); setTimeout(()=>evLinkOpen(+_ev, /^\d+$/.test(_evc||'')?+_evc:0, _evo), 400); } }
   const _xcl = new URL(location.href).searchParams.get('xc');
   if(_xcl){                                            // 교류전 상대 모집 링크 — 예전엔 아무도 읽지 않아 홈만 열렸다
     history.replaceState({matsu:1}, '', location.pathname);
@@ -64988,6 +65934,9 @@ function navClub(){
 }
 function navBackStep(){
   if(phvIsOpen()){ phvClose(); return true; }
+  if(wnIsOpen()){ wnClose(); return true; }                        // 12/06(1206f) 새로운 버전이 나왔어요
+  if(typeof frbIsOpen==='function' && frbIsOpen()){ frbClose(); return true; }   // 12/06(1206h) 밸런스 확인
+  if(typeof mcrIsOpen==='function' && mcrIsOpen()){ mcrClose(); return true; }   // 12/06(1206i) 내 결과 카드
   if(pcardIsOpen()){ pcardClose(); return true; }                  // 12/04(1204c) 회원 정보 카드
   const ov=document.getElementById('ov');
   const nd=document.getElementById('notifDrop');
