@@ -3595,7 +3595,7 @@ async function drawBanners(){
     home:     {t:'홈 · 맨 위 히어로',          d:'홈 탭 맨 위 히어로 — 처음 온 사람은 밤하늘 첫 장 다음부터. 여러 장이면 5초마다 넘어가요 · 그림은 1170 × 1050(가로 390 : 세로 350) · 위 180 은 로고 · 아이콘, 아래 160 은 물결에 가려질 수 있어요'},
     club_xc:  {t:'클럽 · 교류전 아래',        d:'교류전 블록과 클럽 찾기 사이'},
     club_new: {t:'클럽 · 새 클럽 만들기 아래', d:'아직 클럽이 없는 사람이 먼저 봐요'},
-    bracket:  {t:'대진 도구 · 상단',          d:'앱이 ?slot=bracket 로 따로 받아가는 자리'},
+    bracket:  {t:'대진 도구 · 앱에 안 나와요', d:'12/7 대진 매뉴얼 배너를 앱에서 뺐어요 — 이 자리에 올린 배너는 앱 어디에도 안 나와요'},
     match:    {t:'오픈매치 · 상단',           d:'오픈매치 탭 맨 위'},
     notif:    {t:'알림 · 목록 사이',          d:'알림 화면 맨 위 묶음 바로 아래 — 홈 배너와 따로 · 여러 장이면 옆으로 넘겨요 · 1200 × 456'},
   };
@@ -3615,7 +3615,7 @@ async function drawBanners(){
     <div class="card flat"><div class="ct">배너 올리기</div>
       <div style="display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)">
         <select id="bslot" class="b" style="padding:8px 10px;flex:1 1 180px;min-width:0" onchange="bSlotHint()">
-          ${Object.entries(SLOT).map(([k,v])=>`<option value="${k}">${esc(v.t)}</option>`).join('')}</select>
+          ${Object.entries(SLOT).filter(([k])=>k!=='bracket').map(([k,v])=>`<option value="${k}">${esc(v.t)}</option>`).join('')}</select>
         <input id="blink" placeholder="눌렀을 때 갈 주소 (선택)"
           style="flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
           font-size:var(--t2);font-family:inherit;font-weight:500"></div>
@@ -5147,7 +5147,7 @@ async function vnAdd2(){ const nm=prompt('새 구장 이름'); if(!nm||!nm.trim(
 /* ── 배너 (시안 s19) ── 자리마다 · 끌어서 순서 · 켜고 끄기 · 예약됨 · 오른쪽 배너 고치기(자리 · 링크 · 기간 · 켜기 · 그림 바꾸기) ── */
 let BN_SEL=null, BN_NEW=null, BN_IMG=null, BN_DRAG=null;
 const BN_SLOT={ home:{t:'홈 · 맨 위 히어로',d:'홈 맨 위 히어로(처음 온 사람은 밤하늘 다음 장) · 5초마다 넘어가요 · 1170 × 1050(390 : 350) · 위 180 은 로고 · 아이콘, 아래 160 은 물결에 가려질 수 있어요',w:'앱 홈'}, club_xc:{t:'클럽 · 교류전 아래',d:'교류전 블록과 클럽 찾기 사이',w:'클럽 탭'},
-  club_new:{t:'클럽 · 새 클럽 만들기 아래',d:'아직 클럽이 없는 사람이 먼저 봐요',w:'클럽 탭'}, bracket:{t:'대진 도구 · 상단',d:'앱이 ?slot=bracket 로 따로 받아가는 자리',w:'대진 도구'}, match:{t:'오픈매치 · 상단',d:'오픈매치 탭 맨 위',w:'오픈매치 탭'}, notif:{t:'알림 · 목록 사이',d:'알림 화면 맨 위 묶음(오늘 · 이번 주 …) 바로 아래 · 홈 배너와 따로예요 · 여러 장이면 옆으로 넘겨요',w:'알림 화면'} };
+  club_new:{t:'클럽 · 새 클럽 만들기 아래',d:'아직 클럽이 없는 사람이 먼저 봐요',w:'클럽 탭'}, bracket:{t:'대진 도구 · 앱에 안 나와요',d:'12/7 대진 매뉴얼 배너를 앱에서 뺐어요 — 이 자리에 올린 배너는 앱 어디에도 안 나와요',w:'대진 도구'}, match:{t:'오픈매치 · 상단',d:'오픈매치 탭 맨 위',w:'오픈매치 탭'}, notif:{t:'알림 · 목록 사이',d:'알림 화면 맨 위 묶음(오늘 · 이번 주 …) 바로 아래 · 홈 배너와 따로예요 · 여러 장이면 옆으로 넘겨요',w:'알림 화면'} };
 const bnSlotOf=b=>BN_SLOT[b.slot]?b.slot:(b.slot==='club'?'club_xc':(!b.slot?'home':'home'));
 const bnD=t=>{ if(!t) return ''; const d=new Date(+t); return `${d.getMonth()+1}/${d.getDate()}`; };
 const bnYMD=t=>{ if(!t) return ''; const d=new Date(+t), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
@@ -5276,7 +5276,7 @@ function bnPane(){
       ${img?`<img id="bnpv" src="${esc(img)}" alt="" style="width:100%;aspect-ratio:${k==='home'?'390/350':'1200/456'};object-fit:cover;border-radius:16px;background:#f4f1ea;display:block">`
         :`<label style="display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:${k==='home'?'390/350':'1200/456'};border:1.5px dashed #d6d1c7;border-radius:16px;color:var(--mut);cursor:pointer">그림 고르기 · ${k==='home'?'1170 × 1050':'1200 × 456'} PNG · JPG<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="bnPick(this)"></label>`}
       <label class="fl2">제목 (관리 화면에서만 보여요)</label><input id="bnt" class="in2" maxlength="60" value="${esc(b.title||'')}" placeholder="예) 제1회 맞수 컨퍼런스 리그">
-      <label class="fl2">자리</label><select id="bns" class="in2">${Object.entries(BN_SLOT).map(([s,v])=>`<option value="${s}" ${s===k?'selected':''}>${v.t}</option>`).join('')}</select>
+      <label class="fl2">자리</label><select id="bns" class="in2">${Object.entries(BN_SLOT).filter(([s])=>s!=='bracket'||s===k).map(([s,v])=>`<option value="${s}" ${s===k?'selected':''}>${v.t}</option>`).join('')}</select>
       ${bnLpHTML(b)}
       <div id="bnlw"${bnLpInit(b).on?' style="display:none"':''}><label class="fl2">누르면 갈 곳</label><input id="bnl" class="in2" list="bnll" value="${esc(b.link||'')}" placeholder="비우면 눌러도 아무 데도 안 가요"><datalist id="bnll"><option value="club" label="클럽 탭"><option value="homecourt" label="홈코트 지도"><option value="match" label="매치 탭"><option value="lounge" label="라운지"><option value="me" label="마이"><option value="/?cup=1"></datalist></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="fl2">보이기 시작</label><input id="bna" type="date" class="in2" value="${bnYMD(b.starts_at)}"></div><div><label class="fl2">내리기</label><input id="bnb" type="date" class="in2" value="${bnYMD(b.ends_at)}"></div></div>
