@@ -2121,6 +2121,38 @@ app.get('/clubs/:id/bracket2', auth, (req, res) => {
   if (row) { try { const s = db.prepare('SELECT sent_b_at FROM cb_shares WHERE club_id=? AND event_id=?').get(cid, eid); sent = (s && s.sent_b_at) || null; } catch (e) {} }
   res.json(row ? { ...JSON.parse(row.data), updated_at: row.updated_at, share_sent_at: sent } : null);
 });
+/* 12/07(1206l) 대표님 시안 ⑧ 대진을 짠 운영진에게 <고마워요> — 한 사람 한 번 · 짠 사람 본인은 못 누름 ·
+   짠 사람에게 첫 고마워요와 5 · 10 · 20 · 30 · 50번째에만 알림(하나하나 울리지 않게) */
+try { db.exec(`CREATE TABLE IF NOT EXISTS cb_thanks (club_id INTEGER NOT NULL, event_id INTEGER NOT NULL, user_id INTEGER NOT NULL, created_at BIGINT,
+  UNIQUE(club_id, event_id, user_id))`); } catch (e) {}
+function cbThanksView(cid, eid, uid) {
+  const rows = db.prepare(`SELECT t.user_id, COALESCE(NULLIF(cm.alias,''), u.name) name FROM cb_thanks t JOIN users u ON u.id=t.user_id
+    LEFT JOIN club_members cm ON cm.club_id=t.club_id AND cm.user_id=t.user_id WHERE t.club_id=? AND t.event_id=? ORDER BY t.created_at DESC, t.rowid DESC`).all(cid, eid || 0);
+  return { n: rows.length, names: rows.slice(0, 3).map(r => String(r.name || '')), mine: rows.some(r => +r.user_id === +uid) };
+}
+app.get('/clubs/:id/bracket2/thanks', auth, (req, res) => {
+  const cid = +req.params.id;
+  if (!cbRole(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
+  res.json(cbThanksView(cid, evOf(req), req.uid));
+});
+app.post('/clubs/:id/bracket2/thanks', auth, limitWrite, (req, res) => {
+  const cid = +req.params.id, eid = evOf(req) || 0;
+  if (!isMember(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
+  const row = eid ? db.prepare('SELECT data FROM club_brackets_ev WHERE club_id=? AND event_id=?').get(cid, eid)
+    : db.prepare('SELECT data FROM club_brackets WHERE club_id=?').get(cid);
+  if (!row) return res.status(404).json({ error: 'no_bracket' });
+  let maker = 0; try { maker = +(JSON.parse(row.data || '{}').made_by_uid) || 0; } catch (e) {}
+  if (maker && maker === +req.uid) return res.status(400).json({ error: 'self', message: '내가 짠 대진이에요' });
+  const r = db.prepare('INSERT OR IGNORE INTO cb_thanks (club_id,event_id,user_id,created_at) VALUES (?,?,?,?)').run(cid, eid, req.uid, now());
+  const v = cbThanksView(cid, eid, req.uid);
+  if (r.changes && maker && isMember(cid, maker) && [1, 5, 10, 20, 30, 50].includes(v.n)) {
+    const me = db.prepare(`SELECT COALESCE(NULLIF(cm.alias,''), u.name) name FROM users u LEFT JOIN club_members cm ON cm.club_id=? AND cm.user_id=u.id WHERE u.id=?`).get(cid, req.uid);
+    const evT = eid ? ((db.prepare('SELECT title FROM club_events WHERE id=?').get(eid) || {}).title || '') : '';
+    sendPush(maker, { icon: '💛', title: v.n === 1 ? `${(me && me.name) || '회원'} 님이 짜 준 대진에 고마워해요` : `${v.n}명이 짜 준 대진에 고마워해요`,
+      body: `${evT || '오늘 대진'} · 대진을 짜 줘서 고마워요`, link: `cb2:${eid}` });
+  }
+  res.json({ ok: true, ...v });
+});
 // 발행된 대진 목록 — 모임별로 골라 들어갈 수 있게
 // ── 월례대회 승강 기록 (1주일간 배지 노출) ──
 try { db.exec(`CREATE TABLE IF NOT EXISTS grade_changes (
@@ -2332,6 +2364,20 @@ app.put('/clubs/:id/bracket2', auth, (req, res) => {          // 발행/수정 �
       if (kept) console.log('[bracket2] PUT 이 덮어쓰려던 점수 %d건을 지켰습니다 · club %d · user %d', kept, cid, req.uid);
     } catch (e) { console.error('[bracket2] 점수 보존 실패:', e.message); }
   }
+  /* 12/07(1206l) 대표님 시안 ⑧ 대진을 짠 운영진 — 새로 짠 대진(처음 · 날짜가 바뀜 · 다시 짬 · 경기 구성이 하나도 안 겹침)일 때만 누가 · 언제를 새로 적고
+     (직접 짜기는 걸린 시간 build_ms 도), 점수 · 시작 · 코트 이동 때 올라오는 PUT 은 예전 값을 지킨다 */
+  try {
+    let prev = null; if (prevRow) { try { prev = JSON.parse(prevRow.data || '{}'); } catch (e) { prev = null; } }
+    let fresh = !prev || isReset;
+    if (!fresh) {
+      const sig = g => `${g.r}|${g.c}|${[...(g.teamA || []), ...(g.teamB || [])].map(p => String(p && p.id)).sort().join(',')}`;
+      if ((prev.date || '') !== (data.date || '')) fresh = true;
+      else { const old = new Set((prev.games || []).map(sig)); fresh = !(data.games || []).some(g => old.has(sig(g))); }
+    }
+    if (fresh) { const bm = Math.round(+data.build_ms); data.made_by_uid = req.uid; data.made_at = now(); data.build_ms = bm > 0 && bm < 6 * 3600e3 ? bm : null; }
+    else { data.made_by_uid = prev.made_by_uid || null; data.made_at = prev.made_at || null; data.build_ms = prev.build_ms || null;
+      if (prev.made_by && !data.made_by) data.made_by = prev.made_by; }
+  } catch (e) {}
   if (eid) {
     db.prepare(`INSERT INTO club_brackets_ev (club_id,event_id,data,updated_at) VALUES (?,?,?,?)
       ON CONFLICT(club_id,event_id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at`)
@@ -3408,6 +3454,9 @@ app.get('/clubs/:id/events', (req, res) => {
     const my = uid ? db.prepare('SELECT status FROM event_attendees WHERE event_id=? AND user_id=?').get(e.id, uid) : null;
     if (!member) return { ...e, count: goingCount(e.id), attendees: [], absent: [], undecided: [], guests: [],
       my_status: my ? (my.status || 'going') : null, joined: !!(my && (my.status === null || my.status === 'going')) };
+    /* 12/06(1206j) 아직 안 누른 회원 수 — 홈 모임 카드의 <벌써 N명이 답했어요 · 아직 N> (다가오는 모임만 · 숫자만, 이름은 운영진 화면에만) */
+    let waiting = null;
+    try { const left = evDaysLeft(e, now()); if (left != null && left >= 0) waiting = nudgeTargets(e, null).length; } catch (er) {}
     return {
       ...e,
       count: goingCount(e.id),
@@ -3417,9 +3466,19 @@ app.get('/clubs/:id/events', (req, res) => {
       guests: db.prepare('SELECT id,name,gender,grade,fee,paid FROM event_guests WHERE event_id=? ORDER BY id').all(e.id),
       my_status: my ? (my.status || 'going') : null,
       joined: !!(my && (my.status === null || my.status === 'going')),
+      waiting,
     };
   }));
 });
+/* 12/07(1206l) 대표님 시안 ① 응답 마감 시각 — 모임을 만들 때 고르면(선택) 그때까지 참석 · 불참을 받고, 그 뒤 운영진이 대진을 짠다.
+   값은 ms(한국 시각으로 앱이 계산) · 막지는 않는다(늦게 눌러도 들어간다) · 마감 두 시간쯤 전에 아직 안 누른 회원에게 한 번 알린다 */
+try { db.exec('ALTER TABLE club_events ADD COLUMN rsvp_until BIGINT'); } catch (e) { /* 이미 있음 */ }
+function evRsvpUntil(v) {
+  if (v === null || v === '' || v === 0) return null;
+  const n = Math.round(+v), t = now();
+  if (!isFinite(n) || n < t - 864e5 || n > t + 400 * 864e5) return null;
+  return n;
+}
 app.post('/clubs/:id/events', auth, (req, res) => {
   const cid = +req.params.id;
   const { title, date, tag, place } = req.body || {};
@@ -3449,6 +3508,7 @@ app.post('/clubs/:id/events', auth, (req, res) => {
          String(place || '').trim().slice(0, 60) || null, vid, req.uid, now());
   notifyClub(cid, req.uid, '📅', '새 모임이 열렸어요', `${title}${date ? ' · ' + date : ''}`);
   evYmdSync(rid(r), String(date || ''), req.body && req.body.ymd, null);        // 11/13
+  { const ru = evRsvpUntil((req.body || {}).rsvp_until); if (ru) db.prepare('UPDATE club_events SET rsvp_until=? WHERE id=?').run(ru, rid(r)); }   // 12/07(1206l)
   res.json({ ok: true, id: rid(r) });
 });
 
@@ -3467,6 +3527,10 @@ app.patch('/clubs/:id/events/:eid', auth, (req, res) => {
   db.prepare('UPDATE club_events SET title=?, date=?, place=?, venue_id=COALESCE(?,venue_id) WHERE id=?')
     .run(title, date, place || null, vid2, eid);
   evYmdSync(eid, date, (req.body || {}).ymd, ev.ymd);                           // 11/13
+  if (req.body && 'rsvp_until' in req.body) {                                   // 12/07(1206l) 비우면 마감 없음 · 예전 값 그대로면 지난 마감도 지킨다
+    const ru = req.body.rsvp_until, same = ru != null && ev.rsvp_until != null && +ru === +ev.rsvp_until;
+    db.prepare('UPDATE club_events SET rsvp_until=? WHERE id=?').run(same ? ev.rsvp_until : evRsvpUntil(ru), eid);
+  }
   // 참석 응답한 회원들에게 변경 알림
   db.prepare('SELECT DISTINCT user_id FROM event_attendees WHERE event_id=?').all(eid)
     .forEach(a => { if (a.user_id !== req.uid) sendPush(a.user_id,
@@ -3964,11 +4028,17 @@ app.get('/open-matches/:id/result', auth, (req, res) => {
     rated: (m.mode || 'self') === 'managed' ? null : !!rated, rated_final: !!m.rated_final,
     /* 배치가 방금 일어났는가 — "러브 → 골드" 를 보여줄지 판단한다 */
     just_placed: rated ? (t.placed && t.games - rated.games < TIER_MIN_GAMES) : (t.placed && t.games <= TIER_MIN_GAMES),
+    /* 12/07(1207e) 배치 칸 — 몇 게임이면 배치되는지 · 이 매치에서 센 게임 수(반영 전이면 null) */
+    tier_min: TIER_MIN_GAMES, games_today: rated ? (+rated.games || 0) : null,
     prev_rating: before ? before.rating : null,
     opponents,
     /* 캐시 환급 — 확정 때 돌려준 차액 */
     refund: join.refund || 0,
     manner_done: !!db.prepare('SELECT 1 FROM om_manner WHERE match_id=? AND from_id=?').get(mid, req.uid),
+    /* 12/07(1207c) ③ 또 치고 싶어요 — 호스트 매치의 참가자에게만(내 답 · 나 말고 누른 사람 수, 이름은 호스트에게만) */
+    ...((m.mode === 'host' && +m.host_id !== +req.uid) ? (() => { try { const L = omAgainList(mid);
+      return { again_open: true, again: L.some(r => +r.id === +req.uid), again_n: L.filter(r => +r.id !== +req.uid).length,
+        host_name: (getUser(m.host_id) || {}).name || '' }; } catch (e) { return {}; } })() : {}),
   });
 });
 
@@ -4076,6 +4146,9 @@ app.post('/open-matches/:id/manner', auth, (req, res) => {
     db.prepare('DELETE FROM om_tags WHERE match_id=? AND from_id=?').run(mid, req.uid);
     b.tags.filter(t => TAGS.includes(t)).forEach(t => db.prepare('INSERT OR IGNORE INTO om_tags (match_id,from_id,tag,at) VALUES (?,?,?,?)').run(mid, req.uid, t, Date.now()));
   } catch (e) {} }
+  /* 12/07(1207c) ③ <이 멤버로 또 치고 싶어요> — 호스트 매치 · 호스트 본인 빼고 */
+  if ('again' in b) { try { const mm = db.prepare('SELECT mode, host_id FROM open_matches WHERE id=?').get(mid);
+    if (mm && mm.mode === 'host' && +mm.host_id !== +req.uid) omAgainSet(mid, req.uid, !!b.again); } catch (e) { console.error('om again', e.message); } }
   res.json({ ok: true });
 });
 
@@ -4746,9 +4819,14 @@ function omHostCreate(uid, b) {
     /* 같이 치는 호스트는 한 자리 — 참가비는 없다(코트비를 먼저 냈다). 운영만 하면 자리를 차지하지 않는다 */
     if (plays) db.prepare('INSERT INTO open_match_joins (match_id,user_id,joined_at,paid) VALUES (?,?,?,0)').run(mid, uid, now());
   });
+  /* 12/07(1207c) ③ 다시 열기 — 지난 매치에서 <또 치고 싶어요>를 누른 사람에게 먼저. 한 명이라도 들었으면 코트 알림은 1시간 뒤(omWishDueSweep) */
+  let head = 0;
+  const af = intOrNull(b.again_from);
+  if (af) { try { head = omAgainOpened(af, mid, uid); } catch (e) { console.error('om again open', e.message); } }
+  if (head > 0 && venue) { try { db.prepare('UPDATE open_matches SET wish_due=? WHERE id=?').run(Date.now() + OM_AGAIN_HEAD, mid); } catch (e) {} }
   /* 이 코트에 <치고 싶어요>를 남긴 사람에게 알린다 (시간대가 맞는 사람만) */
-  if (venue && typeof omWishOpened === 'function') { try { omWishOpened(venue.id, mid, sa, uid, venue.name); } catch (e) {} }
-  return { id: mid, quote: q };
+  else if (venue && typeof omWishOpened === 'function') { try { omWishOpened(venue.id, mid, sa, uid, venue.name); } catch (e) {} }
+  return { id: mid, quote: q, again_sent: head };
 }
 
 try { db.exec('ALTER TABLE open_matches ADD COLUMN court_no TEXT'); } catch (e) {}
@@ -5534,9 +5612,12 @@ function omJoinAfter(m, uid) {
   const isNewJoin = db.prepare('SELECT joined_at FROM open_match_joins WHERE match_id=? AND user_id=?').get(mid, uid).joined_at > now() - 3000;
   try { db.prepare('DELETE FROM om_seat_wait WHERE match_id=? AND user_id=?').run(mid, uid); } catch (e) {}   // 대기하다 들어왔으면 대기에서 뺀다
   const after = db.prepare('SELECT COUNT(*) n FROM open_match_joins WHERE match_id=?').get(mid).n;
-  if (isNewJoin && m.host_id && m.host_id !== uid)
+  /* 12/06(1206j) 초대장으로 들어왔으면 부른 사람에게 <OO 님이 내 초대장으로 신청했어요> — 부른 사람이 호스트면 아래 보통 알림 대신 이것 하나 */
+  let ref = null; try { if (isNewJoin && typeof omInvRefTake === 'function') ref = omInvRefTake(mid, uid); } catch (e) {}
+  if (isNewJoin && m.host_id && m.host_id !== uid && !(ref && +ref.inviter === +m.host_id))
     sendPush(m.host_id, { icon: '🙋', title: '오픈매치 참가 신청', body: `${getUser(uid).name} 님 · ${after}/${m.cap}명${omBracketOpen(m) ? ' · 명단이 바뀌었어요 · 대진을 다시 짜 주세요' : ''}`,
       link: `match:${mid}` });
+  if (ref) { try { omInvRefNotify(m, uid, after, ref); } catch (e) { console.error('[inv ref]', e.message); } }
   // 최소 인원을 막 채웠으면 전원에게 성사 알림 (내 신청으로 정확히 채워진 경우)
   if (isNewJoin && after === (m.min_cnt || 0) && (m.status || 'open') === 'open') {   // 11/16 — 확정 뒤 빈자리로 들어온 사람 때문에 <성사> 알림이 또 가지 않게
     /* 11/15 직접 송금 — 최소 인원이 모였으니 이제 호스트에게 참가비를 보낸다(이미 보낸 사람 · 호스트에게는 다른 말) */
@@ -5568,6 +5649,7 @@ app.post('/open-matches/:id/join', auth, (req, res) => {
     return res.status(426).json({ error: 'update_required', message: '앱을 업데이트하면 신청할 수 있어요' });
   const no = omJoinInsert(m, req.uid);
   if (no) return res.status(no.status).json(no.body);
+  try { if (typeof omInvRefAdd === 'function') omInvRefAdd(mid, req.uid, (req.body || {}).inv); } catch (e) {}   // 12/06(1206j) 초대장으로 왔나
   omJoinAfter(m, req.uid);
   res.json(omView(db.prepare('SELECT * FROM open_matches WHERE id=?').get(mid), req.uid));
 });
@@ -6516,6 +6598,21 @@ function omView(m, uid) {
     v.pay_marks.forEach(r => { if (nm.has(r.user_id)) r.name = nm.get(r.user_id); }); } } catch (e) {}
   /* 12/06(1206f) — 내가 이 매치의 초대장을 마지막으로 보낸 때(나에게만 · 남이 보낸 때는 싣지 않는다) */
   try { if (uid) { const r = db.prepare('SELECT MAX(sent_at) t FROM om_invites WHERE match_id=? AND user_id=?').get(m.id, uid); if (r && r.t) v.my_inv_sent_at = +r.t; } } catch (e) {}
+  /* 12/07(1207c) ② 방금 자리 났어요(seat_at) · ③ 같이 친 넷 — 호스트에게 <또 치고 싶대요>(이름까지) · 다시 연 매치(again_from)면
+     지난번에 같이 친 사람 표시(나도 그 매치에 있었을 때만) · 코트 알림이 나가는 때(wish_due) */
+  try {
+    if (m.seat_at) v.seat_at = +m.seat_at;
+    if (uid && m.mode === 'host' && +m.host_id === +uid) { const L = omAgainList(m.id); if (L.length) v.again = { n: L.length, names: L.slice(0, 5).map(r => r.name) }; }
+    if (m.again_from) {
+      v.again_from = +m.again_from;
+      if (m.wish_due) v.wish_due = +m.wish_due;
+      if (uid) {
+        const src = db.prepare('SELECT user_id FROM open_match_joins WHERE match_id=?').all(m.again_from).map(r => +r.user_id);
+        if (src.includes(+uid) && Array.isArray(v.players)) v.players.forEach(p => { if (src.includes(+p.id) && +p.id !== +uid) p.prev = true; });
+        v.again_me = !!db.prepare('SELECT 1 FROM om_again WHERE match_id=? AND user_id=?').get(m.again_from, uid);
+      }
+    }
+  } catch (e) {}
   return v;
 }
 function omViewAll(m, uid) {
@@ -6637,6 +6734,97 @@ function omMin(m) {
   return cap > 0 ? Math.max(2, Math.ceil(cap / 2)) : 2;
 }
 
+/* ── 12/07(1207c) 대표님 <다 해주세요> ② 빈자리 급구 ───────────────────────────
+   참가 취소로 자리가 났을 때 — 확정된 매치이거나 꽉 찼던 매치(한 자리만 빈)면, 그 코트 매치 알림을 켠 사람 가운데
+   그 시간대가 맞고(시간대를 안 골랐으면 아무 때나) 지금 바로 들어올 수 있는 사람(성별 · 티어 · 차단 · 노쇼 · 혼복 성별 칸)에게 한 번.
+   대기를 눌러 둔 사람은 omWaitNotify 가 먼저 알린다. 한 매치에 한 사람 한 번 · 한 번에 40명까지. 모으는 중인 매치의 빈자리는 소식이 아니다 */
+try { db.exec('ALTER TABLE open_matches ADD COLUMN seat_at BIGINT'); } catch (e) { /* 이미 있음 */ }
+const OM_SEAT_MAX = 40;
+function omSeatBlast(mid) {
+  const m = db.prepare('SELECT * FROM open_matches WHERE id=?').get(mid);
+  if (!m || !m.venue_id || !omWaitOpen(m)) return 0;
+  const n = db.prepare('SELECT COUNT(*) n FROM open_match_joins WHERE match_id=?').get(mid).n, cap = +m.cap || 0;
+  if (!(n < cap)) return 0;
+  const conf = m.status === 'confirmed' || n >= omMin(m);
+  if (!conf && n !== cap - 1) return 0;
+  db.prepare('UPDATE open_matches SET seat_at=? WHERE id=?').run(Date.now(), mid);
+  const k = omWishSlotOf(m.start_at);
+  const joined = new Set(db.prepare('SELECT user_id FROM open_match_joins WHERE match_id=?').all(mid).map(r => +r.user_id));
+  const waiting = new Set(db.prepare('SELECT user_id FROM om_seat_wait WHERE match_id=?').all(mid).map(r => +r.user_id));
+  const left = cap - n, disc = { mixed: '혼복', men: '남복', women: '여복' }[m.disc || 'mixed'] || '';
+  let sent = 0;
+  for (const r of db.prepare('SELECT user_id, slots FROM om_wish WHERE venue_id=? AND updated_at > ? AND COALESCE(notify,1)=1 ORDER BY updated_at DESC')
+    .all(m.venue_id, omWishSince())) {
+    if (sent >= OM_SEAT_MAX) break;
+    const u = +r.user_id;
+    if (joined.has(u) || waiting.has(u) || u === +m.host_id) continue;
+    const sl = omWishSlots(r.slots); if (sl.length && !(k && sl.includes(k))) continue;
+    if (!getUser(u) || omJoinCheck(m, u) || omSeatError(m, u)) continue;
+    if (!onceOnly('om_seat', `${mid}:${u}`)) continue;
+    sendPush(u, { icon: '🎾', title: `${m.loc || '코트'}에 ${left > 1 ? `${left}자리가` : '한 자리가'} 났어요`, link: `match:${mid}`,
+      body: [omWhenKo(m), disc, conf ? '확정된 매치' : '곧 확정돼요'].filter(Boolean).join(' · ') + '\n먼저 신청하는 분이 들어가요' });   // 12/07(1207d) 둘째 줄
+    sent++;
+  }
+  return sent;
+}
+/* ── 12/07(1207c) ③ 같이 친 넷, 또 치기 ───────────────────────────────────────
+   경기 뒤 평가에서 <이 멤버로 또 치고 싶어요>(om_again). 호스트를 뺀 참가자 둘 이상(참가자가 그보다 적으면 모두)이 누르면 호스트에게 한 번.
+   호스트가 <다음 주 같은 시간에 다시 열기>로 열면(again_from) 그 사람들에게 먼저 알리고, 코트 매치 알림은 1시간 뒤(wish_due)에 보낸다 */
+db.exec(`CREATE TABLE IF NOT EXISTS om_again (match_id INTEGER NOT NULL, user_id INTEGER NOT NULL, at BIGINT, PRIMARY KEY (match_id, user_id))`);
+try { db.exec('ALTER TABLE open_matches ADD COLUMN again_from INTEGER'); } catch (e) { /* 이미 있음 */ }
+try { db.exec('ALTER TABLE open_matches ADD COLUMN wish_due BIGINT'); } catch (e) { /* 이미 있음 */ }
+const OM_AGAIN_HEAD = 60 * 60e3;
+function omAgainList(mid) {
+  const m = db.prepare('SELECT host_id FROM open_matches WHERE id=?').get(mid) || {};
+  return db.prepare(`SELECT a.user_id id, u.name FROM om_again a JOIN users u ON u.id=a.user_id
+    JOIN open_match_joins j ON j.match_id=a.match_id AND j.user_id=a.user_id WHERE a.match_id=? ORDER BY a.at, a.user_id`).all(mid)
+    .filter(r => +r.id !== +m.host_id);
+}
+function omAgainSet(mid, uid, want) {
+  if (want) db.prepare('INSERT OR IGNORE INTO om_again (match_id,user_id,at) VALUES (?,?,?)').run(mid, uid, now());
+  else db.prepare('DELETE FROM om_again WHERE match_id=? AND user_id=?').run(mid, uid);
+  return omAgainNudge(mid);
+}
+function omAgainNudge(mid) {
+  const m = db.prepare('SELECT * FROM open_matches WHERE id=?').get(mid);
+  if (!m || m.mode !== 'host' || !m.host_id) return 0;
+  const L = omAgainList(mid);
+  const others = db.prepare('SELECT COUNT(*) n FROM open_match_joins WHERE match_id=? AND user_id<>?').get(mid, m.host_id).n;
+  if (!L.length || L.length < Math.min(2, others)) return 0;
+  if (!onceOnly('om_again_host', String(mid))) return 0;
+  sendPush(m.host_id, { icon: '🎾', title: L.length >= others ? `같이 친 ${L.length}명이 모두 또 치고 싶대요` : `같이 친 ${L.length}명이 또 치고 싶대요`,
+    body: `${m.loc || ''} · 다음 주 같은 시간에 다시 열면 이분들께 1시간 먼저 알려 드려요`, link: `match:${mid}` });
+  return 1;
+}
+/* 다시 연 매치 — 지난 매치에서 <또 치고 싶어요>를 누른 사람(지금도 들어올 수 있는 사람)에게 먼저. 보낸 수를 돌려준다 */
+function omAgainOpened(fromId, newId, hostUid) {
+  const src = db.prepare('SELECT * FROM open_matches WHERE id=?').get(fromId);
+  if (!src || src.mode !== 'host' || +src.host_id !== +hostUid || +fromId === +newId) return 0;
+  db.prepare('UPDATE open_matches SET again_from=? WHERE id=?').run(fromId, newId);
+  const nm = db.prepare('SELECT * FROM open_matches WHERE id=?').get(newId), host = getUser(hostUid) || {};
+  let n = 0;
+  for (const r of omAgainList(fromId)) {
+    if (omJoinCheck(nm, r.id)) continue;
+    if (!onceOnly('om_again', `${newId}:${r.id}`)) continue;
+    sendPush(r.id, { icon: '🎾', title: `${host.name || '호스트'} 님이 같은 멤버로 또 열었어요`, link: `match:${newId}`,
+      body: `${nm.loc || ''} · ${omWhenKo(nm)} · 지난번 같이 친 분들께 먼저 알려요` });
+    n++;
+  }
+  return n;
+}
+/* 1시간이 지난 다시 연 매치 — 이제 코트 매치 알림을 켠 사람에게(이미 들어온 사람 · 먼저 들은 사람은 빼고) */
+function omWishDueSweep(nowMs) {
+  const t = nowMs || Date.now();
+  let n = 0;
+  for (const m of db.prepare('SELECT * FROM open_matches WHERE wish_due IS NOT NULL AND wish_due <= ?').all(t)) {
+    db.prepare('UPDATE open_matches SET wish_due=NULL WHERE id=?').run(m.id);
+    if (!m.venue_id || (m.status && m.status !== 'open')) continue;
+    const skip = new Set(db.prepare('SELECT user_id FROM open_match_joins WHERE match_id=?').all(m.id).map(r => +r.user_id));
+    try { db.prepare("SELECT ref FROM sent_reminders WHERE kind='om_again' AND ref LIKE ?").all(`${m.id}:%`).forEach(r => skip.add(+String(r.ref).split(':')[1])); } catch (e) {}
+    try { n += omWishOpened(m.venue_id, m.id, m.start_at, m.host_id, m.loc, skip); } catch (e) { console.error('om wish due', e.message); }
+  }
+  return n;
+}
 /* ── 내 매치 (이미지 9) · 도착 · 점수 같이 넣기 (이미지 10) ── */
 db.exec(`CREATE TABLE IF NOT EXISTS om_arrivals (match_id INTEGER, user_id INTEGER, at BIGINT, PRIMARY KEY (match_id, user_id))`);
 db.exec(`CREATE TABLE IF NOT EXISTS om_score_votes (match_id INTEGER, court INTEGER, round INTEGER, user_id INTEGER,
@@ -6962,6 +7150,7 @@ app.delete('/open-matches/:id/join', auth, async (req, res) => {
     ? `${me.name} 님이 참가를 취소했어요 · 받은 참가비 중 ${back_direct.toLocaleString()}원을 돌려주세요(안내 기준)${omBracketOpen(m) ? ' · 대진을 다시 짜 주세요' : ''}`
     : `${me.name} 님이 참가를 취소했어요 · ${m.dt || ''}${omBracketOpen(m) ? ' · 명단이 바뀌었어요 · 대진을 다시 짜 주세요' : ''}`, link: `match:${mid}` });
   try { omWaitNotify(mid); } catch (e) { console.error('om wait', e.message); }   // 자리가 났다 — 대기자에게
+  try { omSeatBlast(mid); } catch (e) { console.error('om seat', e.message); }    // 12/07(1207c) ② 그 코트 매치 알림을 켠 사람에게도
   res.json({ ok: true, refund, pct, cash: me.cash, method: card ? 'card' : (refund > 0 ? 'cash' : null), refund_state, back_direct,
     fee: card && refund < paid ? paid - refund : 0 });
 });
@@ -7728,7 +7917,21 @@ async function sendPush(userId, msg, opts) {
   }
 }
 app.get('/notifications', auth, (req, res) => {
-  res.json(db.prepare('SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 50').all(req.uid));
+  const rows = db.prepare('SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 50').all(req.uid);
+  /* 12/07(1206l) 모임 알림(ev_id) — 그 모임이 아직 앞인지(ev_open) · 내 답(ev_my). 앱이 알림 줄에 [갈게요][못 가요]를 띄울지 정한다.
+     다른 클럽 모임이라 앱이 모임 목록을 들고 있지 않아도 맞게. 모임이 지워졌으면 ev_id 를 비운다 */
+  try {
+    const t = now();
+    for (const n of rows) {
+      if (!n.ev_id) continue;
+      const ev = db.prepare('SELECT * FROM club_events WHERE id=?').get(n.ev_id);
+      if (!ev) { n.ev_id = null; continue; }
+      const left = evDaysLeft(ev, t); n.ev_open = left != null && left >= 0 ? 1 : 0;
+      const my = db.prepare('SELECT status FROM event_attendees WHERE event_id=? AND user_id=?').get(ev.id, req.uid);
+      n.ev_my = my ? (my.status || 'going') : null;
+    }
+  } catch (e) {}
+  res.json(rows);
 });
 
 // ── 라이브 스코어 (실시간, SSE) ──
@@ -12127,28 +12330,28 @@ function cbShareHTML(v, o) {
 <meta property="og:url" content="${cbH(o.base + '/r/' + o.token)}">
 ${o.img ? `<meta property="og:image" content="${cbH(o.img)}"><meta property="og:image:width" content="${+o.imgW || 1600}"><meta property="og:image:height" content="${+o.imgH || 800}">
 <meta name="twitter:card" content="summary_large_image">` : ''}
-<meta name="theme-color" content="#1c1b19">
+<meta name="theme-color" content="#f6f4f0">
 <style>
 @font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url('/fonts/PretendardVariable.woff2') format('woff2-variations'),url('/fonts/PretendardVariable.woff2') format('woff2')}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#f6f4f0;color:#191f28;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.02em;-webkit-font-smoothing:antialiased}
 .wrap{max-width:560px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px))}
 .mk{width:30px;height:26px;flex:none}
-.hero{background:#1c1b19;color:#fff;border-radius:24px;padding:24px 22px 22px}
-.hero .cl{display:flex;align-items:center;gap:9px;color:#d6d2ca;font-size:15px;font-weight:600}
+.hero{background:#fff;color:#191f28;border-radius:24px;padding:24px 22px 22px}
+.hero .cl{display:flex;align-items:center;gap:9px;color:#4e5968;font-size:15px;font-weight:600}
 .hero h1{margin:16px 0 0;font-size:31px;line-height:1.24;font-weight:800;letter-spacing:-.045em;word-break:keep-all}
-.hero .wh{margin:12px 0 0;color:#cfcac0;font-size:15px}
+.hero .wh{margin:12px 0 0;color:#636e7c;font-size:15px}
 .hero .st{display:flex;gap:28px;margin-top:18px}
 .hero .st b{display:block;font-size:22px;font-weight:800}
-.hero .st span{display:block;margin-top:3px;font-size:13px;color:#a9a399}
-.hero .live{margin-top:16px;font-size:13.5px;color:#ffb38a}
-.top3{display:flex;flex-direction:column;margin-top:18px;border-top:1px solid #34332f}
-.top3 div{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #34332f}
+.hero .st span{display:block;margin-top:3px;font-size:13px;color:#636e7c}
+.hero .live{margin-top:16px;font-size:13.5px;color:#c2410c}
+.top3{display:flex;flex-direction:column;margin-top:18px;border-top:1px solid #f2f4f6}
+.top3 div{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f2f4f6}
 .top3 div:last-child{border-bottom:0}
-.top3 i{flex:none;width:30px;height:30px;border-radius:50%;background:#3a3935;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:15px}
-.top3 div:first-child i{background:#f1631a}
+.top3 i{flex:none;width:30px;height:30px;border-radius:50%;background:#f2f4f6;color:#4e5968;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:15px}
+.top3 div:first-child i{background:#f1631a;color:#fff}
 .top3 b{flex:1;font-size:19px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.top3 span{color:#d6d2ca;font-size:15px}
+.top3 span{color:#4e5968;font-size:15px}
 .card{background:#fff;border-radius:22px;padding:20px 18px;margin-top:12px}
 .card h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.04em;display:flex;align-items:baseline;gap:8px}
 .card h2 small{font-size:13.5px;font-weight:500;color:#8b95a1}
@@ -12390,6 +12593,69 @@ app.post('/open-matches/:id/invites/sent', auth, limitWrite, (req, res) => {
   const t = Date.now();
   db.prepare('UPDATE om_invites SET sent_at=? WHERE code=?').run(t, row.code);
   res.json({ ok: true, sent_at: t });
+});
+/* ── 12/06(1206j) 초대로 온 친구 — 대표님 시안 ④ ─────────────────────────
+   초대장은 열어 본 횟수 말고, 그 초대장으로 신청(오픈매치) · 가입(클럽)했을 때 부른 사람에게 알린다.
+   inv_refs: 누가(user_id) 누구의(inviter) 초대장으로 어디에(kind · ref_id) 들어왔나 — 한 사람 · 한 곳에 한 줄.
+   알림에는 <반가워요 보내기> 단추가 붙는다(notifications.hi_uid — 그 친구 · 한 번 보내면 hi_sent_at) */
+db.exec(`CREATE TABLE IF NOT EXISTS inv_refs (
+  kind TEXT NOT NULL, ref_id INTEGER NOT NULL, inviter INTEGER NOT NULL, user_id INTEGER NOT NULL, code TEXT,
+  created_at BIGINT, notified_at BIGINT, hello_at BIGINT, UNIQUE(kind, ref_id, user_id))`);
+try { db.exec('ALTER TABLE notifications ADD COLUMN hi_uid INTEGER'); } catch (e) { /* 이미 있음 */ }
+try { db.exec('ALTER TABLE notifications ADD COLUMN hi_sent_at BIGINT'); } catch (e) { /* 이미 있음 */ }
+/* 오픈매치 초대장 코드로 신청했다고 적는다 — 그 매치의 초대장이고, 만든 사람이 신청한 사람 본인이 아닐 때만 */
+function omInvRefAdd(mid, uid, code) {
+  const c = String(code || '');
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(c)) return null;
+  const inv = db.prepare('SELECT match_id, user_id FROM om_invites WHERE code=?').get(c);
+  if (!inv || +inv.match_id !== +mid || !inv.user_id || +inv.user_id === +uid) return null;
+  db.prepare('INSERT OR IGNORE INTO inv_refs (kind,ref_id,inviter,user_id,code,created_at) VALUES (?,?,?,?,?,?)').run('om', +mid, +inv.user_id, +uid, c, Date.now());
+  return inv.user_id;
+}
+/* 새로 신청했을 때 한 번 — 아직 안 알린 줄을 가져온다(알린 것으로 적는다) */
+function omInvRefTake(mid, uid) {
+  const r = db.prepare("SELECT * FROM inv_refs WHERE kind='om' AND ref_id=? AND user_id=? AND notified_at IS NULL").get(+mid, +uid);
+  if (!r) return null;
+  db.prepare("UPDATE inv_refs SET notified_at=? WHERE kind='om' AND ref_id=? AND user_id=?").run(Date.now(), +mid, +uid);
+  return r;
+}
+/* 부른 사람에게 알림 + 반가워요 단추(알림 줄에 그 친구를 적어 둔다) */
+function invRefPush(inviter, friend, msg) {
+  sendPush(inviter, msg);
+  try { db.prepare('UPDATE notifications SET hi_uid=? WHERE rowid=(SELECT MAX(rowid) FROM notifications WHERE user_id=?)').run(+friend, +inviter); } catch (e) {}
+}
+function omInvRefNotify(m, uid, after, ref) {
+  const who = getUser(uid), need = Math.max(0, omMinCount(m) - after);
+  const d0 = String(m.start_at || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+  const sw = d0 ? `${'일월화수목금토'[new Date(Date.UTC(+d0[1], +d0[2] - 1, +d0[3])).getUTCDay()]} ${d0[4]}` : '';
+  invRefPush(ref.inviter, uid, { icon: '🙋', title: `${(who && who.name) || '친구'} 님이 내 초대장으로 신청했어요`, link: `match:${m.id}`,
+    body: `${[sw, m.loc || ''].filter(Boolean).join(' ')} · ${need ? `이제 ${need}명만 더 오면 열려요` : (m.status === 'confirmed' ? '빈자리가 하나 줄었어요' : '다 모였어요 · 경기가 열려요')}` });
+}
+/* 반가워요 보내기 — 내 초대로 온 그 친구에게만, 한 곳에 한 번 */
+app.post('/hello', auth, limitWrite, (req, res) => {
+  const to = +((req.body || {}).to || 0);
+  const r = to ? db.prepare("SELECT * FROM inv_refs WHERE inviter=? AND user_id=? AND (kind<>'om' OR notified_at IS NOT NULL) ORDER BY created_at DESC LIMIT 1").get(req.uid, to) : null;
+  if (!r) return res.status(404).json({ error: 'not_found' });
+  const t = Date.now();
+  db.prepare('UPDATE notifications SET hi_sent_at=? WHERE user_id=? AND hi_uid=? AND hi_sent_at IS NULL').run(t, req.uid, to);
+  if (r.hello_at) return res.json({ ok: true, already: true, sent_at: r.hello_at });
+  db.prepare('UPDATE inv_refs SET hello_at=? WHERE kind=? AND ref_id=? AND user_id=?').run(t, r.kind, r.ref_id, r.user_id);
+  const me = getUser(req.uid), nm = (me && me.name) || '친구';
+  if (r.kind === 'om') {
+    const m = db.prepare('SELECT id, loc, start_at FROM open_matches WHERE id=?').get(r.ref_id);
+    sendPush(to, { icon: '👋', title: `${nm} 님이 반가워해요`, body: m ? `${m.loc || '오픈매치'}에서 만나요` : '같이 쳐요', link: m ? `match:${m.id}` : 'match' });
+  } else {
+    const c = db.prepare('SELECT name FROM clubs WHERE id=?').get(r.ref_id);
+    sendPush(to, { icon: '👋', title: `${nm} 님이 반가워해요`, body: c ? `${c.name}에 온 걸 환영해요` : '환영해요', link: 'club' });
+  }
+  res.json({ ok: true, sent_at: t });
+});
+/* 내 초대로 온 친구 — 몇 명 · 첫 글자 셋(알림 화면 아래 칸) */
+app.get('/me/invited', auth, (req, res) => {
+  /* 오픈매치는 실제로 자리에 들어간 것만(결제를 시작만 하고 그만둔 것은 세지 않는다) */
+  const rows = db.prepare(`SELECT DISTINCT r.user_id, u.name FROM inv_refs r JOIN users u ON u.id=r.user_id
+    WHERE r.inviter=? AND (r.kind<>'om' OR r.notified_at IS NOT NULL) ORDER BY r.user_id`).all(req.uid);
+  res.json({ n: rows.length, faces: rows.slice(0, 3).map(r => String(r.name || '').slice(0, 1)) });
 });
 function omInvMissing() {
   return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -12728,7 +12994,17 @@ app.post('/invites/:token/accept', auth, (req, res) => {
   db.prepare('UPDATE club_invites SET uses=uses+1 WHERE token=?').run(inv.token);
   const who = getUser(req.uid);
   const c = db.prepare('SELECT name FROM clubs WHERE id=?').get(cid);
-  notifyClub(cid, req.uid, '🎉', '새 회원이 들어왔어요', `${who.name} 님이 초대 링크로 가입했어요`);
+  /* 12/06(1206j) 초대장을 만든 사람에게는 <OO 님이 내 초대장으로 클럽에 들어왔어요>(반가워요 단추) — 같은 일로 두 번 울리지 않게 클럽 알림에서는 뺀다 */
+  const inviter = inv.created_by && +inv.created_by !== +req.uid
+    && db.prepare("SELECT 1 FROM club_members WHERE club_id=? AND user_id=? AND (status IS NULL OR status='active')").get(cid, inv.created_by) ? +inv.created_by : 0;
+  db.prepare("SELECT user_id FROM club_members WHERE club_id=? AND (status IS NULL OR status='active')").all(cid)
+    .forEach(r => { if (r.user_id !== req.uid && r.user_id !== inviter) sendPush(r.user_id, { icon: '🎉', title: '새 회원이 들어왔어요', body: `${who.name} 님이 초대 링크로 가입했어요` }); });
+  if (inviter) {
+    try {
+      db.prepare('INSERT OR IGNORE INTO inv_refs (kind,ref_id,inviter,user_id,code,created_at,notified_at) VALUES (?,?,?,?,?,?,?)').run('club', cid, inviter, req.uid, inv.token, Date.now(), Date.now());
+      invRefPush(inviter, req.uid, { icon: '🎉', title: `${who.name} 님이 내 초대장으로 클럽에 들어왔어요`, body: c ? c.name : '', link: 'club' });
+    } catch (e) { console.error('[inv ref club]', e.message); }
+  }
   res.json({ ok: true, club_id: cid, club_name: c ? c.name : '' });
 });
 
@@ -13505,8 +13781,8 @@ function remindRsvpNudge(nowMs) {
         AND cm.user_id NOT IN (SELECT user_id FROM event_attendees WHERE event_id=?)`).all(ev.club_id, ev.id);
     members.forEach(m => {
       if (!onceOnly('rsvp_nudge', `${ev.id}:${m.user_id}`)) return;
-      sendPush(m.user_id, { icon: '🎾', title: `${diff === 0 ? '오늘' : diff === 1 ? '내일' : `${diff}일 뒤`} 모임 · 참석 체크하세요`,
-        body: `${ev.club} · ${ev.title} ${ev.date} — 참석을 누르면 대진에 자동 포함돼요` });
+      pushEv(m.user_id, { icon: '🎾', title: `${diff === 0 ? '오늘' : diff === 1 ? '내일' : `${diff}일 뒤`} 모임 · 참석 체크하세요`,
+        body: `${ev.club} · ${ev.title} ${ev.date} — 참석을 누르면 대진에 자동 포함돼요` }, ev.id);   // 12/07(1206l) 모임 번호를 함께
     });
   }
 }
@@ -13613,6 +13889,87 @@ if (process.env.REMINDERS !== 'off') {
   setTimeout(runReminders, 30_000);                    // 부팅 직후 한 번
   setInterval(runReminders, 6 * 3600 * 1000).unref?.();  // 6시간마다
 }
+/* ── 12/07(1206l) 대표님 시안 ① 응답 마감 · ⑤⑥⑦ 지난달 우리 클럽 ─────────────────
+   ① 마감 20분 ~ 3시간 전 · 아직 안 누른 회원에게 한 번(밤 22 ~ 8시 · 만든 지 한 시간 안 된 모임은 건너뜀)
+   ⑤ 매달 1일 아침(9 ~ 21시 첫 차례) · 지난달 그 클럽 대진에서 한 경기라도 친 회원에게 한 번 — <11월 우리 클럽 86경기>
+   ⑥⑦ GET /clubs/:id/recap — 지난달(경기 · 주별 · 함께 친 회원 · 나) · 이번 달 지금까지(지난달 같은 날까지와 비교).
+   숫자는 시즌 기록(club_bracket_logs)에 들어간 점수 그대로 — 점수가 둘 다 들어간 게임만 센다. 개인 숫자는 본인 것만 */
+function kstYm(t) { const k = new Date(t + 9 * 3600e3); return `${k.getUTCFullYear()}-${String(k.getUTCMonth() + 1).padStart(2, '0')}`; }
+function ymShift(ym, d) { const [y, m] = String(ym).split('-').map(Number); const t = new Date(Date.UTC(y, m - 1 + d, 1)); return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`; }
+function clubMonthStats(cid, ym, upto) {
+  const rows = db.prepare('SELECT date, data FROM club_bracket_logs WHERE club_id=? AND substr(date,1,7)=?').all(cid, ym);
+  const weeks = [0, 0, 0, 0], by = {}; let games = 0;
+  for (const r of rows) {
+    const day = +String(r.date || '').slice(8, 10) || 1;
+    if (upto && day > upto) continue;
+    let d; try { d = JSON.parse(r.data || '{}'); } catch (e) { continue; }
+    for (const g of (d.games || [])) {
+      if (!g || g.sa == null || g.sb == null) continue;
+      games++; weeks[Math.min(3, Math.floor((day - 1) / 7))]++;
+      new Set([...(g.teamA || []), ...(g.teamB || [])].map(p => p && p.id).filter(x => /^\d+$/.test(String(x))).map(Number))
+        .forEach(u => { by[u] = (by[u] || 0) + 1; });
+    }
+  }
+  return { ym, games, weeks, players: Object.keys(by).length, by };
+}
+app.get('/clubs/:id/recap', auth, (req, res) => {
+  const cid = +req.params.id;
+  if (!isMember(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
+  const t = now(), cur = kstYm(t), last = ymShift(cur, -1), day = new Date(t + 9 * 3600e3).getUTCDate();
+  const L = clubMonthStats(cid, last), L0 = clubMonthStats(cid, ymShift(last, -1));
+  const C = clubMonthStats(cid, cur), Cp = clubMonthStats(cid, last, day);
+  const out = (S, extra) => ({ ym: S.ym, games: S.games, weeks: S.weeks, players: S.players, mine: S.by[req.uid] || 0, ...extra });
+  res.json({ last: out(L, { prev: L0.games }), cur: out(C, { prev_same: Cp.games, day }) });
+});
+function remindRsvpDeadline(nowMs) {
+  const t = nowMs || now(), h = new Date(t + 9 * 3600e3).getUTCHours();
+  if (h < 8 || h >= 22) return 0;
+  let n = 0;
+  const evs = db.prepare(`SELECT e.*, c.name club FROM club_events e JOIN clubs c ON c.id=e.club_id
+    WHERE e.rsvp_until > ? AND e.rsvp_until <= ?`).all(t + 20 * 60e3, t + 3 * 3600e3);
+  for (const ev of evs) {
+    if (ev.created_at && t - (+ev.created_at) < 3600e3) continue;
+    const ids = nudgeTargets(ev, null); if (!ids.length) continue;
+    let ans = 0;
+    try { ans = db.prepare(`SELECT COUNT(DISTINCT a.user_id) n FROM event_attendees a JOIN club_members cm ON cm.club_id=? AND cm.user_id=a.user_id
+      AND (cm.status IS NULL OR cm.status='active') WHERE a.event_id=?`).get(ev.club_id, ev.id).n; } catch (e) {}
+    const k = new Date(+ev.rsvp_until + 9 * 3600e3), hm = `${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`;
+    const dd = Math.floor((+ev.rsvp_until + 9 * 3600e3) / 864e5) - Math.floor((t + 9 * 3600e3) / 864e5);
+    ids.forEach(u => {
+      if (!onceOnly('rsvp_dl', `${ev.id}:${u}`)) return;
+      pushEv(u, { icon: '⏰', title: `${ev.title} 응답이 ${dd ? '내일' : '오늘'} ${hm}에 마감돼요`, link: 'club',
+        body: `${ev.club} · ${ans >= 3 ? `벌써 ${ans}명이 답했어요 · 갈지 말지 한 번만 눌러 주세요` : '참석 · 불참을 눌러 주세요 · 마감 뒤 운영진이 대진을 짜요'}` }, ev.id);
+      n++;
+    });
+  }
+  return n;
+}
+function remindMonthlyRecap(nowMs) {
+  const t = nowMs || now(), k = new Date(t + 9 * 3600e3);
+  if (k.getUTCDate() !== 1 || k.getUTCHours() < 9 || k.getUTCHours() >= 21) return 0;
+  const last = ymShift(kstYm(t), -1), pm = ymShift(last, -1), M = +last.slice(5), PM = +pm.slice(5);
+  let n = 0;
+  for (const { club_id: cid } of db.prepare('SELECT DISTINCT club_id FROM club_bracket_logs WHERE substr(date,1,7)=?').all(last)) {
+    const S = clubMonthStats(cid, last); if (!S.games) continue;
+    const prev = clubMonthStats(cid, pm).games, diff = S.games - prev;
+    const club = db.prepare('SELECT name FROM clubs WHERE id=?').get(cid) || {};
+    const cmp = prev ? (diff > 0 ? `${PM}월보다 ${diff}경기 더 쳤어요. ` : diff < 0 ? `${PM}월보다 ${-diff}경기 덜 쳤어요. ` : `${PM}월과 같아요. `) : '';
+    Object.entries(S.by).forEach(([u, mine]) => {
+      if (!isMember(cid, +u)) return;
+      if (!onceOnly('mrecap', `${cid}:${last}:${u}`)) return;
+      sendPush(+u, { icon: '📊', title: `${M}월 우리 클럽 ${S.games}경기`, link: `recap:${cid}`,
+        body: `${club.name || '우리 클럽'} · ${cmp}나도 ${mine}경기 함께했어요` });
+      n++;
+    });
+  }
+  return n;
+}
+if (process.env.REMINDERS !== 'off') {
+  const tick10 = () => { try { remindRsvpDeadline(); } catch (e) { console.error('rsvp deadline', e.message); }
+    try { remindMonthlyRecap(); } catch (e) { console.error('monthly recap', e.message); } };
+  setTimeout(tick10, 45_000);
+  setInterval(tick10, 10 * 60e3).unref?.();            // 10분마다
+}
 /* ── 오픈매치 경기 알림 (10/27) — 노쇼는 제재보다 예방이 먼저다
    ① 전날 저녁(한국 시간 19~22시) — 내일 경기에 신청한 사람 · 호스트에게. 아직 모자라면 몇 명 더 모이면 열리는지
    ② 시작 2시간 전 — 확정된 매치에 신청한 사람 · 호스트에게. 30분도 안 남았으면 보내지 않는다
@@ -13652,7 +14009,7 @@ function remindOpenMatchPlayers(nowMs) {
     });
   });
   /* ③ 12/06(1206f) 모집 마감이 OM_DL_NUDGE_H(3)시간 안으로 다가왔는데 아직 최소 인원이 안 됐으면 — 신청한 사람 · 호스트에게 한 번.
-     <N명 더 오면 확정돼요 · 친구를 불러 보세요>. 밤(22시 ~ 8시)에는 보내지 않고, 연 지 한 시간이 안 된 매치와 마감 20분 안쪽은 건너뛴다.
+     <이대로면 16:00에 매치가 취소돼요 · N명만 더 오면 열려요>(1206j). 밤(22시 ~ 8시)에는 보내지 않고, 연 지 한 시간이 안 된 매치와 마감 20분 안쪽은 건너뛴다.
      안 모이면 자동 취소되는 매치라 — 초대장을 다시 꺼낼 때를 알려 준다(매치 화면 맨 위에도 남은 시간이 뜬다). */
   if (hourK >= 8 && hourK < 22) {
     db.prepare(`SELECT * FROM open_matches WHERE status='open' AND close_at IS NOT NULL AND close_at > ? AND close_at <= ?`)
@@ -13663,10 +14020,23 @@ function remindOpenMatchPlayers(nowMs) {
         const born = (c => !c ? 0 : c > 1e11 ? c : c * 1000)(+m.created_at || 0);
         if (born && t - born < 3600e3) return;
         const hm = String(m.close_at).slice(11, 16);
+        /* 12/06(1206j) 대표님 <이대로면 16:00에 매치가 취소돼요> — 얻는 쪽(<2명 더 오면 확정>)보다 잃는 쪽으로 말한다.
+           마감 1시간쯤 전(70분 안)에 한 명만 모자라면 한 번 더 — <1시간 뒤 매치가 자동 취소돼요>(따로 한 번 · om_dl1) */
+        const cap = +m.cap || omMinCount(m);
+        const d0 = String(m.start_at || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+        const sw = d0 ? `${'일월화수목금토'[new Date(Date.UTC(+d0[1], +d0[2] - 1, +d0[3])).getUTCDay()]} ${d0[4]}` : '';
+        const last = Date.parse(String(m.close_at).slice(0, 16) + ':00+09:00') - t <= 70 * 60e3;
         who(m).forEach(uid => {
+          const host = uid === m.host_id;
+          if (last && need === 1) {
+            if (!onceOnly('om_dl1', `${m.id}:${uid}`)) return;
+            sendPush(uid, { icon: '⏰', title: '1시간 뒤 매치가 자동 취소돼요', link: `match:${m.id}`,
+              body: `${[sw, m.loc || ''].filter(Boolean).join(' ')} · 1명만 더 오면 열려요. ${host ? '초대장을 한 번 더 보낼까요?' : '친구를 불러 볼까요?'}` });
+            n++; return;
+          }
           if (!onceOnly('om_dl', `${m.id}:${uid}`)) return;
-          sendPush(uid, { icon: '⏰', title: `${need}명 더 오면 확정돼요`, link: `match:${m.id}`,
-            body: `${m.loc || ''} · ${omWhenKo(m)} · ${hm} 마감 · 친구를 불러 보세요` });
+          sendPush(uid, { icon: '⏰', title: `이대로면 ${hm}에 매치가 취소돼요`, link: `match:${m.id}`,
+            body: `${cnt} / ${cap}명 · ${need}명만 더 오면 열려요. ${host ? '초대장을 한 번 더 보낼까요?' : '친구를 불러 볼까요?'}` });
           n++;
         });
       });
@@ -13678,6 +14048,7 @@ if (process.env.REMINDERS !== 'off') {
   const omTick = () => { try { remindOpenMatchPlayers(); } catch (e) { console.error('om remind', e.message); }
     try { omHostReviewNudge(); } catch (e) { console.error('om hrv nudge', e.message); }
     try { omWaitSweep(); } catch (e) { console.error('om wait sweep', e.message); }
+    try { omWishDueSweep(); } catch (e) { console.error('om wish due sweep', e.message); }   // 12/07(1207c) 다시 연 매치 · 1시간 뒤 코트 알림
     try { omInvSweep(); } catch (e) { console.error('om invite sweep', e.message); } };
   setTimeout(omTick, 45_000);
   setInterval(omTick, 10 * 60e3).unref?.();
@@ -15559,12 +15930,13 @@ function omWishWhen(sa) {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'일월화수목금토'[d.getUTCDay()]}) ${String(sa).slice(11, 16)}`;
 }
 /* 그 코트에 매치가 열렸다 — 남긴 사람에게 알린다. 보낸 수를 돌려준다. */
-function omWishOpened(vid, mid, sa, hostUid, loc) {
+function omWishOpened(vid, mid, sa, hostUid, loc, skip) {
   const k = omWishSlotOf(sa);
   let n = 0;
   db.prepare('SELECT user_id, slots FROM om_wish WHERE venue_id=? AND updated_at > ? AND COALESCE(notify,1)=1')
     .all(vid, omWishSince()).forEach(r => {
     if (+r.user_id === +hostUid) return;
+    if (skip && skip.has(+r.user_id)) return;                // 12/07(1207c) 이미 들어왔거나 먼저 들은 사람
     const sl = omWishSlots(r.slots);
     if (sl.length && !(k && sl.includes(k))) return;
     n++;
@@ -17445,6 +17817,7 @@ app.delete('/admin/open-matches/:id/bots/:uid', admin, (req, res) => {
   db.prepare('DELETE FROM open_match_joins WHERE match_id=? AND user_id=?')
     .run(+req.params.id, +req.params.uid);
   try { omWaitNotify(+req.params.id); } catch (e) {}
+  try { omSeatBlast(+req.params.id); } catch (e) {}
   res.json({ ok: true });
 });
 app.get('/admin/users', admin, (req, res) => {
@@ -19757,6 +20130,7 @@ app.post('/open-matches/:id/pay', auth, limitWrite, (req, res) => {
   const orderId = omIsPortone() ? `OM${mid}U${req.uid}T${rnd}`.slice(0, 40) : `om_${mid}_${req.uid}_${rnd}`;
   db.prepare(`INSERT INTO orders (order_id,user_id,amount,cash,status,created_at,kind,match_id) VALUES (?,?,?,0,'ready',?, 'om', ?)`)
     .run(orderId, req.uid, amount, Date.now(), mid);
+  try { if (typeof omInvRefAdd === 'function') omInvRefAdd(mid, req.uid, (req.body || {}).inv); } catch (e) {}   // 12/06(1206j) 결제가 끝나 자리에 들어가면(omJoinAfter) 부른 사람에게 알린다
   const src = req.body && req.body.src === 'app' ? 'app' : 'web';
   res.json({ ok: true, orderId, amount, orderName: omOrderName(m), path: `/pay/om-checkout?orderId=${encodeURIComponent(orderId)}&src=${src}` });
 });
@@ -23101,7 +23475,8 @@ function recurEveNudge(nowMs) {
     try {
       if (evDaysLeft(ev, t) !== 1 || !recurAllowed(ev.club_id)) return;
       if (!onceOnly('recur_eve', String(ev.id))) return;
-      nudgeTargets(ev, null).forEach(u => { n++; sendPush(u, { icon: '🎾', title: '내일 모임 · 참석 여부를 알려 주세요', body: `${ev.club} · ${ev.title} ${ev.date}`, link: 'club' }); });
+      const ids = nudgeTargets(ev, null), M = nudgeMsg(ev, ids.length, true);
+      ids.forEach(u => { n++; pushEv(u, { icon: '🎾', title: M.title, body: M.body, link: 'club' }, ev.id); });   // 12/07(1206l) 알림 화면에서 바로 답하게 모임 번호를 함께
     } catch (e) { console.error('[recur eve]', ev.id, e && e.message); }
   });
   return n;
@@ -23278,9 +23653,31 @@ app.post('/events/:id/nudge', auth, limitWrite, (req, res) => {
   if (info.wait_min) return res.status(429).json({ error: 'too_soon', wait_min: info.wait_min, message: `조금 전에 보냈어요 · ${info.wait_min}분 뒤에 다시 보낼 수 있어요` });
   const ids = nudgeTargets(ev, req.uid);
   db.prepare('UPDATE club_events SET nudged_at=? WHERE id=?').run(now(), ev.id);
-  ids.forEach(u => sendPush(u, { icon: '🎾', title: '참석 여부를 알려 주세요', body: `${ev.club} · ${ev.title} ${ev.date} — 참석 · 불참을 눌러 주세요`, link: 'club' }));
+  const M = nudgeMsg(ev, nudgeTargets(ev, null).length, false);
+  ids.forEach(u => pushEv(u, { icon: '🎾', title: M.title, body: M.body, link: 'club' }, ev.id));   // 12/07(1206l) 모임 번호를 함께
   res.json({ ok: true, sent: ids.length });
 });
+/* 12/06(1206j) 대표님 <벌써 14명이 답했어요> — 남들이 이미 답했다는 말이 가장 잘 움직인다(사회적 규범).
+   답한 사람(참석 · 불참 · 미정)이 셋 이상일 때만 그렇게 말한다 — <벌써 1명>은 오히려 안 움직인다. 아니면 예전 글 그대로 */
+function nudgeMsg(ev, waiting, eve) {
+  let answered = 0;
+  try {
+    answered = db.prepare(`SELECT COUNT(DISTINCT a.user_id) n FROM event_attendees a JOIN club_members cm ON cm.club_id=? AND cm.user_id=a.user_id
+      AND (cm.status IS NULL OR cm.status='active') WHERE a.event_id=?`).get(ev.club_id, ev.id).n;
+  } catch (e) {}
+  if (answered >= 3 && waiting > 0)
+    return { title: `${eve ? '내일 ' : ''}${ev.title}, 벌써 ${answered}명이 답했어요`,
+      body: `${ev.club} · ${answered + waiting}명 중 ${waiting}명만 남았어요 · 갈지 말지 한 번만 눌러 주세요` };
+  return eve ? { title: '내일 모임 · 참석 여부를 알려 주세요', body: `${ev.club} · ${ev.title} ${ev.date}` }
+    : { title: '참석 여부를 알려 주세요', body: `${ev.club} · ${ev.title} ${ev.date} — 참석 · 불참을 눌러 주세요` };
+}
+/* 12/07(1206l) 대표님 시안 ③ 알림에서 바로 답하기 — 모임 알림 줄에 그 모임 번호를 적어 둔다(앱 알림 화면에 [갈게요] [못 가요]).
+   link 는 예전처럼 'club' 그대로 — 스토어에 나간 옛 앱도 누르면 클럽으로 간다 */
+try { db.exec('ALTER TABLE notifications ADD COLUMN ev_id INTEGER'); } catch (e) { /* 이미 있음 */ }
+function pushEv(uid, msg, evId) {
+  sendPush(uid, msg);
+  try { if (evId) db.prepare('UPDATE notifications SET ev_id=? WHERE rowid=(SELECT MAX(rowid) FROM notifications WHERE user_id=?)').run(+evId, +uid); } catch (e) {}
+}
 
 /* ── ③ 캘린더(.ics) ───────────────────────────────────────────────────────
    캘린더 앱은 로그인 없이 주소만으로 읽는다 — 그래서 회원마다 추측할 수 없는 열쇠를 주소에 넣는다(바꾸면 예전 주소는 끊긴다) */
