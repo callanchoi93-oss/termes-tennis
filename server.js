@@ -5793,6 +5793,40 @@ function userBankSweep() {
       .forEach(r => userBankWipe(r.id));
   } catch (e) {}
 }
+/* 12/07(1207j) 대표님 <모두 해주세요> — 거래 기록에 남은 계좌 정보의 보관 기간. 개인정보처리방침 3(보관과 파기): 법령이 정한 기간 동안 보관한 뒤 파기.
+   · 전자상거래법 시행령 제6조 — 대금 결제 · 공급 기록 5년 · 국세기본법 제85조의3 — 장부 · 증거서류는 법정신고기한이 지난 날부터 5년.
+   · 둘 다 채우게: 거래가 끝난 해의 다음 해 6월 30일(종합소득세 신고기한 가운데 늦은 쪽)까지 기다린 뒤 5년 → <끝난 해 + 6년>의 7월 1일(한국 시간)부터 지운다.
+   · 지우는 것은 탈퇴한 계정의 출금 · 정산 줄에 적힌 계좌 글(bank)과 정산 받는 사람 등록 정보(payout_sellers)뿐 — 금액 · 날짜 · 상태 줄은 남는다.
+   · 기간은 세무사 · 변호사에게 확인해 주세요. 바꿀 때는 txnKeepUntil 한 곳만 고치면 된다 */
+function txnKeepUntil(doneMs) { const y = new Date(+doneMs + 9 * 3600e3).getUTCFullYear(); return Date.UTC(y + 6, 6, 1) - 9 * 3600e3; }
+function txnBankSweep(nowMs) {
+  const t = nowMs || Date.now(); let n = 0;
+  const ms = v => { const x = +v; if (x > 1e11) return x; const d = Date.parse(String(v || '')); return isNaN(d) ? 0 : d; };
+  let gone = [];
+  try { gone = db.prepare("SELECT id FROM users WHERE suspended=1 AND provider IS NULL AND name='탈퇴한 회원'").all().map(r => r.id); } catch (e) { return 0; }
+  gone.forEach(uid => {
+    let last = 0, open = false;
+    for (const tb of ['cash_withdrawals', 'om_payouts']) {
+      let rows = [];
+      try { rows = db.prepare(`SELECT id, bank, status, created_at, paid_at FROM ${tb} WHERE user_id=?`).all(uid); } catch (e) { continue; }
+      rows.forEach(r => {
+        const at = ms(r.paid_at) || ms(r.created_at);
+        if (r.status === 'requested') { open = true; return; }                 // 처리 중인 줄은 건드리지 않는다
+        if (at > last) last = at;
+        if (r.bank != null && at && t >= txnKeepUntil(at)) { try { db.prepare(`UPDATE ${tb} SET bank=NULL WHERE id=?`).run(r.id); n++; } catch (e) {} }
+      });
+    }
+    /* 정산 받는 사람 등록 — 그 사람의 출금 · 정산이 모두 기간을 넘겼을 때(거래가 없었으면 등록 · 고친 때부터 센다) */
+    try {
+      const s = db.prepare('SELECT approved_at, submitted_at, updated_at FROM payout_sellers WHERE user_id=?').get(uid);
+      if (s && !open) {
+        const base = Math.max(last, ms(s.updated_at), ms(s.approved_at), ms(s.submitted_at));
+        if (base && t >= txnKeepUntil(base)) { db.prepare('DELETE FROM payout_sellers WHERE user_id=?').run(uid); n++; }
+      }
+    } catch (e) {}
+  });
+  return n;
+}
 app.delete('/me', auth, (req, res) => {
   /* 클럽별 <지난 회원> 기록은 아래 삭제 트랜잭션 안에서 남긴다(memberExit).
      예전엔 여기서 먼저 남겨서, 클럽장이라 탈퇴가 거절돼도 기록만 생겼다. */
@@ -12106,8 +12140,10 @@ app.get('/refund', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><head
 ${refundPolicyHTML()}
 ${opBox('대표')}</body></html>`));
 
+/* 12/07(1207j) 개인정보처리방침 시행일 — 방침을 올린 날이 다르면 Railway 환경변수 PRIVACY_DATE(YYYY-MM-DD)로 바꾼다(코드를 고치지 않아도 되게) */
+const PRIVACY_DATE = /^\d{4}-\d{2}-\d{2}$/.test(String(process.env.PRIVACY_DATE || '').trim()) ? String(process.env.PRIVACY_DATE).trim() : '2026-12-08';
 app.get('/privacy', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 개인정보처리방침</title>${LEGAL_CSS}</head><body>
-<h1>개인정보처리방침</h1><p class="sub">시행일: 2026-11-09 · 이전 버전 시행일: 2026-09-16</p>
+<h1>개인정보처리방침</h1><p class="sub">시행일: ${PRIVACY_DATE} · 이전 버전 시행일: 2026-11-09</p>
 <p>맞수(이하 “서비스”)는 이용자의 개인정보를 소중히 다루며, 아래와 같이 수집·이용·보관합니다. 이 방침은 웹과 iOS·Android 앱에 똑같이 적용됩니다.</p>
 <h2>1. 수집하는 항목</h2>
 <ul>
@@ -12121,6 +12157,11 @@ app.get('/privacy', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><hea
 <p>회원 식별과 로그인, 클럽 운영 기능 제공(모임·출석·대진 편성·점수·회비 장부), 실력 산정과 랭킹, 주변 구장 안내, 커뮤니티(구장톡·채팅) 제공, 알림 발송, 고객 문의 응대, 부정 이용 방지와 서비스 개선.</p>
 <h2>3. 보관과 파기</h2>
 <p>회원 탈퇴 시 개인정보는 지체 없이 파기합니다. 다만 클럽의 회비 장부와 경기 기록은 다른 회원의 기록과 장부가 맞아야 하므로, 누구인지 알 수 없도록 익명화하여 보존합니다. 전자상거래 등 법령이 보존을 요구하는 거래 기록은 해당 기간(예: 대금 결제·재화 공급 기록 5년) 동안 보관한 뒤 파기합니다.</p>
+<ul>
+<li><b>1:1 대화의 사진</b>: 보낸 날부터 1년이 지나면 지웁니다. 이용자는 자신이 보낸 메시지와 사진을 직접 지울 수 있으며, 지우면 글과 사진이 바로 삭제됩니다.</li>
+<li><b>탈퇴한 회원의 계좌 정보</b>: 송금 받을 곳은 탈퇴 즉시 지웁니다. 출금 계좌는 처리 중인 출금·정산이 없으면 즉시, 있으면 그것이 끝난 뒤 지웁니다.</li>
+<li><b>출금·정산 기록에 남은 계좌 정보</b>: 세법이 정한 보존 기간(해당 거래의 세금 신고기한 다음 날부터 5년)이 지나면 지웁니다. 금액·날짜 같은 거래 내역은 누구인지 알 수 없는 형태로 남을 수 있습니다.</li>
+</ul>
 <h2>4. 제3자 제공</h2>
 <p>법령에 근거한 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다. 같은 클럽 회원에게는 클럽 운영에 필요한 범위(이름, 성별, 등급, 경기 기록)가 표시됩니다.</p>
 <h2>5. 처리 위탁 및 외부 서비스</h2>
@@ -12344,7 +12385,7 @@ try {
     .forEach(r => userWipeExtras(r.id));
 } catch (e) {}
 /* 12/07(1207i) 하루 한 번 — 1년 지난 대화 사진 · 탈퇴한 계정에 남은 계좌(처리 중인 출금 · 정산이 끝났으면). 켜지고 2분 뒤 처음 */
-function dailyTidy() { try { dmImgSweep(); } catch (e) {} try { userBankSweep(); } catch (e) {} }
+function dailyTidy() { try { dmImgSweep(); } catch (e) {} try { userBankSweep(); } catch (e) {} try { txnBankSweep(); } catch (e) {} }   // 12/07(1207j) 거래 기록 계좌 정보(보관 기간이 지난 것)
 setTimeout(dailyTidy, 120000).unref?.();
 setInterval(dailyTidy, 24 * 3600e3).unref?.();
 app.post('/upload', auth, limitUpload, (req, res) => {
