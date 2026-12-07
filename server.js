@@ -786,6 +786,7 @@ app.get('/oauth/app-return', (req, res) => {
 try { db.exec("ALTER TABLE users ADD COLUMN sport_profile TEXT"); } catch (e) {}
 try { db.exec('ALTER TABLE users ADD COLUMN phone TEXT'); } catch (e) {}
 try { db.exec('ALTER TABLE users ADD COLUMN sport_started TEXT'); } catch (e) {}   // 종목별 시작 시점 {"tennis":"2019-05"}
+try { db.exec('ALTER TABLE users ADD COLUMN career_edits INTEGER DEFAULT 0'); } catch (e) {}   // 12/07(1207e) 구력을 바꾼 횟수(한 번까지)
 try { db.exec('ALTER TABLE users ADD COLUMN photos TEXT'); } catch (e) {}          // 프로필 사진 (JSON 배열)
 try { db.exec('UPDATE users SET cash=0 WHERE cash BETWEEN 1 AND 6'); } catch (e) {} // 구 기본값(5원) 정리 — 캐시는 0원부터
 try { db.exec('ALTER TABLE users ADD COLUMN exp TEXT'); } catch (e) {}             // 구력 표기
@@ -1441,6 +1442,19 @@ app.patch('/me', auth, (req, res) => {
                  'birth_year','handed','backhand','style','phone','sport_started'];
   const nums = ['birth_year'];
   const sets = [], vals = [];
+  /* 12/07(1207e) 구력(시작 시점)은 처음 적은 뒤 한 번만 바꿀 수 있다 — 처음 적는 것(빈 종목)은 세지 않는다 · 빠진 종목은 그대로 둔다 */
+  let careerBump = false;
+  if ('sport_started' in req.body) {
+    const cur = getUser(req.uid) || {};
+    let a = {}, b = {};
+    try { a = JSON.parse(cur.sport_started || '{}') || {}; } catch (e) { a = {}; }
+    try { b = JSON.parse(meText('sport_started', req.body.sport_started) || '{}') || {}; } catch (e) { b = {}; }
+    if (Object.keys(b).some(k => a[k] && a[k] !== b[k])) {
+      if ((+cur.career_edits || 0) >= 1) return res.status(403).json({ error: 'career_locked', message: '구력은 한 번만 바꿀 수 있어요' });
+      careerBump = true;
+    }
+    req.body.sport_started = JSON.stringify({ ...a, ...b });
+  }
   for (const k of allow) if (k in req.body) {
     /* 이름은 그대로 쓰지 않는다 — 태그 문자·줄바꿈을 걸러 20자로 줄인다.
        빈 이름이 저장되면 명단에서 사람이 사라진 것처럼 보인다. */
@@ -1462,6 +1476,7 @@ app.patch('/me', auth, (req, res) => {
       db.prepare(`UPDATE users SET ${sets.join(',')} WHERE id=?`).run(...vals, req.uid);
     }
   }
+  if (careerBump) { try { db.prepare('UPDATE users SET career_edits=COALESCE(career_edits,0)+1 WHERE id=?').run(req.uid); } catch (e) {} }
   res.json(userOut(getUser(req.uid)));
 });
 
@@ -5745,6 +5760,39 @@ app.get('/me/applications', auth, (req, res) => {
   res.json({ guest, hosted, joined });
 });
 
+/* 12/07(1207h) 탈퇴 — 프로필 사진(내가 올린 파일만) · 구력 · 신체 정보 · 소개 · 비밀번호 · 달력 주소도 지운다.
+   계좌(송금 받을 곳 · 출금 계좌)는 돌려줄 돈 · 정산이 남아 있을 수 있어 여기서 건드리지 않는다.
+   칸마다 따로 지운다 — 아직 없는 칸이 있어도 탈퇴가 막히지 않게 */
+const USER_WIPE_COLS = ['photos', 'sport_started', 'sport_profile', 'career_edits', 'birth_year', 'height', 'handed', 'backhand', 'style', 'host_intro', 'host_intro_at',
+  'pw_hash', 'pw_salt', 'cal_token', 'last_region', 'last_region_at'];
+function userWipeExtras(uid) {
+  uid = Math.trunc(+uid); if (!(uid > 0)) return;
+  try {
+    const row = db.prepare('SELECT photos FROM users WHERE id=?').get(uid);
+    let a = []; try { a = JSON.parse((row && row.photos) || '[]'); } catch (e) {}
+    const own = new RegExp('^u' + uid + '_\\d+\\.(jpg|png|webp)$');
+    (Array.isArray(a) ? a : []).forEach(u => { const f = String(u || '').replace(/^\/uploads\//, '');
+      if (own.test(f)) { try { fs.unlinkSync(path.join(UPLOAD_DIR, f)); } catch (e) {} } });
+  } catch (e) {}
+  USER_WIPE_COLS.forEach(c => { try { db.prepare(`UPDATE users SET ${c}=NULL WHERE id=?`).run(uid); } catch (e) {} });
+}
+/* 12/07(1207i) 대표님 <받을 돈 없으면 바로> — 송금 받을 곳은 탈퇴하면 바로, 출금 계좌는 처리 중인 출금 · 정산이 없으면 바로 지운다.
+   남아 있으면 그대로 두었다가 끝난 뒤(하루 한 번 userBankSweep) 지운다. 정산 · 출금 기록 자체(거래 기록)는 건드리지 않는다 */
+function userBankPending(uid) {
+  const q = sql => { try { return !!db.prepare(sql).get(uid); } catch (e) { return false; } };
+  return q("SELECT 1 FROM cash_withdrawals WHERE user_id=? AND status='requested' LIMIT 1") || q("SELECT 1 FROM om_payouts WHERE user_id=? AND status='requested' LIMIT 1");
+}
+function userBankWipe(uid) {
+  uid = Math.trunc(+uid); if (!(uid > 0)) return;
+  ['pay_bank', 'pay_link'].forEach(c => { try { db.prepare(`UPDATE users SET ${c}=NULL WHERE id=?`).run(uid); } catch (e) {} });
+  if (!userBankPending(uid)) { try { db.prepare('UPDATE users SET bank_account=NULL WHERE id=?').run(uid); } catch (e) {} }
+}
+function userBankSweep() {
+  try {
+    db.prepare("SELECT id FROM users WHERE suspended=1 AND provider IS NULL AND name='탈퇴한 회원' AND (bank_account IS NOT NULL OR pay_bank IS NOT NULL OR pay_link IS NOT NULL)").all()
+      .forEach(r => userBankWipe(r.id));
+  } catch (e) {}
+}
 app.delete('/me', auth, (req, res) => {
   /* 클럽별 <지난 회원> 기록은 아래 삭제 트랜잭션 안에서 남긴다(memberExit).
      예전엔 여기서 먼저 남겨서, 클럽장이라 탈퇴가 거절돼도 기록만 생겼다. */
@@ -5769,6 +5817,10 @@ app.delete('/me', auth, (req, res) => {
       .forEach(r => { try { memberExit(r.club_id, uid, { kind: '본인 요청', memo: '맞수 계정 탈퇴', source: 'self' }); } catch (e) {} });
     db.prepare('DELETE FROM club_members WHERE user_id=?').run(uid);
     db.prepare('DELETE FROM devices WHERE user_id=?').run(uid);          // 푸시 구독 파기
+    try {   // 12/07(1207f) 대화 사진 파일도 함께 파기
+      db.prepare('SELECT img FROM dms WHERE (from_id=? OR to_id=?) AND img IS NOT NULL').all(uid, uid)
+        .forEach(r => { const f = dmImgFile(r.img); if (f) { try { fs.unlinkSync(path.join(UPLOAD_DIR, f)); } catch (e) {} } });
+    } catch (e) {}
     db.prepare('DELETE FROM dms WHERE from_id=? OR to_id=?').run(uid, uid);   // 대화 파기
     db.prepare('DELETE FROM open_match_joins WHERE user_id=?').run(uid);
     db.prepare("UPDATE open_matches SET status='closed' WHERE host_id=? AND status='open'").run(uid);
@@ -5779,6 +5831,8 @@ app.delete('/me', auth, (req, res) => {
         gender=NULL, region=NULL, exp=NULL, anon_nick='탈퇴한 회원',
         cash=0, suspended=1, token_version=COALESCE(token_version,0)+1
       WHERE id=?`).run(uid);
+    userWipeExtras(uid);   // 12/07(1207h)
+    userBankWipe(uid);     // 12/07(1207i)
   });
   res.json({ ok: true });
 });
@@ -5964,7 +6018,7 @@ try { db.exec('ALTER TABLE club_posts ADD COLUMN event_id INTEGER'); } catch (e)
 app.get('/clubs/:id/feed', auth, (req, res) => {
   const cid = +req.params.id;
   if (!isMember(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
-  const rows = db.prepare(`SELECT p.*, u.name author FROM club_posts p
+  const rows = db.prepare(`SELECT p.*, u.name author, CASE WHEN COALESCE(u.suspended,0)=1 THEN NULL ELSE u.photos END author_photos FROM club_posts p
     JOIN users u ON u.id=p.user_id WHERE p.club_id=? ORDER BY p.id DESC LIMIT 50`).all(cid);
   const nLikes = db.prepare('SELECT COUNT(*) n FROM feed_likes WHERE post_id=?');
   const myLike = db.prepare('SELECT 1 FROM feed_likes WHERE post_id=? AND user_id=?');
@@ -5979,7 +6033,8 @@ app.get('/clubs/:id/feed', auth, (req, res) => {
     WHERE c.post_id=? ORDER BY c.id DESC LIMIT 1`);
   const evOf = db.prepare('SELECT id, title, date FROM club_events WHERE id=? AND club_id=?');
   res.json(rows.map(p => { const ev = p.event_id ? evOf.get(p.event_id, cid) : null; const lc = lastCmt.get(p.id);
-    return { ...p,
+    const { author_photos, ...p0 } = p;   // 12/07(1207f) 글쓴이 얼굴 — 대표 사진 한 장만(클럽 회원끼리 · 사진 목록은 싣지 않는다)
+    return { ...p0, author_face: userFace(author_photos),
     likes: nLikes.get(p.id).n, liked: !!myLike.get(p.id, req.uid),
     likers: likers.all(p.id).map(x => x.name),
     comments: nCmts.get(p.id).n, mine: p.user_id === req.uid,
@@ -7513,10 +7568,10 @@ app.post('/report', auth, (req, res) => {
   if (target_type === 'dm') {
     if (target_id === req.uid) return res.status(400).json({ error: 'bad_target' });
     try {
-      const msgs = db.prepare(`SELECT from_id, body, created_at FROM dms
+      const msgs = db.prepare(`SELECT from_id, body, img, deleted_at, created_at FROM dms
         WHERE (from_id=? AND to_id=?) OR (from_id=? AND to_id=?) ORDER BY id DESC LIMIT 20`)
         .all(req.uid, target_id, target_id, req.uid).reverse();
-      const log = msgs.map(m => `${m.from_id === req.uid ? '신고자' : '상대'}: ${String(m.body || '').slice(0, 120)}`).join('\n');
+      const log = msgs.map(m => `${m.from_id === req.uid ? '신고자' : '상대'}: ${m.deleted_at ? '(지운 메시지)' : ''}${m.img ? `[사진 ${m.img}] ` : ''}${String(m.body || '').slice(0, 120)}`).join('\n');
       reason = `${reason}\n---\n${log}`.slice(0, 4000);
     } catch (e) {}
   }
@@ -11632,6 +11687,70 @@ db.exec(`CREATE TABLE IF NOT EXISTS dms (
   body TEXT NOT NULL, read INTEGER DEFAULT 0, created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_dms_pair ON dms(from_id, to_id, id DESC);`);
+/* 12/07(1207f) 대표님 <사진 올리기는 안되나요??> — 대화 사진. 그림은 UPLOAD_DIR 에 무작위 이름(dm_ + 32자)으로 두고 주소만 적는다 */
+try { db.exec('ALTER TABLE dms ADD COLUMN img TEXT'); } catch (e) {}
+/* 12/07(1207i) 지운 말(deleted_at) · 보관 기간이 지나 지운 사진(img_x) */
+try { db.exec('ALTER TABLE dms ADD COLUMN deleted_at BIGINT'); } catch (e) {}
+try { db.exec('ALTER TABLE dms ADD COLUMN img_x INTEGER DEFAULT 0'); } catch (e) {}
+const DM_IMG_MAX = 3 * 1024 * 1024, DM_IMG_PER_10M = 30, DM_IMG_HITS = new Map();
+/* 보낸 글자가 아니라 그림 머리로 본다 — PNG · JPEG · WEBP 만 */
+function dmImgKind(buf) {
+  if (!buf || buf.length < 12) return '';
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'png';
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+  return '';
+}
+function dmImgAllow(uid) {
+  const t = Date.now(), a = (DM_IMG_HITS.get(uid) || []).filter(x => t - x < 600000);
+  if (a.length >= DM_IMG_PER_10M) { DM_IMG_HITS.set(uid, a); return false; }
+  a.push(t); DM_IMG_HITS.set(uid, a); return true;
+}
+const DM_IMG_OLD = '사진을 보냈어요 · 앱을 업데이트하면 볼 수 있어요';
+/* 앱 버전 글('1.3.4 (59)')이 a.b.c 보다 앞인가 — 읽을 수 없으면 옛 앱으로 본다 */
+function appVerLt(v, a, b, c) {
+  const m = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(String(v || '')); if (!m) return true;
+  const x = [+m[1], +(m[2] || 0), +(m[3] || 0)], y = [a, b, c];
+  for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] < y[i]; }
+  return false;
+}
+/* ── 12/07(1207i) 대표님이 고른 보완 — 도배 막기 · 지우기 · 새 말만 받기 · 사진 1년 ── */
+const DM_GONE = '지운 메시지예요', DM_IMG_GONE = '보관 기간이 지나 지워진 사진이에요';
+const DM_STRANGER_PER_DAY = 3, DM_PER_MIN = 30, DM_IMG_KEEP_MS = 365 * 864e5, DM_PAGE = 200, DM_RATE = new Map();
+/* 밖으로 내보내는 모양 — 지운 말 · 기한이 지난 사진은 글로(st: del · exp), 옛 앱에는 사진을 안내 글로 */
+function dmOut(r, uid, oldApp) {
+  const st = r.deleted_at ? 'del' : (r.img_x && !r.img ? 'exp' : '');
+  const body = st === 'del' ? DM_GONE : (st === 'exp' && !r.body) ? DM_IMG_GONE : (oldApp && r.img && !r.body) ? DM_IMG_OLD : (r.body || '');
+  return { id: r.id, from_id: r.from_id, to_id: r.to_id, body, img: st ? null : (r.img || null), created_at: r.created_at, read: r.read, st, mine: r.from_id === uid };
+}
+/* 아는 사이 — 같은 클럽(가입 신청 중 포함) · 같은 오픈매치(참가자끼리 · 호스트와 참가자) · 상대가 지금 모집 중인 매치의 호스트(문의).
+   표가 없거나 읽지 못하면 그 줄은 건너뛴다(모르는 사이로 보고 하루 횟수 안에서 보낸다) */
+function dmKnown(a, b) {
+  const q = (sql, ...p) => { try { return !!db.prepare(sql).get(...p); } catch (e) { return false; } };
+  return q('SELECT 1 FROM club_members x JOIN club_members y ON y.club_id=x.club_id WHERE x.user_id=? AND y.user_id=? LIMIT 1', a, b)
+    || q('SELECT 1 FROM open_match_joins x JOIN open_match_joins y ON y.match_id=x.match_id WHERE x.user_id=? AND y.user_id=? LIMIT 1', a, b)
+    || q('SELECT 1 FROM open_match_joins j JOIN open_matches m ON m.id=j.match_id WHERE (j.user_id=? AND m.host_id=?) OR (j.user_id=? AND m.host_id=?) LIMIT 1', a, b, b, a)
+    || q("SELECT 1 FROM open_matches WHERE host_id=? AND status='open' LIMIT 1", b);
+}
+/* 한 사람이 1분에 30개까지 — 사람마다 센다(같은 와이파이를 쓰는 클럽 회원끼리 묶이지 않게) */
+function dmRateOk(uid) {
+  const t = Date.now(), a = (DM_RATE.get(uid) || []).filter(x => t - x < 60000);
+  if (DM_RATE.size > 5000) { for (const [k, v] of DM_RATE) { if (!v.length || t - v[v.length - 1] > 60000) DM_RATE.delete(k); } }
+  if (a.length >= DM_PER_MIN) { DM_RATE.set(uid, a); return false; }
+  a.push(t); DM_RATE.set(uid, a); return true;
+}
+/* 대화 사진은 1년 — 지난 사진은 파일을 지우고 <보관 기간이 지나 지워진 사진>으로 남긴다 */
+function dmImgSweep(nowMs) {
+  let n = 0;
+  try {
+    db.prepare('SELECT id, img FROM dms WHERE img IS NOT NULL AND created_at<? LIMIT 2000').all((nowMs || Date.now()) - DM_IMG_KEEP_MS).forEach(r => {
+      const f = dmImgFile(r.img); if (f) { try { fs.unlinkSync(path.join(UPLOAD_DIR, f)); } catch (e) {} }
+      db.prepare('UPDATE dms SET img=NULL, img_x=1 WHERE id=?').run(r.id); n++;
+    });
+  } catch (e) {}
+  return n;
+}
+const dmImgFile = u => { const f = String(u || '').replace(/^\/uploads\//, ''); return /^dm_[0-9a-f]{32}\.(jpg|png|webp)$/.test(f) ? f : ''; };
 
 const threadKey = (a, b) => (a < b ? a + '_' + b : b + '_' + a);
 function threadExists(a, b) {
@@ -11639,25 +11758,61 @@ function threadExists(a, b) {
 }
 
 app.get('/dm/threads', auth, (req, res) => {
-  const rows = db.prepare(`SELECT * FROM dms WHERE from_id=? OR to_id=? ORDER BY id DESC LIMIT 200`).all(req.uid, req.uid);
+  /* 12/07(1207h) 상대마다 마지막 말 하나 — 예전엔 최근 200줄에서 추려서, 한 사람과 200줄을 넘기면 다른 대화가 목록에서 빠졌다 */
+  const rows = db.prepare(`SELECT d.* FROM dms d JOIN (
+      SELECT MAX(id) mid FROM dms WHERE from_id=? OR to_id=?
+      GROUP BY CASE WHEN from_id=? THEN to_id ELSE from_id END) t ON t.mid=d.id
+    ORDER BY d.id DESC LIMIT 200`).all(req.uid, req.uid, req.uid);
   const seen = {}, out = [];
   rows.forEach(m => {
     const other = m.from_id === req.uid ? m.to_id : m.from_id;
     if (seen[other]) return;
     seen[other] = 1;
-    const u = db.prepare('SELECT id,name,anon_nick,rating FROM users WHERE id=?').get(other);
+    const u0 = db.prepare('SELECT id,name,anon_nick,rating,photos FROM users WHERE id=?').get(other);
+    const u = u0 ? { id: u0.id, name: u0.name, anon_nick: u0.anon_nick, rating: u0.rating, photo: userFace(u0.photos), code: userCode(u0.id) } : u0;   // 12/07(1207e) 대화 목록 얼굴(대표 사진 한 장) · 12/07(1207f) 식별코드(동명이인 찾기)
     const unread = db.prepare('SELECT COUNT(*) n FROM dms WHERE from_id=? AND to_id=? AND read=0').get(other, req.uid).n;
-    out.push({ user: u, last: m.body, last_at: m.created_at, mine: m.from_id === req.uid, unread });
+    out.push({ user: u, last: m.deleted_at ? DM_GONE : (m.body || (m.img ? '사진' : (m.img_x ? '지워진 사진' : ''))), last_at: m.created_at, mine: m.from_id === req.uid, unread });
   });
   res.json(out);
 });
 
 app.get('/dm/with/:uid', auth, (req, res) => {
   const other = intOrNull(req.params.uid);
-  const rows = db.prepare(`SELECT id,from_id,to_id,body,created_at,read FROM dms
-    WHERE (from_id=? AND to_id=?) OR (from_id=? AND to_id=?) ORDER BY id`).all(req.uid, other, other, req.uid);
-  db.prepare('UPDATE dms SET read=1 WHERE from_id=? AND to_id=? AND read=0').run(other, req.uid);
-  res.json(rows.map(r => ({ ...r, mine: r.from_id === req.uid })));
+  /* 12/07(1207h) 옛 앱(1.3.5 앞)은 사진을 그리지 못해 빈 말풍선이 된다 — 글 없는 사진은 안내 글로 보낸다(웹 · 새 앱은 그대로) */
+  const oldApp = !isWebReq(req) && appVerLt(appVerOf(req), 1, 3, 5);
+  const q = req.query || {}, P = [req.uid, other, other, req.uid];
+  const SEL = 'SELECT id,from_id,to_id,body,img,img_x,deleted_at,created_at,read FROM dms WHERE ((from_id=? AND to_id=?) OR (from_id=? AND to_id=?))';
+  const seen = () => db.prepare('UPDATE dms SET read=1 WHERE from_id=? AND to_id=? AND read=0').run(other, req.uid);
+  if (String(q.v || '') !== '2') {                       // 옛 앱 — 예전처럼 전부, 배열로
+    const rows = db.prepare(SEL + ' ORDER BY id').all(...P);
+    seen();
+    return res.json(rows.map(r => dmOut(r, req.uid, oldApp)));
+  }
+  /* 12/07(1207i) v=2 — after: 그 뒤에 온 말만(5초마다 전부 다시 받지 않게) · before: 그 앞 200개 · 둘 다 없으면 마지막 200개.
+     read_id: 내가 보낸 말 중 상대가 읽은 마지막 · del: ds(지난번 now) 뒤에 지워진 말 */
+  const after = intOrNull(q.after), before = intOrNull(q.before), ds = intOrNull(q.ds);
+  let rows, more = false;
+  if (after != null) rows = db.prepare(SEL + ' AND id>? ORDER BY id LIMIT 500').all(...P, after);
+  else {
+    rows = before != null ? db.prepare(SEL + ' AND id<? ORDER BY id DESC LIMIT ?').all(...P, before, DM_PAGE + 1)
+                          : db.prepare(SEL + ' ORDER BY id DESC LIMIT ?').all(...P, DM_PAGE + 1);
+    more = rows.length > DM_PAGE; rows = rows.slice(0, DM_PAGE).reverse();
+  }
+  seen();
+  const rd = db.prepare('SELECT MAX(id) m FROM dms WHERE from_id=? AND to_id=? AND read=1').get(req.uid, other);
+  const del = ds != null ? db.prepare(SEL.replace('SELECT id,from_id,to_id,body,img,img_x,deleted_at,created_at,read', 'SELECT id') + ' AND deleted_at IS NOT NULL AND deleted_at>=?').all(...P, ds - 10000).map(r => r.id) : [];
+  res.json({ msgs: rows.map(r => dmOut(r, req.uid, false)), more, read_id: (rd && rd.m) || 0, del, now: now() });
+});
+/* 12/07(1207i) 보낸 말 · 사진 지우기 — 내가 보낸 것만. 글과 사진 파일을 지우고 두 사람 모두에게 <지운 메시지예요>로 남는다 */
+app.delete('/dm/:id', auth, (req, res) => {
+  const id = intOrNull(req.params.id);
+  const m = id ? db.prepare('SELECT id, from_id, img, deleted_at FROM dms WHERE id=?').get(id) : null;
+  if (!m || m.from_id !== req.uid) return res.status(404).json({ error: 'not_found' });
+  if (!m.deleted_at) {
+    const f = dmImgFile(m.img); if (f) { try { fs.unlinkSync(path.join(UPLOAD_DIR, f)); } catch (e) {} }
+    db.prepare("UPDATE dms SET body='', img=NULL, deleted_at=? WHERE id=?").run(now(), id);
+  }
+  res.json({ ok: true });
 });
 
 db.exec(`CREATE TABLE IF NOT EXISTS dm_free_starts (
@@ -11669,25 +11824,39 @@ app.post('/dm', auth, (req, res) => {
   const to = intOrNull(req.body && req.body.to);
   const body = String((req.body && req.body.body) || '').trim().slice(0, 500);
   if (!to || to === req.uid) return res.status(400).json({ error: 'bad_target' });
-  if (!body) return res.status(400).json({ error: 'empty' });
+  if (!dmRateOk(req.uid)) return res.status(429).json({ error: 'too_fast' });   // 12/07(1207i) 1분 30개
+  /* 12/07(1207f) 사진 — data:image/…;base64 · 3MB · 그림 머리가 맞아야 · 10분에 30장 */
+  let imgBuf = null, imgExt = '';
+  if (req.body && req.body.image) {
+    const mm = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body.image));
+    if (!mm) return res.status(400).json({ error: 'bad_image' });
+    imgBuf = Buffer.from(mm[2], 'base64');
+    if (imgBuf.length > DM_IMG_MAX) return res.status(413).json({ error: 'too_large' });
+    imgExt = dmImgKind(imgBuf);
+    if (!imgExt) return res.status(400).json({ error: 'bad_image' });
+    if (!dmImgAllow(req.uid)) return res.status(429).json({ error: 'img_limit' });
+  }
+  if (!body && !imgBuf) return res.status(400).json({ error: 'empty' });
   const target = getUser(to);
-  if (!target) return res.status(404).json({ error: 'no_user' });
+  if (!target || target.suspended) return res.status(404).json({ error: 'no_user' });   // 12/07(1207i) 탈퇴 · 정지한 계정에는 보내지 않는다
   if (db.prepare('SELECT 1 FROM blocks WHERE user_id=? AND blocked_user_id=?').get(to, req.uid))
     return res.status(403).json({ error: 'blocked' });
 
   const isNew = !threadExists(req.uid, to);
-  // 성장 우선: 하루 3건까지는 새 대화도 무료, 그 이후부터 M캐쉬 차감
-  const DM_FREE_PER_DAY = 3;
+  /* 12/07(1207i) 대표님 <하루 3명까지> — 모르는 사람에게 새로 거는 대화만 센다(한국 날짜). 같은 클럽 · 같은 매치 · 모집 중인 호스트는 세지 않는다.
+     사진은 아는 사이거나, 상대가 이 대화에서 한 번이라도 답한 뒤에 */
+  const known = dmKnown(req.uid, to);
+  if (imgBuf && !known && !db.prepare('SELECT 1 FROM dms WHERE from_id=? AND to_id=? LIMIT 1').get(to, req.uid))
+    return res.status(403).json({ error: 'img_need_reply' });
   let freeUsed = false;
-  if (isNew) {
-    const day = new Date().toISOString().slice(0, 10);
+  if (isNew && !known) {
+    const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     const used = db.prepare("SELECT COUNT(*) n FROM dm_free_starts WHERE user_id=? AND day=?").get(req.uid, day).n;
-    if (used < DM_FREE_PER_DAY) {
-      db.prepare('INSERT INTO dm_free_starts (user_id,day,created_at) VALUES (?,?,?)').run(req.uid, day, now());
-      freeUsed = true;
-    }
+    if (used >= DM_STRANGER_PER_DAY) return res.status(429).json({ error: 'dm_daily_limit', limit: DM_STRANGER_PER_DAY });
+    db.prepare('INSERT INTO dm_free_starts (user_id,day,created_at) VALUES (?,?,?)').run(req.uid, day, now());
+    freeUsed = true;
   }
-  if (isNew && !freeUsed) {                            // 무료 소진 후 새 대화만 유료 · 이중 차감 방지 잠금
+  if (isNew && !freeUsed && DM_COST > 0) {             // 캐시를 받던 때의 길 — 지금은 DM_COST 0 이라 타지 않는다(0원짜리 장부 줄도 남기지 않는다)
     let after;
     try {
       after = tx(() => {
@@ -11707,9 +11876,15 @@ app.post('/dm', auth, (req, res) => {
       throw e;
     }
   }
-  const r = db.prepare('INSERT INTO dms (from_id,to_id,body,created_at) VALUES (?,?,?,?)').run(req.uid, to, body, now());
-  sendPush(to, { icon: '💬', title: '쪽지가 도착했어요', body: body.slice(0, 40) });
-  res.json({ ok: true, id: rid(r), charged: (isNew && !freeUsed) ? DM_COST : 0, cash: getUser(req.uid).cash });
+  let img = null;
+  if (imgBuf) {
+    const name = 'dm_' + crypto.randomBytes(16).toString('hex') + '.' + imgExt;   // 주소를 짐작할 수 없게
+    try { fs.writeFileSync(path.join(UPLOAD_DIR, name), imgBuf); } catch (e) { return res.status(500).json({ error: 'save_failed' }); }
+    img = '/uploads/' + name;
+  }
+  const r = db.prepare('INSERT INTO dms (from_id,to_id,body,img,created_at) VALUES (?,?,?,?,?)').run(req.uid, to, body, img, now());
+  sendPush(to, { icon: '💬', title: '쪽지가 도착했어요', body: body ? body.slice(0, 40) : '사진을 보냈어요' });
+  res.json({ ok: true, id: rid(r), img, charged: (isNew && !freeUsed) ? DM_COST : 0, cash: getUser(req.uid).cash });
 });
 
 // ══════════════════════════════════════════════════════════════
@@ -12163,6 +12338,15 @@ app.get('/admin/backup/latest', admin, (_req, res) => {  // 관리자 › 점검
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(DB_DIR, 'uploads');
 try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); } catch {}
 app.use('/uploads', express.static(UPLOAD_DIR));
+/* 12/07(1207h) 예전에 탈퇴한 계정에 남은 사진 · 구력도 한 번 정리한다(켜질 때 · 남은 것이 있을 때만) */
+try {
+  db.prepare("SELECT id FROM users WHERE suspended=1 AND provider IS NULL AND name='탈퇴한 회원' AND (photos IS NOT NULL OR sport_started IS NOT NULL)").all()
+    .forEach(r => userWipeExtras(r.id));
+} catch (e) {}
+/* 12/07(1207i) 하루 한 번 — 1년 지난 대화 사진 · 탈퇴한 계정에 남은 계좌(처리 중인 출금 · 정산이 끝났으면). 켜지고 2분 뒤 처음 */
+function dailyTidy() { try { dmImgSweep(); } catch (e) {} try { userBankSweep(); } catch (e) {} }
+setTimeout(dailyTidy, 120000).unref?.();
+setInterval(dailyTidy, 24 * 3600e3).unref?.();
 app.post('/upload', auth, limitUpload, (req, res) => {
   const m = /^data:(image\/(png|jpe?g|webp));base64,(.+)$/.exec((req.body && req.body.dataUrl) || '');
   if (!m) return res.status(400).json({ error: 'bad_image' });
@@ -17298,6 +17482,7 @@ app.get('/admin/users/:id/detail', admin, (req, res) => {
 
   res.json({
     id: uid, region: u.last_region || null, region_at: u.last_region_at || null,
+    career: { started: u.sport_started || null, edits: +u.career_edits || 0 },   // 12/07(1207i) 구력 · 바꾼 횟수(잠금 풀기)
     clubs, grades, games, errors,
     totals: { games: games.reduce((a, g) => a + g.n, 0),
               wins: games.reduce((a, g) => a + g.w, 0) }
@@ -17867,6 +18052,15 @@ app.get('/admin/users', admin, (req, res) => {
 
 /* 관리자 화면에서 성별 고치기 — 엔드포인트가 아예 없어서 눌러도 저장되지 않았다.
    여기서는 users.gender(본인 값)에 쓴다. 클럽별 조정(gender_ov)은 그대로 둔다. */
+/* 12/07(1207i) 구력 잠금 풀기 — 회원이 구력을 잘못 넣고 한 번을 이미 썼을 때, 운영자가 한 번 더 바꿀 수 있게 열어 준다(작업 기록에 남는다) */
+app.post('/admin/users/:id/career-unlock', admin, (req, res) => {
+  const id = +req.params.id;
+  const u = db.prepare('SELECT id, name, career_edits FROM users WHERE id=?').get(id);
+  if (!u) return res.status(404).json({ error: 'no_user' });
+  db.prepare('UPDATE users SET career_edits=0 WHERE id=?').run(id);
+  alog(req, '구력 잠금 풂', 'user', id, { name: u.name, from: +u.career_edits || 0, to: 0 });
+  res.json({ ok: true, career_edits: 0 });
+});
 app.post('/admin/users/:id/gender', admin, (req, res) => {
   const id = +req.params.id;
   const raw = String((req.body && req.body.gender) || '').trim();
