@@ -15669,7 +15669,7 @@ html.vwn2 .cbx-live span{display:none}
   .dm7-r{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;background:none;text-align:left;font:inherit;color:#191f28;cursor:pointer}
   .dm7-r .av7,.dm7-r .ph{flex:none;width:52px;height:52px;border-radius:26px;font-size:17px;background-size:cover;background-position:center}
   .dm7-r .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .dm7-r .t{display:flex;align-items:baseline;gap:8px}
+  .dm7-r .c>.t{display:flex;align-items:baseline;gap:8px}   /* 12/07(1207k) 얼굴 색 이름(.av7.t)과 겹쳐 성이 위로 붙었다 — 제목 줄만 */
   .dm7-r .t b{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dm7-r .t em{flex:none;font-style:normal;font-size:13px;color:#636e7c}
   .dm7-r .s{display:flex;align-items:center;gap:8px}
@@ -15683,14 +15683,19 @@ html.vwn2 .cbx-live span{display:none}
   .dm7-0 span{font-size:15px;line-height:22px;color:#636e7c}
   .dm7-re{margin-top:8px;height:44px;padding:0 20px;border:1px solid #e5e8eb;border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#191f28;cursor:pointer}
   .app:has(#s-chat.on .dm7-room) .appbar,.app:has(#s-chat.on .dm7-room) .tabbar{display:none}
-  .dm7-room{display:flex;flex-direction:column;min-height:100%;margin:0 -20px;background:#fff}
+  .dm7-room{display:flex;flex-direction:column;height:100%;min-height:0;margin:0 -20px;background:#fff}
+  /* 12/07(1207k) 대표님 <밑 채팅치는 곳 · 채팅창이 하나로 고정> — 방을 열면 화면 틀을 방이 채우고(탭 줄 자리 108px · 위 4px 없음) 가운데 대화만 움직인다 */
+  .app:has(#s-chat.on .dm7-room) #scroll{padding-top:0;padding-bottom:0;overflow:hidden}
+  .app:has(#s-chat.on .dm7-room) #s-chat{height:100%}
   .dm7-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:60px;padding:0 8px;background:#fff;border-bottom:1px solid #f2f4f6}
   .dm7-top .bk,.dm7-top .mo{flex:none;width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:#191f28;cursor:pointer;padding:0}
   .dm7-top .av7,.dm7-top .ph{flex:none;width:36px;height:36px;border-radius:18px;font-size:15px;background-size:cover;background-position:center}
   .dm7-top .c{flex:1;min-width:0;display:flex;flex-direction:column}
   .dm7-top .c b{font-size:17px;font-weight:700;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dm7-top .c span{font-size:13px;color:#636e7c}
-  .dm7-msgs{flex:1;display:flex;flex-direction:column;gap:0;padding:8px 16px 16px}
+  .dm7-msgs{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:0;padding:8px 16px 16px}
+  .dm7-msgs>*{flex:none}
+  .dm7-top,.dm7-ft{flex:none}
   .dm7-day{display:flex;justify-content:center;margin:16px 0 4px}
   .dm7-day span{padding:4px 12px;border-radius:12px;background:#f2f4f6;font-size:12px;color:#636e7c}
   .dm7-m{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
@@ -15708,10 +15713,6 @@ html.vwn2 .cbx-live span{display:none}
   .dm7-m .rd{color:#c2410c;font-weight:700}
   .dm7-m .rt{border:0;background:none;padding:4px 0;font:inherit;font-size:12px;color:#c14545;white-space:nowrap;cursor:pointer}
   .dm7-ft{position:sticky;bottom:0;z-index:5;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #f2f4f6}
-  .dm7-qk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
-  .dm7-qk::-webkit-scrollbar{display:none}
-  .dm7-qk button{flex:none;position:relative;height:32px;padding:0 12px;border:1px solid #e5e8eb;border-radius:16px;background:#fff;font:inherit;font-size:13px;color:#4e5968;cursor:pointer}
-  .dm7-qk button::after{content:'';position:absolute;inset:-6px 0}
   .dm7-bar{display:flex;align-items:flex-end;gap:8px}
   .dm7-bar textarea{flex:1;min-width:0;height:44px;min-height:44px;max-height:120px;box-sizing:border-box;padding:11px 16px;border:0;border-radius:22px;background:#f2f4f6;font:inherit;font-size:15px;line-height:22px;color:#191f28;resize:none;outline:none}
   .dm7-bar .sd{flex:none;width:44px;height:44px;border:0;border-radius:22px;background:#f1631a;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -15757,10 +15758,38 @@ html.vwn2 .cbx-live span{display:none}
   .dm7-m.me p.gn,.dm7-m.them p.gn{background:#fff;box-shadow:inset 0 0 0 1px #e5e8eb;color:#636e7c;font-size:13px;line-height:20px;padding:8px 12px}
   .dm7-more{position:relative;align-self:center;margin:4px 0 8px;height:36px;padding:0 16px;border:1px solid #e5e8eb;border-radius:18px;background:#fff;font:inherit;font-size:13px;color:#4e5968;cursor:pointer}
   .dm7-more::after{content:'';position:absolute;inset:-4px 0}
-  .dm7-sh{padding:4px 0}
-  .dm7-sh .r{display:block;width:100%;height:52px;border:0;background:none;padding:0 4px;font:inherit;font-size:17px;font-weight:500;color:#191f28;text-align:left;cursor:pointer}
-  .dm7-sh .r.rd{color:#c14545}
-  .dm7-sh .r.cl{color:#636e7c}
+  /* 12/07(1207k) 말풍선 위 <복사 · 삭제> · 가운데 팝업(신고 · 차단) · 이름 줄 프로필 단추 */
+  .dm7-m{position:relative}
+  .dm7-pop{position:absolute;z-index:6;bottom:calc(100% + 8px);display:flex;align-items:stretch;border-radius:12px;background:#191f28;box-shadow:0 4px 16px rgba(25,31,40,.2);white-space:nowrap}
+  .dm7-m.me .dm7-pop{right:0}
+  .dm7-m.them .dm7-pop{left:40px}
+  .dm7-pop.dn{bottom:auto;top:calc(100% + 8px)}
+  .dm7-pop button{min-width:64px;height:44px;padding:0 16px;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:#fff;cursor:pointer}
+  .dm7-pop button+button{box-shadow:inset 1px 0 0 rgba(255,255,255,.16)}
+  .dm7-pop button.rd{color:#ff9d94}
+  .dm7-pop::after{content:'';position:absolute;top:100%;width:10px;height:10px;border-radius:2px;background:#191f28;transform:translateY(-6px) rotate(45deg)}
+  .dm7-m.me .dm7-pop::after{right:20px}
+  .dm7-m.them .dm7-pop::after{left:20px}
+  .dm7-pop.dn::after{top:auto;bottom:100%;transform:translateY(6px) rotate(45deg)}
+  .dm7-m.them>.av7,.dm7-m.them>.ph{cursor:pointer}
+  .dm7-top .pf{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .dlg7{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(25,31,40,.5);opacity:0;transition:opacity .2s}
+  .dlg7.on{opacity:1}
+  .dlg7 .bx{width:100%;max-width:340px;max-height:calc(100% - 40px);overflow-y:auto;box-sizing:border-box;padding:24px 20px 12px;border-radius:24px;background:#fff;text-align:center;transform:scale(.94);transition:transform .2s}
+  .dlg7.on .bx{transform:none}
+  .dlg7 .who{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .dlg7 .who .av7,.dlg7 .who .ph{width:56px;height:56px;border-radius:28px;font-size:20px;background-size:cover;background-position:center;margin-bottom:8px}
+  .dlg7 .who b{font-size:20px;font-weight:700;color:#191f28}
+  .dlg7 .who .cd{font-size:13px;color:#636e7c}
+  .dlg7 h3{margin:0;font-size:20px;font-weight:700;color:#191f28}
+  .dlg7 .sd{margin:8px 0 0;font-size:15px;line-height:22px;color:#4e5968}
+  .dlg7 .ls{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+  .dlg7 .ls button{height:52px;border:0;border-radius:16px;background:#f2f4f6;font:inherit;font-size:17px;font-weight:600;color:#191f28;cursor:pointer}
+  .dlg7 .ls button.sm{height:48px;font-size:15px;text-align:left;padding:0 16px}
+  .dlg7 .ls button.rd{color:#c2410c}
+  .dlg7 .ck{display:flex;align-items:center;gap:8px;margin:12px 4px 0;font-size:15px;color:#4e5968;text-align:left}
+  .dlg7 .nt{margin:12px 4px 0;font-size:13px;line-height:20px;color:#636e7c;text-align:left}
+  .dlg7 .x{display:block;width:100%;height:48px;margin-top:8px;border:0;background:none;font:inherit;font-size:15px;color:#636e7c;cursor:pointer}
   .omz-c .pr{margin-left:auto;display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.omz-c .pr small{font-size:12px;color:#8b95a1}.omz-c .pr b{font-size:17px;font-weight:800}
   .omz-c .lo{font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .omz-c .mt{font-size:13px;color:#636e7c}
@@ -16757,7 +16786,7 @@ const state={
     'dm:운영팀':{name:'Matsu 운영팀',type:'dm',color:'#00b884',msgs:[{them:1,t:'안녕하세요! 궁금한 점이 있으면 편하게 물어보세요.'}]},
   },
 };
-const BUILD='v1.3.5-1207i';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
+const BUILD='v1.3.5-1207l';   // 홈 세 칸 · 그림 분리 · 3D 심볼 · 댓글 이름 통일 · 앱 버전 알리기 · 리그 3D 우승컵 · 전국 코트 찾기 · 코트 지도 표시 · 대회 나이트 드로우 — 바뀌면 옛 캐시를 비운다
 /* 오늘 날짜는 반드시 '이 폰의 날짜'로 센다.
    toISOString() 은 UTC라, 한국 시간 자정~오전 9시 사이에는 하루 전 날짜를 돌려준다.
    그 시간대에 대진을 만들거나 열면 저장된 날짜와 오늘이 어긋나서
@@ -63181,27 +63210,21 @@ async function loadDMBlocks(){
 }
 const DM_REPORT_REASONS=['욕설·비하·괴롭힘','성적인 메시지','광고·홍보·사기','개인정보 요구·노출','기타'];
 function openDMSafety(uid){
-  const name=state._roomName||'상대';
-  const blocked=DM_BLOCKED.has(+uid);
-  document.getElementById('sheet').innerHTML=`<div class="sh-top"><h3>${esc(name)}</h3>
-      <div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="closeOv()">×</div></div>
-    <button class="btn ghost" style="margin-bottom:9px;justify-content:flex-start" onclick="openDMReport(${+uid})">신고하기</button>
-    ${blocked
-      ? `<button class="btn ghost" style="justify-content:flex-start" onclick="dmUnblock(${+uid})">차단 해제</button>`
-      : `<button class="btn ghost" style="justify-content:flex-start;color:#d9480f" onclick="dmBlock(${+uid})">차단하기</button>`}
-    <div class="note" style="text-align:left">차단하면 상대가 나에게 메시지를 보낼 수 없고, 대화 목록에서도 보이지 않아요. 상대에게 차단 사실은 알리지 않아요.</div>`;
-  document.getElementById('ov').classList.add('on');
+  /* 12/07(1207k) 대표님 <프로필을 누르면 신고하기 차단하기 · 중간에 팝업으로> — 이름 줄의 얼굴 · 이름, 말풍선 옆 얼굴, ⋯ 모두 이 팝업 */
+  const name=state._roomName||'상대', blocked=DM_BLOCKED.has(+uid), o=dm7Other(), cd=String((o&&+o.id===+uid&&o.code)||'');
+  closeOv(); dm7PopClose();
+  dm7Dlg(`<div class="who">${dm7Av(o&&+o.id===+uid?o:{id:+uid,name})}<b>${esc(name)}</b>${cd?`<span class="cd">#${esc(cd)}</span>`:''}</div>
+    <div class="ls"><button type="button" onclick="openDMReport(${+uid})">신고하기</button>
+      ${blocked?`<button type="button" onclick="dmUnblock(${+uid})">차단 해제</button>`:`<button type="button" class="rd" onclick="dmBlock(${+uid})">차단하기</button>`}</div>
+    <button type="button" class="x" onclick="dm7DlgClose()">닫기</button>`);
 }
 function openDMReport(uid){
   const name=state._roomName||'상대';
-  let h=`<div class="sh-top"><h3>신고하기</h3><div class="cl" role="button" tabindex="0" aria-label="닫기" onclick="closeOv()">×</div></div>
-    <div class="sd"><b>${esc(name)}</b>님과의 대화를 신고해요. 최근 대화가 함께 전달되고, 운영자가 확인한 뒤 조치해요.</div>`;
-  DM_REPORT_REASONS.forEach((r,i)=>{ h+=`<button class="btn ghost" style="margin-bottom:9px;justify-content:flex-start;text-align:left" onclick="dmReport(${+uid},${i})">${esc(r)}</button>`; });
-  h+=`<label style="display:flex;align-items:center;gap:8px;margin:6px 2px 4px;font-size:14px;color:var(--gray)">
-      <input type="checkbox" id="dmRepBlock" checked style="accent-color:var(--coral)"> 신고하면서 차단하기</label>
-    <div class="note" style="text-align:left">허위·보복성 신고는 제재될 수 있어요.</div>`;
-  document.getElementById('sheet').innerHTML=h;
-  document.getElementById('ov').classList.add('on');
+  dm7Dlg(`<h3>신고하기</h3><p class="sd"><b>${esc(name)}</b>님과의 대화를 신고해요. 최근 대화가 함께 전달되고, 운영자가 확인한 뒤 조치해요.</p>
+    <div class="ls">${DM_REPORT_REASONS.map((r,i)=>`<button type="button" class="sm" onclick="dmReport(${+uid},${i})">${esc(r)}</button>`).join('')}</div>
+    <label class="ck"><input type="checkbox" id="dmRepBlock" checked style="accent-color:var(--coral)"> 신고하면서 차단하기</label>
+    <p class="nt">허위·보복성 신고는 제재될 수 있어요.</p>
+    <button type="button" class="x" onclick="dm7DlgClose()">닫기</button>`);
 }
 async function dmReport(uid, i){
   const alsoBlock=!!(document.getElementById('dmRepBlock')||{}).checked;
@@ -63209,9 +63232,10 @@ async function dmReport(uid, i){
     await api('/report',{method:'POST',body:JSON.stringify({target_type:'dm', target_id:+uid, reason:DM_REPORT_REASONS[i]||'기타'})});
   }catch(e){ toast('신고를 보내지 못했어요 · 잠시 후 다시 시도해 주세요'); return; }
   if(alsoBlock){ await dmBlock(uid, true); return; }
-  closeOv(); toast('신고가 접수됐어요 · 운영자가 확인해요');
+  closeOv(); dm7DlgClose(); toast('신고가 접수됐어요 · 운영자가 확인해요');
 }
 async function dmBlock(uid, fromReport){
+  dm7DlgClose();
   if(!fromReport && !await askConfirm('이 사용자를 차단할까요?\n상대가 나에게 메시지를 보낼 수 없게 돼요.')) return;
   try{ await api('/block',{method:'POST',body:JSON.stringify({user_id:+uid, ctx:'dm'})}); try{ if(BLK) BLK.add(+uid); }catch(e){} }
   catch(e){ toast('차단하지 못했어요 · 잠시 후 다시 시도해 주세요'); return; }
@@ -63224,7 +63248,7 @@ async function dmUnblock(uid){
   try{ await api('/unblock',{method:'POST',body:JSON.stringify({user_id:+uid})}); }
   catch(e){ toast('해제하지 못했어요'); return; }
   DM_BLOCKED.delete(+uid);
-  closeOv(); renderChat(); toast('차단을 해제했어요');
+  closeOv(); dm7DlgClose(); renderChat(); toast('차단을 해제했어요');
 }
 function renderChat(){
   if(state.chatRoom){ renderRoom(); return; }
@@ -63267,7 +63291,6 @@ const DM7_I={
   send:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   plus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'   // 12/07(1207g) 대표님 <사진이 아니라 + 버튼>
 };
-const DM7_QUICK=['도착했어요','조금 늦어요','오늘 고마웠어요','다음에 또 쳐요'];
 function dm7When(at){
   const d=new Date(+at||0); if(!+at||isNaN(d)) return '';
   const n=new Date(), a=new Date(d).setHours(0,0,0,0), b=new Date(n).setHours(0,0,0,0), dd=Math.round((b-a)/864e5);
@@ -63291,7 +63314,7 @@ function dm7Filter(q){
 }
 let CHAT_POLL=null, CHAT_MSGS=[];
 /* 12/07(1207i) 새 말만 받아 온다 — last: 받은 마지막 말 번호 · now: 서버 시각(지워진 말을 묻는 기준) · more: 앞에 더 있다 · v2: 서버가 새 방식인가 */
-let CHAT_SYNC={last:0, now:0, more:false, v2:false}, DM7_HELD=0;
+let CHAT_SYNC={last:0, now:0, more:false, v2:false}, DM7_HELD=false;
 function stopChatPoll(){ if(CHAT_POLL){ clearInterval(CHAT_POLL); CHAT_POLL=null; } }
 /* 서버 대화방은 1:1 뿐이다. 클럽 단체방은 두지 않는다 —
    단체 공지는 클럽 '소식', 참석 확인은 '일정'이 맡는다. */
@@ -63351,45 +63374,85 @@ function dm7Bub(m, i){
 }
 function dm7Photo(i){
   const m=CHAT_MSGS[i]; if(!m||!m.img) return;
-  const ov=document.getElementById('ov');
-  if(Date.now()-DM7_HELD<900 || (ov&&ov.classList.contains('on')&&document.querySelector('#sheet .dm7-sh'))) return;   // 길게 눌러 창을 연 손을 뗄 때의 탭은 넘긴다
+  if(DM7_HELD) return;                                              // 길게 눌러 작은 창을 연 손을 뗄 때의 탭은 넘긴다
   openPhotoView(m.img,'사진');
 }
-/* 12/07(1207i) 대표님 <보낸 말 · 사진 지우기> — 말풍선을 길게 누르면(컴퓨터는 오른쪽 단추) 복사 · 지우기 */
+/* 12/07(1207k) 대표님 <메시지를 누르면 그 메시지 위에 복사 삭제가 떠야> — 글은 누르면, 사진은 길게 누르면(누르면 크게 보기). 컴퓨터는 오른쪽 단추도.
+   DM7_HELD: 길게 눌러 창을 열었다 — 그 손을 뗄 때 오는 탭은 넘긴다(다음에 화면을 누르면 풀린다) */
 function dm7Hold(box){
   if(!box || box._hold) return; box._hold=1;
+  if(!window._dm7pd){ window._dm7pd=1; document.addEventListener('pointerdown', ()=>{ DM7_HELD=false; }, true); }
   let t=0, x=0, y=0;
-  const at=e=>{ const el=e.target&&e.target.closest ? e.target.closest('.dm7-m[data-i]') : null; return el && e.target.closest('p') ? +el.dataset.i : -1; };
+  const row=e=>{ const b=e.target&&e.target.closest ? e.target.closest('.dm7-m[data-i] > p') : null; return b ? b.parentElement : null; };
   const clr=()=>{ if(t){ clearTimeout(t); t=0; } };
-  box.addEventListener('contextmenu', e=>{ const i=at(e); if(i<0) return; e.preventDefault(); clr(); dm7Menu(i); });
-  box.addEventListener('pointerdown', e=>{ clr(); const i=at(e); if(i<0 || e.button) return; x=e.clientX; y=e.clientY; t=setTimeout(()=>{ t=0; dm7Menu(i); }, 550); });
+  box.addEventListener('click', e=>{
+    const tg=e.target; if(!tg || !tg.closest || tg.closest('.dm7-pop')) return;
+    if(tg.closest('.dm7-m.them > .av7, .dm7-m.them > .ph')){ const id=state.chatRoom; if(isSrvRoom(id)) openDMSafety(+id.slice(3)); return; }   // 말풍선 옆 얼굴 → 신고 · 차단
+    const r=row(e); if(!r) return;
+    if(DM7_HELD){ DM7_HELD=false; return; }
+    const i=+r.dataset.i, m=CHAT_MSGS[i];
+    if(e._dm7was===i) return;                                        // 열려 있던 그 말을 다시 누르면 닫기만
+    if(m && m.img && !m.st) return;                                  // 사진은 누르면 크게
+    dm7Menu(i);
+  });
+  box.addEventListener('contextmenu', e=>{ const r=row(e); if(!r) return; e.preventDefault(); clr(); DM7_HELD=true; dm7Menu(+r.dataset.i); });
+  box.addEventListener('pointerdown', e=>{ clr(); const r=row(e); if(!r || e.button) return; x=e.clientX; y=e.clientY; const i=+r.dataset.i; t=setTimeout(()=>{ t=0; DM7_HELD=true; dm7Menu(i); }, 550); });
   box.addEventListener('pointermove', e=>{ if(t && (Math.abs(e.clientX-x)>10 || Math.abs(e.clientY-y)>10)) clr(); });
   ['pointerup','pointercancel','pointerleave'].forEach(k=>box.addEventListener(k, clr));
 }
+function dm7PopClose(){
+  document.removeEventListener('click', dm7PopOut, true);
+  document.querySelectorAll('.dm7-pop').forEach(e=>e.remove());
+}
+/* 창 밖을 누르면 닫는다 — 어느 말의 창이었는지 그 탭에 적어 둔다(같은 말을 다시 누른 것이면 다시 열지 않게) */
+function dm7PopOut(e){
+  const pop=document.querySelector('.dm7-pop'); if(!pop){ dm7PopClose(); return; }
+  if(e.target && e.target.closest && e.target.closest('.dm7-pop')) return;
+  if(DM7_HELD) return;                                               // 길게 눌러 연 손을 떼는 탭
+  e._dm7was=+pop.parentElement.dataset.i;
+  dm7PopClose();
+}
 function dm7Menu(i){
   const id=state.chatRoom, m=isSrvRoom(id)?CHAT_MSGS[i]:null;
-  if(!m || m.pending || m.fail || m.st) return;
+  const row=document.querySelector(`#msgsBox .dm7-m[data-i="${+i}"]`);
+  dm7PopClose();
+  if(!m || !row || m.pending || m.fail || m.st) return;
   const can=!!(m.me && m.id);
   if(!m.t && !can) return;
-  DM7_HELD=Date.now();
-  document.getElementById('sheet').innerHTML=`<div class="dm7-sh"><div class="hdl" aria-hidden="true"></div>
-    ${m.t?`<button type="button" class="r" onclick="dm7Copy(${i})">복사</button>`:''}
-    ${can?`<button type="button" class="r rd" onclick="dm7Del(${i})">지우기</button>`:''}
-    <button type="button" class="r cl" onclick="closeOv()">닫기</button></div>`;
-  document.getElementById('ov').classList.add('on');
+  const pop=document.createElement('div'); pop.className='dm7-pop'; pop.setAttribute('role','menu');
+  pop.innerHTML=`${m.t?`<button type="button" role="menuitem" onclick="dm7Copy(${+i})">복사</button>`:''}${can?`<button type="button" role="menuitem" class="rd" onclick="dm7Del(${+i})">삭제</button>`:''}`;
+  row.appendChild(pop);
+  /* 말풍선 위에 — 위가 좁으면(맨 위 줄) 아래에 */
+  const bub=row.querySelector('p'), box=document.getElementById('msgsBox');
+  if(bub && box && bub.getBoundingClientRect().top - box.getBoundingClientRect().top < 60) pop.classList.add('dn');
+  document.addEventListener('click', dm7PopOut, true);                 // 지금 이 탭은 이미 지나갔다 — 다음 탭부터 본다
 }
 function dm7Copy(i){
-  const m=CHAT_MSGS[i]; closeOv(); if(!m||!m.t) return;
+  const m=CHAT_MSGS[i]; dm7PopClose(); if(!m||!m.t) return;
   const ok=()=>toast('복사했어요', true);
   const old=()=>{ try{ const ta=document.createElement('textarea'); ta.value=m.t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0';
       document.body.appendChild(ta); ta.select(); const r=document.execCommand('copy'); ta.remove(); if(r) ok(); else toast('복사하지 못했어요'); }catch(e){ toast('복사하지 못했어요'); } };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m.t).then(ok, old); else old();
 }
 async function dm7Del(i){
-  const m=CHAT_MSGS[i]; closeOv(); if(!m || !m.me || !m.id) return;
+  const m=CHAT_MSGS[i]; dm7PopClose(); if(!m || !m.me || !m.id) return;
   if(!await askConfirm('이 메시지를 지울까요?\n상대 화면에서도 지워져요')) return;
   try{ await api(`/dm/${+m.id}`, {method:'DELETE'}); dm7Gone(m); paintMsgs(true); loadDMThreads && loadDMThreads(); }
   catch(e){ toast('지우지 못했어요 · 잠시 뒤 다시 해 주세요'); }
+}
+/* 12/07(1207k) 화면 가운데 팝업 — 대표님 <중간에 팝업으로 뜨는 게 맞습니다>(신고 · 차단) */
+function dm7Dlg(html){
+  dm7DlgClose(true);
+  const el=document.createElement('div'); el.id='dm7Dlg'; el.className='dlg7';
+  el.innerHTML=`<div class="bx" role="dialog" aria-modal="true">${html}</div>`;
+  el.addEventListener('click', e=>{ if(e.target===el) dm7DlgClose(); });
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('on'));
+}
+function dm7DlgClose(now){
+  const el=document.getElementById('dm7Dlg'); if(!el) return;
+  if(now){ el.remove(); return; }
+  el.id=''; el.classList.remove('on'); setTimeout(()=>{ try{ el.remove(); }catch(e){} }, 200);
 }
 function roomBubbles(msgs){
   if(!msgs.length) return `<div class="dm7-0 sm"><b>첫 메시지를 보내 보세요</b><span>연락처를 주고받지 않아도 여기서 약속을 잡을 수 있어요</span></div>`;
@@ -63424,14 +63487,18 @@ function paintMsgs(keep){
   const id=state.chatRoom; if(!id) return;
   const box=document.getElementById('msgsBox'); if(!box) return;
   const srv=isSrvRoom(id);
-  const sc=document.getElementById('scroll'), h0=sc?sc.scrollHeight:0, t0=sc?sc.scrollTop:0;
+  /* 12/07(1207k) 움직이는 곳은 대화 칸(#msgsBox) — :has 를 모르는 옛 웹뷰에서는 예전처럼 화면(#scroll)이 움직인다 */
+  const sc=dm7Sc(), h0=sc?sc.scrollHeight:0, t0=sc?sc.scrollTop:0;
+  dm7PopClose();
   box.innerHTML = (srv&&CHAT_SYNC.more?`<button type="button" class="dm7-more" onclick="dm7Older()">이전 대화 보기</button>`:'') + roomBubbles(srv?CHAT_MSGS:(state.chats[id]||{msgs:[]}).msgs);
   if(srv) dm7Hold(box);
   if(keep){ if(sc) sc.scrollTop=t0+(sc.scrollHeight-h0); return; }   // 12/07(1207i) 앞쪽을 더 불렀거나 지웠을 때 — 보던 자리 그대로
-  if(sc) sc.scrollTop=sc.scrollHeight;
+  dm7Bottom();
   /* 사진은 늦게 그려져 키가 바뀐다 — 다 그려지면 맨 아래로 한 번 더 */
-  box.querySelectorAll('.im img').forEach(im=>{ if(!im.complete) im.addEventListener('load', ()=>{ const s=document.getElementById('scroll'); if(s) s.scrollTop=s.scrollHeight; }, {once:true}); });
+  box.querySelectorAll('.im img').forEach(im=>{ if(!im.complete) im.addEventListener('load', dm7Bottom, {once:true}); });
 }
+function dm7Sc(){ const b=document.getElementById('msgsBox'); return (b && getComputedStyle(b).overflowY==='auto' && b.scrollHeight>b.clientHeight+1) ? b : document.getElementById('scroll'); }
+function dm7Bottom(){ [document.getElementById('msgsBox'), document.getElementById('scroll')].forEach(e=>{ if(e) e.scrollTop=e.scrollHeight; }); }
 function renderRoom(){
   const id=state.chatRoom;
   const srv=isSrvRoom(id);
@@ -63443,12 +63510,12 @@ function renderRoom(){
   }
   const uid=srv?+id.slice(3):0, blocked=srv&&DM_BLOCKED.has(uid);
   const oth=dm7Other(), ocd=String((oth&&oth.code)||'');
-  let h=`<div class="dm7-room"><div class="dm7-top"><button type="button" class="bk" aria-label="뒤로" onclick="backChat()">${DM7_I.back}</button>${dm7Av(oth)}
-      <span class="c"><b>${esc(name)}</b><span>${blocked?'차단한 사용자':ocd?`#${esc(ocd)}`:'1:1 대화'}</span></span>${
+  let h=`<div class="dm7-room"><div class="dm7-top"><button type="button" class="bk" aria-label="뒤로" onclick="backChat()">${DM7_I.back}</button>${srv?`<button type="button" class="pf" aria-label="${esc(name)} · 신고 · 차단" onclick="openDMSafety(${uid})">`:''}${dm7Av(oth)}
+      <span class="c"><b>${esc(name)}</b><span>${blocked?'차단한 사용자':ocd?`#${esc(ocd)}`:'1:1 대화'}</span></span>${srv?'</button>':''}${
       srv ? `<button type="button" class="mo" aria-label="신고 · 차단" onclick="openDMSafety(${uid})">${DM7_I.more}</button>`
           : `<button type="button" class="mo" aria-label="신고" onclick="openReport('${esc(String(name).replace(/'/g,''))}')">${DM7_I.more}</button>`}</div>
     <div class="dm7-msgs msgs" id="msgsBox"></div>
-    <div class="dm7-ft">${blocked?'':`<div class="dm7-qk" aria-label="빠른 답장">${DM7_QUICK.map(t=>`<button type="button" onclick="dm7Quick(${esc(jsArg(t))})">${esc(t)}</button>`).join('')}</div>`}
+    <div class="dm7-ft">
       <div class="dm7-bar">${srv&&!blocked?`<label class="at" aria-label="사진 보내기">${DM7_I.plus}<input type="file" id="dm7File" accept="image/*" onchange="dm7Pick(this)"></label>`:''}<textarea id="chatIn" rows="1" placeholder="메시지 보내기" maxlength="500" aria-label="메시지"
         oninput="dm7Grow(this)" onkeydown="if(enterKey(event)&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
         <button type="button" id="dm7Send" class="sd" aria-label="보내기" onclick="sendChat()" disabled>${DM7_I.send}</button></div></div></div>`;
@@ -63470,7 +63537,6 @@ function dm7Grow(t){
   t.style.height='auto'; t.style.height=Math.min(120, t.scrollHeight)+'px';
   const b=document.getElementById('dm7Send'); if(b) b.disabled=!t.value.trim();
 }
-function dm7Quick(t){ const inp=document.getElementById('chatIn'); if(!inp) return; inp.value=t; sendChat(); }
 function dm7Retry(i){
   const m=CHAT_MSGS[i]; if(!m||!m.fail) return;
   CHAT_MSGS.splice(i,1);
@@ -67493,6 +67559,8 @@ function navClub(){
   go('club');
 }
 function navBackStep(){
+  if(document.getElementById('dm7Dlg')){ dm7DlgClose(); return true; }               // 12/07(1207k) 신고 · 차단 팝업
+  if(document.querySelector('.dm7-pop')){ dm7PopClose(); return true; }               //              말풍선 위 작은 창
   if(phvIsOpen()){ phvClose(); return true; }
   if(wnIsOpen()){ wnClose(); return true; }                        // 12/06(1206f) 새로운 버전이 나왔어요
   if(typeof frsIsOpen==='function' && frsIsOpen()){ frsClose(); return true; }   // 12/07(1206k) 직접 짜기 사람 고르기
