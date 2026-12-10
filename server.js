@@ -285,15 +285,35 @@ function appVerOf(req) {
   const v = String(req.headers['x-app-version'] || '').trim().slice(0, 24);
   return /^\d+(\.\d+){0,3}( \(\w{1,10}\))?$/.test(v) ? v : '';
 }
+/* 12/08(1208e) 대표님 <회원 중 한 분이 자꾸 로그인이 풀려서 클럽 정보를 불러올 수 없다고> — 관리자 오류에 <로그인 풀림 bad_token · 토큰 31 ~ 69일>.
+   토큰은 30일짜리라, 30일 넘게 앱을 안 연 사람(시즌이 쉬는 겨울 · 한 달 쉰 회원)은 다음에 열 때 풀렸다.
+   서명이 맞고 마지막으로 받은 지 180일 안이면 만료된 토큰도 받아 준다 — 받는 순간 새 토큰을 실어 보낸다(아래 X-New-Token).
+   전체 로그아웃(token_version) · 정지는 예전 그대로 막는다. 풀릴 때는 까닭(why: expired · invalid · no_user)을 같이 준다 — 앱이 관리자 오류에 남긴다 */
+const TOKEN_IDLE_DAYS = 180;
+function tokVerify(t) {
+  try { return { p: jwt.verify(t, JWT_SECRET) }; }
+  catch (e) {
+    if (e && e.name === 'TokenExpiredError') {
+      try {
+        const p = jwt.verify(t, JWT_SECRET, { ignoreExpiration: true });
+        if (p && Date.now() / 1000 - (+p.iat || 0) <= TOKEN_IDLE_DAYS * 86400) return { p, late: true };
+      } catch (e2) {}
+      return { why: 'expired' };
+    }
+    return { why: 'invalid' };
+  }
+}
 function auth(req, res, next) {
   const h = req.headers.authorization || '';
   const t = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!t) return res.status(401).json({ error: 'no_token' });
+  const v = tokVerify(t);
+  if (!v.p) return res.status(401).json({ error: 'bad_token', why: v.why });
   try {
-    const p = jwt.verify(t, JWT_SECRET);
+    const p = v.p;
     req.uid = p.id;
     const u = db.prepare('SELECT suspended, token_version FROM users WHERE id=?').get(req.uid);
-    if (!u) return res.status(401).json({ error: 'bad_token' });
+    if (!u) return res.status(401).json({ error: 'bad_token', why: 'no_user' });
     if (u.suspended) return res.status(403).json({ error: 'suspended' });
     if ((p.tv || 0) !== (u.token_version || 0))          // 다른 기기에서 전체 로그아웃함
       return res.status(401).json({ error: 'token_revoked' });
@@ -339,7 +359,7 @@ function auth(req, res, next) {
       }
     } catch (e) {}
     next();
-  } catch { return res.status(401).json({ error: 'bad_token' }); }
+  } catch { return res.status(401).json({ error: 'bad_token', why: 'error' }); }
 }
 /* ── 둘러보기(로그인 전) ──
    앱을 처음 깐 사람이 로그인 없이 라운지 · 코트 화면 · 코트 지도를 구경할 수 있게,
@@ -360,7 +380,8 @@ function tryUid(req) {
   const h = req.headers.authorization || '';
   const t = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!t) return null;
-  try { return jwt.verify(t, JWT_SECRET).id; } catch { return null; }
+  const v = tokVerify(t);                              // 12/08(1208e) 만료 뒤 180일 안의 토큰도 같은 사람으로
+  return v.p ? v.p.id : null;
 }
 const getUser = (id) => db.prepare('SELECT * FROM users WHERE id=?').get(id);
 /* 내 정보로 내보낼 때 — 비밀번호 해시 · 개발용 PIN · 토큰 세대는 본인에게도 보내지 않는다 (10/29 구조 점검) */
@@ -496,7 +517,7 @@ app.get('/auth/resume', (req, res) => {
   const t = sessCookieTok(req);
   if (!t) return res.json({ token: null });
   try {
-    const p = jwt.verify(t, JWT_SECRET);
+    const p = tokVerify(t).p; if (!p) throw new Error('bad');   // 12/08(1208e) 쿠키의 토큰도 180일 안이면 되찾는다
     const u = db.prepare('SELECT id, suspended, token_version FROM users WHERE id=?').get(p.id);
     if (!u || u.suspended || (p.tv || 0) !== (u.token_version || 0)) { sessClear(res); return res.json({ token: null }); }
     return res.json({ token: sign({ id: u.id }) });
@@ -1874,7 +1895,15 @@ app.get('/clubs/:id/public', (req, res) => {
     let d = {}; try { d = JSON.parse(r.data); } catch (e) {}
     const gs = (d.games || []).filter(g => g.sa != null && g.sb != null);
     const dayPt = {};
+    /* 12/09(1209l) 기권 경기는 승패 없이 남은 분 보정 */
+    const wb = cbWoBonus(gs, p => p && p.name);
+    Object.keys(wb).forEach(nm => {
+      dayPt[nm] = (dayPt[nm] || 0) + wb[nm];
+      const p0 = gs.flatMap(g => [...(g.teamA || []), ...(g.teamB || [])]).find(p => p && p.name === nm);
+      if (p0 && !/^g/i.test(String(p0.id || ''))) { pts[nm] = (pts[nm] || 0) + wb[nm]; (dayCnt[nm] = dayCnt[nm] || new Set()).add(r.date); }
+    });
     gs.forEach(g => {
+      if (cbWo(g)) return;
       const a = g.teamA || [], b = g.teamB || [];
       const win = g.sa > g.sb ? 3 : (g.sa === g.sb ? 1 : 0);
       const lose = g.sb > g.sa ? 3 : (g.sa === g.sb ? 1 : 0);
@@ -1903,7 +1932,7 @@ app.get('/clubs/:id/public', (req, res) => {
   const ranking = c.rank_scope === 'me' ? [] : Object.keys(pts)
     .map(nm => {
       const dn = (dayCnt[nm] || new Set()).size || 1;
-      return { name: maskName(nm), pts: pts[nm], days: dn,
+      return { name: maskName(nm), pts: Math.round(pts[nm] * 10) / 10, days: dn,
                games: gameCnt[nm] || 0, avg: Math.round(pts[nm] / dn * 10) / 10 };
     })
     .filter(r => r.games >= 25)   // 11/26 대표님 <랭킹은 25경기 이상 참여자만> (앱 rkMinG 와 같은 값)
@@ -1946,7 +1975,7 @@ app.get('/clubs/:id/public/day/:date', (req, res) => {
   const done = (d.games || []).filter(g => g.sa != null && g.sb != null);
   const games = done.map(g => ({
     r: g.r || 1, court: g.playCourt || g.c || 1,
-    a: nm(g.teamA), b: nm(g.teamB), sa: g.sa, sb: g.sb,
+    a: nm(g.teamA), b: nm(g.teamB), sa: g.sa, sb: g.sb, ...(cbWo(g) ? { wo: 1 } : {}),
   }));
   /* 그날 순위 — 시즌과 같은 셈법(승 3 · 무 1)에, 가른 게임 차를 더해 동점을 푼다 */
   const tally = {};
@@ -1957,11 +1986,15 @@ app.get('/clubs/:id/public/day/:date', (req, res) => {
     if (pt === 3) t.w++; else if (pt === 1) t.d++; else t.l++;
   };
   done.forEach(g => {
+    if (cbWo(g)) return;                               // 12/09(1209l) 기권 경기는 승패 없이
     const pa = g.sa > g.sb ? 3 : (g.sa === g.sb ? 1 : 0);
     const pb = g.sb > g.sa ? 3 : (g.sa === g.sb ? 1 : 0);
     (g.teamA || []).forEach(p => put(p, pa, g.sa, g.sb));
     (g.teamB || []).forEach(p => put(p, pb, g.sb, g.sa));
   });
+  /* 기권 경기의 남은 분 — 그날 평균 승점을 한 경기만큼 더(보정) */
+  const wb = cbWoBonus(done, p => p && p.name);
+  Object.keys(wb).forEach(n => { const t = tally[n]; if (t) t.pts = Math.round((t.pts + wb[n]) * 10) / 10; });
   const standings = Object.values(tally)
     .sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf)
     .map((t, i) => ({ pos: i + 1, ...t, diff: t.gf - t.ga }));
@@ -2364,7 +2397,7 @@ app.put('/clubs/:id/bracket2', auth, (req, res) => {          // 발행/수정 �
       for (const g of (data.games || [])) {
         const o = old.get(key(g));
         if (!o) continue;
-        if (o.sa != null && o.sb != null) {
+        if (o.sa != null && o.sb != null && !(o.wo && !g.wo)) {   // 12/09(1209l) 기권을 푸는 PUT 은 0:0 을 되살리지 않는다
           if (g.sa !== o.sa || g.sb !== o.sb) kept++;
           g.sa = o.sa; g.sb = o.sb;
           for (const f of ['by', 'at', 'atMs', 'byHelp']) { if (o[f] !== undefined) g[f] = o[f]; else delete g[f]; }
@@ -2424,9 +2457,42 @@ app.put('/clubs/:id/bracket2', auth, (req, res) => {          // 발행/수정 �
    알림을 누르면 앱이 그 모임의 대진을 바로 연다(link: cb2:<모임 번호>).
    같은 모임에 10분 안에 다시 짜면 한 번만 보낸다. */
 const CB_NOTIFY_AT = new Map();
+/* 12/09(1209j) 지난 날짜 대진 — 끝난 모임 기록을 나중에 넣을 때는 <대진이 나왔어요> · <N번 코트로 가주세요>를 보내지 않는다.
+   저녁 모임이 자정을 넘기는 날은 다음 날 새벽 6시까지 그날 것으로 본다. 날짜를 못 읽으면 예전처럼 보낸다 */
+function cbLiveDay(d) {
+  const s = String(d || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return true;
+  const k = new Date(Date.now() + 9 * 36e5), today = k.toISOString().slice(0, 10);
+  if (s >= today) return true;
+  return s === new Date(k.getTime() - 864e5).toISOString().slice(0, 10) && k.getUTCHours() < 6;
+}
+/* 12/09(1209l) 먼저 간 분 — 대진은 그대로 두고 그분 경기만 기권(앱 운영진 메뉴 <먼저 가요> · 점수 넣기 창). 12/09(1209m) 대타는 뺐다.
+   · 기권(g.wo={out:[먼저 간 분]}) — 먼저 가서 못 친 경기. 0:0 으로 저장해 끝난 경기로 보이게 하고, 승패 · 득실에는 넣지 않는다.
+     같이 칠 세 분은 그날 친 경기의 평균 승점을 한 경기만큼 더 받는다(보정). 먼저 간 분은 없다. 앱(cbWoBonus)과 같은 셈 */
+const cbWo = g => !!(g && g.wo);
+function cbWoBonus(games, keyOf) {
+  const day = {}, out = {};
+  (games || []).forEach(g => {
+    if (!g || cbWo(g) || g.sa == null || g.sb == null) return;
+    [['teamA', 'sa', 'sb'], ['teamB', 'sb', 'sa']].forEach(([T, k, ok]) => (g[T] || []).forEach(p => {
+      if (!p) return; const key = keyOf(p); if (!key) return;
+      const d = day[key + '|' + (g.date || '')] || (day[key + '|' + (g.date || '')] = { pt: 0, g: 0 });
+      d.g++; d.pt += g[k] > g[ok] ? 3 : g[k] === g[ok] ? 1 : 0;
+    }));
+  });
+  (games || []).forEach(g => {
+    if (!cbWo(g)) return;
+    const gone = new Set(((g.wo && g.wo.out) || []).map(String));
+    [...(g.teamA || []), ...(g.teamB || [])].forEach(p => {
+      if (!p || p.id === '-' || gone.has(String(p.id))) return; const key = keyOf(p); if (!key) return;
+      const d = day[key + '|' + (g.date || '')]; if (d && d.g) out[key] = (out[key] || 0) + d.pt / d.g;
+    });
+  });
+  return out;
+}
 function cbPublishNotify(cid, eid, prevRow, data, byUid, isReset) {
   const games = (data && data.games) || [];
-  if (!games.length) return;
+  if (!games.length || !cbLiveDay(data.date)) return;
   const sig = g => `${g.r}|${g.c}|${[...(g.teamA || []), ...(g.teamB || [])].map(p => String(p && p.id)).sort().join(',')}`;
   let fresh = !prevRow || isReset;
   if (!fresh) {
@@ -2547,13 +2613,14 @@ app.patch('/clubs/:id/bracket2/score', auth, (req, res) => {  // 스코어 — �
   if (g.sa === nsa && g.sb === nsb && g.by === req.uid)
     return res.json({ ok: true, game: g, dup: true });
   g.sa = nsa; g.sb = nsb;
+  delete g.wo;                                         // 12/09(1209l) 기권이던 경기에 점수를 넣으면 정상 경기
   g.by = req.uid; g.at = now(); g.atMs = Date.now();
   /* 코트 밖에서 도운 것도 남긴다 — 승패에만 쌓이면 대신 넣어준 사람은 아무 데도 안 남는다 */
   if (!inGame) g.byHelp = 1;
   if (eid) db.prepare('UPDATE club_brackets_ev SET data=?, updated_at=? WHERE club_id=? AND event_id=?').run(JSON.stringify(data), now(), cid, eid);
   else db.prepare('UPDATE club_brackets SET data=?, updated_at=? WHERE club_id=?').run(JSON.stringify(data), now(), cid);
   cbLog(cid, data);
-  try { notifyNextUp(cid, data, g); } catch (e) {}   // 알림이 실패해도 점수 저장은 끝난 일이다
+  if (cbLiveDay(data.date)) try { notifyNextUp(cid, data, g); } catch (e) {}   // 알림이 실패해도 점수 저장은 끝난 일이다 · 지난 날짜 대진은 알리지 않는다(1209j)
   /* 점수가 들어왔으니 그 넷의 잠금화면 카드는 다시 시계로 돌린다 */
   try { liveActivityBroadcast(data, tbPhaseOf(data)); } catch (e) {}
   res.json({ ok: true, game: g });
@@ -5706,6 +5773,8 @@ app.patch('/events/:eid/attendance/:uid', auth, (req, res) => {
   const showed = v === null ? null : (v ? 1 : 0);
   const has = db.prepare('SELECT id FROM event_attendees WHERE event_id=? AND user_id=?').get(eid, target);
   if (!has) db.prepare('INSERT INTO event_attendees (event_id,user_id,status) VALUES (?,?,?)').run(eid, target, 'going');
+  /* 12/09(1209j) 왔다(showed=1)면 참석이다 — 불참 · 미정을 눌러 두고 나온 회원도 참석 명단 · 최근 4주 참석에 들어가게 */
+  else if (showed === 1) db.prepare("UPDATE event_attendees SET status='going' WHERE id=?").run(has.id);
   db.prepare('UPDATE event_attendees SET showed=?, checked_at=? WHERE event_id=? AND user_id=?')
     .run(showed, now(), eid, target);
   if (showed === 0) {                                  // 노쇼 누적을 본인에게 알려 공정하게
@@ -5740,22 +5809,36 @@ app.get('/clubs/:id/attendance/summary', auth, (req, res) => {
 //  (장부 무결성을 위해 행 자체는 유지하되 누구인지 알 수 없게)
 // ══════════════════════════════════════════════════════════════
 // 내 신청 내역 — 프로필에서 확인 (게스트 신청 · 내가 연 오픈매치 · 참가한 오픈매치)
+/* 12/10(1209s) 대표님 — 신청 내역의 지난 매치를 밀어서 숨긴다. 내 목록에서만(매치 · 참가 기록 · 다이어리는 그대로).
+   내가 연 매치이거나 참가한 매치이고, 끝났거나(시작 시각이 지남) 취소된 것만 */
+db.exec(`CREATE TABLE IF NOT EXISTS om_hidden (user_id INTEGER NOT NULL, match_id INTEGER NOT NULL, created_at BIGINT, PRIMARY KEY (user_id, match_id))`);
+app.post('/open-matches/:id/hide', auth, (req, res) => {
+  const mid = intOrNull(req.params.id);
+  const m = mid ? db.prepare('SELECT id, host_id, status, start_at FROM open_matches WHERE id=?').get(mid) : null;
+  if (!m) return res.status(404).json({ error: 'not_found' });
+  const mine = m.host_id === req.uid || !!db.prepare('SELECT 1 FROM open_match_joins WHERE match_id=? AND user_id=?').get(mid, req.uid);
+  if (!mine) return res.status(404).json({ error: 'not_found' });
+  const st = Date.parse(String(m.start_at || '').slice(0, 16) + ':00+09:00');
+  if (m.status !== 'cancelled' && !(st < now())) return res.status(400).json({ error: 'not_past', message: '끝난 매치만 숨길 수 있어요' });
+  db.prepare('INSERT OR IGNORE INTO om_hidden (user_id, match_id, created_at) VALUES (?,?,?)').run(req.uid, mid, now());
+  res.json({ ok: true });
+});
 app.get('/me/applications', auth, (req, res) => {
   const me = getUser(req.uid);
   const guest = db.prepare(`SELECT g.id, g.created_at, e.title, e.date, c.name club
     FROM event_guests g JOIN club_events e ON e.id=g.event_id JOIN clubs c ON c.id=e.club_id
     WHERE g.user_id=? OR (g.user_id IS NULL AND g.name=?)
     ORDER BY g.id DESC LIMIT 20`).all(req.uid, me ? me.name : '');
-  const hosted = db.prepare(`SELECT id, dt AS date, loc AS place, cap, status,
+  const hosted = db.prepare(`SELECT id, dt AS date, loc AS place, cap, status, start_at,
       COALESCE(NULLIF(loc,''),'오픈매치') || ' · ' || COALESCE(fmt,'') AS title,
       (SELECT COUNT(*) FROM open_match_joins j WHERE j.match_id=open_matches.id) AS joined
-    FROM open_matches WHERE host_id=? ORDER BY id DESC LIMIT 20`).all(req.uid);
+    FROM open_matches WHERE host_id=? AND id NOT IN (SELECT match_id FROM om_hidden WHERE user_id=?) ORDER BY id DESC LIMIT 20`).all(req.uid, req.uid);
   let joined = [];
   try {
-    joined = db.prepare(`SELECT m.id, m.dt AS date, m.loc AS place, m.status,
+    joined = db.prepare(`SELECT m.id, m.dt AS date, m.loc AS place, m.status, m.start_at,
         COALESCE(NULLIF(m.loc,''),'오픈매치') || ' · ' || COALESCE(m.fmt,'') AS title
       FROM open_match_joins j JOIN open_matches m ON m.id=j.match_id
-      WHERE j.user_id=? ORDER BY j.id DESC LIMIT 20`).all(req.uid);
+      WHERE j.user_id=? AND m.id NOT IN (SELECT match_id FROM om_hidden WHERE user_id=?) ORDER BY j.id DESC LIMIT 20`).all(req.uid, req.uid);
   } catch (e) { /* joins 테이블 없으면 생략 */ }
   res.json({ guest, hosted, joined });
 });
@@ -6287,6 +6370,8 @@ app.post('/notices/:nid/read', auth, (req, res) => {  // @external 앱이 화면
   res.json({ ok: true });
 });
 
+/* 12/08(1208c) 공지의 첫 줄(쓰기 화면의 제목 칸) — 알림 둘째 줄에 쓴다. 예전엔 글 앞 40자를 줄바꿈째 잘라 <제목 + 본문 앞머리>가 붙어 나왔다 */
+function noticeTitle(body) { return (String(body || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 40); }
 app.post('/clubs/:id/notices', auth, (req, res) => {
   const cid = +req.params.id;
   const m = db.prepare('SELECT role FROM club_members WHERE club_id=? AND user_id=?').get(cid, req.uid);
@@ -6308,7 +6393,7 @@ app.post('/clubs/:id/notices', auth, (req, res) => {
     .run(cid, req.uid, body, intOrNull(req.body.pinned) ? 1 : 0, now(), popupDays, poll);
   /* 운영진이 <알림 보내기>를 끄면 조용히 올린다 (기본은 보낸다) */
   if ((req.body || {}).notify !== 0 && (req.body || {}).notify !== false)
-    notifyClub(cid, req.uid, '📢', '새 공지가 올라왔어요', body.slice(0, 40));
+    notifyClub(cid, req.uid, '📢', '새 공지가 올라왔어요', noticeTitle(body));   // 12/08(1208c) 알림 둘째 줄은 공지 제목(첫 줄)
   res.json({ ok: true, id: rid(r) });
 });
 
@@ -6354,7 +6439,7 @@ app.patch('/notices/:id', auth, (req, res) => {
   const popup = b.popup_days === undefined ? n.popup_days : Math.max(0, Math.min(14, intOrNull(b.popup_days) || 0));
   db.prepare('UPDATE notices SET body=?, pinned=?, popup_days=?, edited_at=? WHERE id=?')
     .run(body, pinned, popup, changed ? now() : (n.edited_at || null), n.id);
-  if (changed && (b.notify === 1 || b.notify === true)) notifyClub(n.club_id, req.uid, '📢', '공지가 수정됐어요', body.slice(0, 40));
+  if (changed && (b.notify === 1 || b.notify === true)) notifyClub(n.club_id, req.uid, '📢', '공지가 수정됐어요', noticeTitle(body));
   res.json({ ok: true, notice: db.prepare('SELECT * FROM notices WHERE id=?').get(n.id) });
 });
 app.delete('/notices/:id', auth, (req, res) => {
@@ -6956,6 +7041,11 @@ app.post('/open-matches/:id/absent', auth, limitWrite, (req, res) => {
   if (to && to !== req.uid) sendPush(to, { icon: '⏱', title: '안 온 사람이 있대요', body: `${(getUser(target) || {}).name || ''} 님 · 알린 사람 ${n}명`, link: `match:${mid}` });
   res.json({ ok: true, reports: n });
 });
+/* 12/08(1208d) 1코트 대진은 시계 없이 게임 순서대로 친다(앱의 omSeq 와 같은 셈 — 대진이 쓰는 코트가 하나).
+   알림 글에서 <내 경기 시각>을 <내 경기 순서>로 바꿀 때 쓴다. br: 대진(객체 또는 저장된 글자) */
+function omSeqBr(br) {
+  try { const b = typeof br === 'string' ? JSON.parse(br) : br; return !!(b && Array.isArray(b.courts) && b.courts.length === 1); } catch (e) { return false; }
+}
 /* 4명 매치는 대진이 정해져 있다 — 파트너를 한 번씩 바꿔 3게임 + 한 게임 더(11/16 시간 대진 · 모두 4게임).
    4라운드(20분 게임 + 5분 전환 — 95분)가 안 들어가는 짧은 매치는 3게임 그대로. 앱의 omyBracket 과 같은 순서여야 한다
    11/18 1118a — 한 번 더 치는 4게임은 세 가지 짝 가운데 티어 합이 가장 비슷한 짝(omAutoRepeat · 같으면 첫 짝 — 예전 그대로).
@@ -8005,6 +8095,14 @@ async function sendPush(userId, msg, opts) {
     });
   }
 }
+/* 12/10(1209r) 대표님 시안 ⑤ — 알림 목록에서 밀어 지우기. 내 알림만 */
+app.delete('/notifications/:id', auth, (req, res) => {
+  const id = intOrNull(req.params.id);
+  if (!id) return res.status(400).json({ error: 'bad_id' });
+  const r = db.prepare('DELETE FROM notifications WHERE id=? AND user_id=?').run(id, req.uid);
+  if (!r || !r.changes) return res.status(404).json({ error: 'not_found' });
+  res.json({ ok: true });
+});
 app.get('/notifications', auth, (req, res) => {
   const rows = db.prepare('SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 50').all(req.uid);
   /* 12/07(1206l) 모임 알림(ev_id) — 그 모임이 아직 앞인지(ev_open) · 내 답(ev_my). 앱이 알림 줄에 [갈게요][못 가요]를 띄울지 정한다.
@@ -11726,6 +11824,8 @@ try { db.exec('ALTER TABLE dms ADD COLUMN img TEXT'); } catch (e) {}
 /* 12/07(1207i) 지운 말(deleted_at) · 보관 기간이 지나 지운 사진(img_x) */
 try { db.exec('ALTER TABLE dms ADD COLUMN deleted_at BIGINT'); } catch (e) {}
 try { db.exec('ALTER TABLE dms ADD COLUMN img_x INTEGER DEFAULT 0'); } catch (e) {}
+/* 12/08(1208e) 대표님 <한 번 본 사진은 상대가 더 못 보게 · 용량 확보> — 받은 사람이 한 번 열어 본 때(img_seen). 그때 그림 파일을 지운다 */
+try { db.exec('ALTER TABLE dms ADD COLUMN img_seen BIGINT'); } catch (e) {}
 const DM_IMG_MAX = 3 * 1024 * 1024, DM_IMG_PER_10M = 30, DM_IMG_HITS = new Map();
 /* 보낸 글자가 아니라 그림 머리로 본다 — PNG · JPEG · WEBP 만 */
 function dmImgKind(buf) {
@@ -11749,13 +11849,15 @@ function appVerLt(v, a, b, c) {
   return false;
 }
 /* ── 12/07(1207i) 대표님이 고른 보완 — 도배 막기 · 지우기 · 새 말만 받기 · 사진 1년 ── */
-const DM_GONE = '지운 메시지예요', DM_IMG_GONE = '보관 기간이 지나 지워진 사진이에요';
+const DM_GONE = '지운 메시지예요', DM_IMG_GONE = '보관 기간이 지나 지워진 사진이에요', DM_IMG_SEEN_TO = '한 번 본 사진이에요', DM_IMG_SEEN_FROM = '상대가 확인한 사진이에요';
 const DM_STRANGER_PER_DAY = 3, DM_PER_MIN = 30, DM_IMG_KEEP_MS = 365 * 864e5, DM_PAGE = 200, DM_RATE = new Map();
 /* 밖으로 내보내는 모양 — 지운 말 · 기한이 지난 사진은 글로(st: del · exp), 옛 앱에는 사진을 안내 글로 */
 function dmOut(r, uid, oldApp) {
-  const st = r.deleted_at ? 'del' : (r.img_x && !r.img ? 'exp' : '');
-  const body = st === 'del' ? DM_GONE : (st === 'exp' && !r.body) ? DM_IMG_GONE : (oldApp && r.img && !r.body) ? DM_IMG_OLD : (r.body || '');
-  return { id: r.id, from_id: r.from_id, to_id: r.to_id, body, img: st ? null : (r.img || null), created_at: r.created_at, read: r.read, st, mine: r.from_id === uid };
+  /* 12/08(1208e) seen — 받은 사람이 한 번 본 사진(그림은 지웠다). 글이 함께 있었으면 글은 남는다 */
+  const st = r.deleted_at ? 'del' : (r.img_seen && !r.img) ? 'seen' : (r.img_x && !r.img ? 'exp' : '');
+  const body = st === 'del' ? DM_GONE : (st === 'seen' && !r.body) ? (r.from_id === uid ? DM_IMG_SEEN_FROM : DM_IMG_SEEN_TO)
+    : (st === 'exp' && !r.body) ? DM_IMG_GONE : (oldApp && r.img && !r.body) ? DM_IMG_OLD : (r.body || '');
+  return { id: r.id, from_id: r.from_id, to_id: r.to_id, body, img: st ? null : (r.img || null), created_at: r.created_at, read: r.read, st, mine: r.from_id === uid, once: !!(r.img && !st) };
 }
 /* 아는 사이 — 같은 클럽(가입 신청 중 포함) · 같은 오픈매치(참가자끼리 · 호스트와 참가자) · 상대가 지금 모집 중인 매치의 호스트(문의).
    표가 없거나 읽지 못하면 그 줄은 건너뛴다(모르는 사이로 보고 하루 횟수 안에서 보낸다) */
@@ -11791,6 +11893,25 @@ function threadExists(a, b) {
   return !!db.prepare(`SELECT 1 FROM dms WHERE (from_id=? AND to_id=?) OR (from_id=? AND to_id=?) LIMIT 1`).get(a, b, b, a);
 }
 
+/* 12/10(1209r) 대표님 시안 ⑤ 밀어서 나가기 — 1:1 대화를 <내 목록에서만> 지운다. 나간 때의 마지막 말 번호(upto)를 적어 두고,
+   그 번호까지는 목록 · 대화방에서 보이지 않는다(상대에게는 그대로). 새 말이 오면 그 말부터 다시 보인다 */
+db.exec(`CREATE TABLE IF NOT EXISTS dm_left (
+  user_id INTEGER NOT NULL, other_id INTEGER NOT NULL, upto INTEGER NOT NULL DEFAULT 0, created_at BIGINT,
+  PRIMARY KEY (user_id, other_id)
+);`);
+function dmLeftUpto(me, other) {
+  try { const r = db.prepare('SELECT upto FROM dm_left WHERE user_id=? AND other_id=?').get(me, other); return r ? (+r.upto || 0) : 0; } catch (e) { return 0; }
+}
+app.post('/dm/with/:uid/leave', auth, (req, res) => {
+  const other = intOrNull(req.params.uid);
+  if (!other || other === req.uid) return res.status(400).json({ error: 'bad_target' });
+  const m = db.prepare('SELECT MAX(id) m FROM dms WHERE (from_id=? AND to_id=?) OR (from_id=? AND to_id=?)').get(req.uid, other, other, req.uid);
+  const upto = (m && m.m) || 0;
+  db.prepare(`INSERT INTO dm_left (user_id,other_id,upto,created_at) VALUES (?,?,?,?)
+    ON CONFLICT(user_id,other_id) DO UPDATE SET upto=excluded.upto, created_at=excluded.created_at`).run(req.uid, other, upto, now());
+  db.prepare('UPDATE dms SET read=1 WHERE from_id=? AND to_id=? AND read=0 AND id<=?').run(other, req.uid, upto);
+  res.json({ ok: true, upto });
+});
 app.get('/dm/threads', auth, (req, res) => {
   /* 12/07(1207h) 상대마다 마지막 말 하나 — 예전엔 최근 200줄에서 추려서, 한 사람과 200줄을 넘기면 다른 대화가 목록에서 빠졌다 */
   const rows = db.prepare(`SELECT d.* FROM dms d JOIN (
@@ -11802,20 +11923,36 @@ app.get('/dm/threads', auth, (req, res) => {
     const other = m.from_id === req.uid ? m.to_id : m.from_id;
     if (seen[other]) return;
     seen[other] = 1;
+    if (m.id <= dmLeftUpto(req.uid, other)) return;      // 12/10(1209r) 나간 대화 — 그 뒤로 새 말이 없으면 목록에서 뺀다
     const u0 = db.prepare('SELECT id,name,anon_nick,rating,photos FROM users WHERE id=?').get(other);
     const u = u0 ? { id: u0.id, name: u0.name, anon_nick: u0.anon_nick, rating: u0.rating, photo: userFace(u0.photos), code: userCode(u0.id) } : u0;   // 12/07(1207e) 대화 목록 얼굴(대표 사진 한 장) · 12/07(1207f) 식별코드(동명이인 찾기)
     const unread = db.prepare('SELECT COUNT(*) n FROM dms WHERE from_id=? AND to_id=? AND read=0').get(other, req.uid).n;
-    out.push({ user: u, last: m.deleted_at ? DM_GONE : (m.body || (m.img ? '사진' : (m.img_x ? '지워진 사진' : ''))), last_at: m.created_at, mine: m.from_id === req.uid, unread });
+    out.push({ user: u, last: m.deleted_at ? DM_GONE : (m.body || (m.img ? '사진' : (m.img_seen ? '본 사진' : m.img_x ? '지워진 사진' : ''))), last_at: m.created_at, mine: m.from_id === req.uid, unread });
   });
   res.json(out);
 });
 
+/* 12/10(1209o) 대표님 <채팅 타이핑 인디케이터> — <입력 중>은 메모리에만 잠깐 둔다(표 · 파일에 남기지 않는다).
+   앱이 글을 쓰는 동안 3초에 한 번 알리고, 상대가 대화방을 열고 있으면 v=2 응답의 typing 으로 받는다(6초 안에 알렸으면 1).
+   말을 보내면 바로 지운다. 차단한 사이에서는 알리지 않는다 */
+const dmTyping = new Map();                                // 'from>to' → 마지막으로 알린 때(ms)
+const DM_TYPING_MS = 6000;
+const dmTypingOn = (from, to) => { const t = dmTyping.get(from + '>' + to); return !!t && now() - t < DM_TYPING_MS; };
+app.post('/dm/with/:uid/typing', auth, (req, res) => {
+  const to = intOrNull(req.params.uid);
+  if (!to || to === req.uid) return res.status(400).json({ error: 'bad_target' });
+  if (db.prepare('SELECT 1 FROM blocks WHERE (user_id=? AND blocked_user_id=?) OR (user_id=? AND blocked_user_id=?)').get(to, req.uid, req.uid, to)) return res.json({ ok: true });
+  if (dmTyping.size > 5000) { const t = now() - DM_TYPING_MS; for (const [k, v] of dmTyping) if (v < t) dmTyping.delete(k); }
+  dmTyping.set(req.uid + '>' + to, now());
+  res.json({ ok: true });
+});
 app.get('/dm/with/:uid', auth, (req, res) => {
   const other = intOrNull(req.params.uid);
   /* 12/07(1207h) 옛 앱(1.3.5 앞)은 사진을 그리지 못해 빈 말풍선이 된다 — 글 없는 사진은 안내 글로 보낸다(웹 · 새 앱은 그대로) */
   const oldApp = !isWebReq(req) && appVerLt(appVerOf(req), 1, 3, 5);
   const q = req.query || {}, P = [req.uid, other, other, req.uid];
-  const SEL = 'SELECT id,from_id,to_id,body,img,img_x,deleted_at,created_at,read FROM dms WHERE ((from_id=? AND to_id=?) OR (from_id=? AND to_id=?))';
+  const lo = other ? dmLeftUpto(req.uid, other) : 0;        // 12/10(1209r) 나간 대화 — 나간 때까지의 말은 나에게 보이지 않는다
+  const SEL = 'SELECT id,from_id,to_id,body,img,img_x,img_seen,deleted_at,created_at,read FROM dms WHERE ((from_id=? AND to_id=?) OR (from_id=? AND to_id=?))' + (lo > 0 ? ' AND id>' + (lo | 0) : '');
   const seen = () => db.prepare('UPDATE dms SET read=1 WHERE from_id=? AND to_id=? AND read=0').run(other, req.uid);
   if (String(q.v || '') !== '2') {                       // 옛 앱 — 예전처럼 전부, 배열로
     const rows = db.prepare(SEL + ' ORDER BY id').all(...P);
@@ -11834,8 +11971,52 @@ app.get('/dm/with/:uid', auth, (req, res) => {
   }
   seen();
   const rd = db.prepare('SELECT MAX(id) m FROM dms WHERE from_id=? AND to_id=? AND read=1').get(req.uid, other);
-  const del = ds != null ? db.prepare(SEL.replace('SELECT id,from_id,to_id,body,img,img_x,deleted_at,created_at,read', 'SELECT id') + ' AND deleted_at IS NOT NULL AND deleted_at>=?').all(...P, ds - 10000).map(r => r.id) : [];
-  res.json({ msgs: rows.map(r => dmOut(r, req.uid, false)), more, read_id: (rd && rd.m) || 0, del, now: now() });
+  const del = ds != null ? db.prepare(SEL.replace('SELECT id,from_id,to_id,body,img,img_x,img_seen,deleted_at,created_at,read', 'SELECT id') + ' AND deleted_at IS NOT NULL AND deleted_at>=?').all(...P, ds - 10000).map(r => r.id) : [];
+  /* 12/08(1208e) 그사이 상대가 열어 본 사진 — 보낸 사람 화면도 <상대가 확인한 사진이에요>로 바꾼다 */
+  const seenIds = ds != null ? db.prepare(SEL.replace('SELECT id,from_id,to_id,body,img,img_x,img_seen,deleted_at,created_at,read', 'SELECT id') + ' AND img_seen IS NOT NULL AND img_seen>=?').all(...P, ds - 10000).map(r => r.id) : [];
+  res.json({ msgs: rows.map(r => dmOut(r, req.uid, false)), more, read_id: (rd && rd.m) || 0, del, seen: seenIds, now: now(), typing: dmTypingOn(other, req.uid) ? 1 : 0 });
+});
+/* 12/08(1208e) 대표님 <한 번 본 사진은 상대가 더 못 보게 해 주세요 · 그럼 용량 확보가 잘 될 것 같아요> —
+   받은 사람이 사진을 열어 다 받았을 때 앱이 부른다. 그림 파일을 지우고 img 를 비운다 → 두 사람 모두 다시 열 수 없다(보낸 사람은 <상대가 확인한 사진이에요>).
+   받은 사람만 부를 수 있다. 이미 본 사진 · 지운 말은 그대로 ok */
+app.post('/dm/:id/viewed', auth, (req, res) => {
+  const id = intOrNull(req.params.id);
+  const m = id ? db.prepare('SELECT id, to_id, img, img_seen, deleted_at FROM dms WHERE id=?').get(id) : null;
+  if (!m || m.to_id !== req.uid) return res.status(404).json({ error: 'not_found' });
+  if (m.img && !m.deleted_at && !m.img_seen) {
+    const f = dmImgFile(m.img); if (f) { try { fs.unlinkSync(path.join(UPLOAD_DIR, f)); } catch (e) {} }
+    db.prepare('UPDATE dms SET img=NULL, img_seen=? WHERE id=?').run(now(), id);
+  }
+  res.json({ ok: true });
+});
+/* 12/08(1208e) 대표님 <대화에서 회원 검색창 안 보이고요> — 대화 목록 위 찾기 칸에서 <아는 사람>을 이름으로 찾아 바로 대화를 건다.
+   아는 사람 = 같은 클럽(가입한 사람끼리) · 같은 오픈매치(참가자 · 호스트) · 대화한 적 있는 사람. 모르는 사람은 찾아지지 않는다(이름만으로 아무에게나 말을 거는 길을 열지 않는다).
+   <이름#코드>로 적으면 그 코드인 사람만. 나 · 정지된 계정 · 내가 차단한 사람 · 나를 차단한 사람은 뺀다. 20명까지 */
+app.get('/dm/people', auth, (req, res) => {
+  const raw = String((req.query && req.query.q) || '').trim().slice(0, 30);
+  const cm = /^(.*?)#\s*([A-Za-z0-9]{3,6})$/.exec(raw);
+  const nm = (cm ? cm[1] : raw).replace(/[%_\\]/g, '').trim(), code = cm ? cm[2].toUpperCase() : '';
+  if (!nm && !code) return res.json([]);
+  const like = '%' + nm + '%', uid = req.uid;
+  const q = (sql, ...p) => { try { return db.prepare(sql).all(...p); } catch (e) { return []; } };
+  const found = new Map();
+  const add = (rows, ctx) => rows.forEach(r => { if (!found.has(r.id)) found.set(r.id, { ...r, ctx: ctx(r) }); });
+  const U = 'u.id, u.name, u.photos, u.suspended';
+  add(q(`SELECT ${U}, c.name club FROM club_members x JOIN club_members y ON y.club_id=x.club_id JOIN users u ON u.id=y.user_id JOIN clubs c ON c.id=x.club_id
+         WHERE x.user_id=? AND y.user_id<>? AND COALESCE(x.status,'active')='active' AND COALESCE(y.status,'active')='active' AND u.name LIKE ? LIMIT 300`, uid, uid, like), r => r.club || '같은 클럽');
+  add(q(`SELECT ${U} FROM open_match_joins x JOIN open_match_joins y ON y.match_id=x.match_id JOIN users u ON u.id=y.user_id
+         WHERE x.user_id=? AND y.user_id<>? AND u.name LIKE ? LIMIT 300`, uid, uid, like), () => '같은 오픈매치');
+  add(q(`SELECT ${U} FROM open_match_joins j JOIN open_matches m ON m.id=j.match_id JOIN users u ON u.id = CASE WHEN j.user_id=? THEN m.host_id ELSE j.user_id END
+         WHERE (j.user_id=? OR m.host_id=?) AND u.id<>? AND u.name LIKE ? LIMIT 300`, uid, uid, uid, uid, like), () => '같은 오픈매치');
+  add(q(`SELECT ${U} FROM dms d JOIN users u ON u.id = CASE WHEN d.from_id=? THEN d.to_id ELSE d.from_id END
+         WHERE (d.from_id=? OR d.to_id=?) AND u.id<>? AND u.name LIKE ? LIMIT 300`, uid, uid, uid, uid, like), () => '대화한 적 있어요');
+  const blk = new Set(q('SELECT blocked_user_id b FROM blocks WHERE user_id=? UNION SELECT user_id b FROM blocks WHERE blocked_user_id=?', uid, uid).map(r => r.b));
+  const out = [...found.values()].filter(r => r.id !== uid && !r.suspended && !blk.has(r.id))
+    .map(r => ({ id: r.id, name: r.name, code: userCode(r.id), photo: userFace(r.photos), ctx: r.ctx }))
+    .filter(r => !code || r.code === code)
+    .sort((a, b) => (b.name === nm) - (a.name === nm) || String(a.name).localeCompare(String(b.name), 'ko'))
+    .slice(0, 20);
+  res.json(out);
 });
 /* 12/07(1207i) 보낸 말 · 사진 지우기 — 내가 보낸 것만. 글과 사진 파일을 지우고 두 사람 모두에게 <지운 메시지예요>로 남는다 */
 app.delete('/dm/:id', auth, (req, res) => {
@@ -11917,6 +12098,7 @@ app.post('/dm', auth, (req, res) => {
     img = '/uploads/' + name;
   }
   const r = db.prepare('INSERT INTO dms (from_id,to_id,body,img,created_at) VALUES (?,?,?,?,?)').run(req.uid, to, body, img, now());
+  dmTyping.delete(req.uid + '>' + to);                     // 12/10(1209o) 보냈으면 <입력 중>은 끝
   sendPush(to, { icon: '💬', title: '쪽지가 도착했어요', body: body ? body.slice(0, 40) : '사진을 보냈어요' });
   res.json({ ok: true, id: rid(r), img, charged: (isNew && !freeUsed) ? DM_COST : 0, cash: getUser(req.uid).cash });
 });
@@ -12480,7 +12662,7 @@ function cbShareView(data, ev, clubName) {
   const done = g => g.sa != null && g.sb != null;
   const st = {};
   games.forEach(g => {
-    if (!done(g)) return;
+    if (!done(g) || cbWo(g)) return;                  // 12/09(1209l) 기권 경기는 승패 없이
     const win = g.sa > g.sb ? 'A' : g.sa < g.sb ? 'B' : 'D';
     [['A', 'B'], ['B', 'A']].forEach(([me, op]) => (g['team' + me] || []).forEach(p => {
       if (!named(p)) return;
@@ -12489,7 +12671,8 @@ function cbShareView(data, ev, clubName) {
       if (win === 'D') s.d++; else if (win === me) s.w++; else s.l++;
     }));
   });
-  const rank = Object.values(st).map(s => ({ ...s, gd: s.gf - s.ga, p: s.w * 3 + s.d }))
+  const wb = cbWoBonus(games, p => named(p) && key(p));
+  const rank = Object.entries(st).map(([k, s]) => ({ ...s, gd: s.gf - s.ga, p: Math.round((s.w * 3 + s.d + (wb[k] || 0)) * 10) / 10 }))
     .sort((a, b) => b.p - a.p || b.gd - a.gd || b.gf - a.gf);
   const people = new Map();
   games.forEach(g => [...(g.teamA || []), ...(g.teamB || [])].forEach(p => { if (named(p)) people.set(key(p), String(p.name).trim()); }));
@@ -12539,9 +12722,10 @@ function cbShareHTML(v, o) {
   const gameRow = g => {
     const wa = done(g) && g.sa > g.sb, wb = done(g) && g.sb > g.sa;
     const who = [...(g.teamA || []), ...(g.teamB || [])].filter(nm).map(p => cbH(String(p.name).trim())).join('|');
-    return `<div class="g" data-p="${who}"><div class="tp"><span>${+g.r || ''}게임</span>${g.label ? `<em>${cbH(g.label)}</em>` : ''}${done(g) && g.sa === g.sb ? '<span class="dr">무승부</span>' : ''}</div>
+    const wo = !!(g && g.wo);                          // 12/09(1209l) 기권 경기 — 무승부가 아니다
+    return `<div class="g" data-p="${who}"><div class="tp"><span>${+g.r || ''}게임</span>${g.label ? `<em>${cbH(g.label)}</em>` : ''}${done(g) && !wo && g.sa === g.sb ? '<span class="dr">무승부</span>' : ''}</div>
       <div class="tm"><div class="a${wa ? ' w' : ''}"><span class="pr">${wa ? '<i class="wb">승</i>' : ''}${team(g.teamA)}</span>${wa ? '<span class="sb"><i class="wb">승</i></span>' : ''}</div>
-      <div class="sc${done(g) && g.sa !== g.sb ? ' dec' : ''}">${done(g) ? `<b${wa ? ' class="w"' : ''}>${+g.sa}</b><i>:</i><b${wb ? ' class="w"' : ''}>${+g.sb}</b>` : '<i class="todo">－ : －</i>'}</div>
+      <div class="sc${done(g) && g.sa !== g.sb ? ' dec' : ''}">${wo ? '<i class="todo">기권</i>' : done(g) ? `<b${wa ? ' class="w"' : ''}>${+g.sa}</b><i>:</i><b${wb ? ' class="w"' : ''}>${+g.sb}</b>` : '<i class="todo">－ : －</i>'}</div>
       <div class="b${wb ? ' w' : ''}"><span class="pr">${wb ? '<i class="wb">승</i>' : ''}${team(g.teamB)}</span>${wb ? '<span class="sb"><i class="wb">승</i></span>' : ''}</div></div></div>`;
   };
   const games = courts.map(c => `<div class="ct" data-c="${+c}"><h3>${+c}번 코트</h3>${v.games.filter(g => g.c === c).map(gameRow).join('')}</div>`).join('');
@@ -13530,12 +13714,13 @@ app.post('/open-matches/:id/bracket', auth, limitWrite, (req, res) => {
   omScoresChanged(m.id, wasDone);
   /* 대진이 처음 나오면 참가자 전원에게 알린다 — 매니저 없는 매치에서는
      이 알림이 "이제 시작해도 된다"는 신호 역할을 한다. */
+  const seq = omSeqBr(clean);                               // 12/08(1208d) 1코트 — 시각 대신 순서
   if (!had) {
     const b = (req.body && req.body.bracket) || {};
     const rounds = b.rounds || 0, gpp = b.gpp || 0;
     db.prepare('SELECT user_id FROM open_match_joins WHERE match_id=?').all(m.id)
       .forEach(p => sendPush(p.user_id, { icon: '📋', title: '대진표가 나왔어요',
-        body: `${m.loc || ''}${rounds ? ` · ${rounds}라운드` : ''}${gpp ? ` · 1인 ${gpp}게임` : ''} · 내 경기 시각을 확인해 주세요`,
+        body: `${m.loc || ''}${rounds ? ` · ${rounds}${seq ? '게임' : '라운드'}` : ''}${gpp ? ` · 1인 ${gpp}게임` : ''} · 내 경기 ${seq ? '순서를' : '시각을'} 확인해 주세요`,
         link: `match:${m.id}` }));
   } else if (clean && omBracketOpen(m)) {
     /* 11/16 — 손대지 않은 대진(시작한 게임 · 점수 없음)을 다른 배치로 바꿨을 때만 */
@@ -13543,7 +13728,7 @@ app.post('/open-matches/:id/bracket', auth, limitWrite, (req, res) => {
     if (sig(old) !== sig(clean)) {
       db.prepare('SELECT user_id FROM open_match_joins WHERE match_id=?').all(m.id).filter(p => p.user_id !== req.uid)
         .forEach(p => sendPush(p.user_id, { icon: '📋', title: '대진표가 바뀌었어요',
-          body: `${m.loc || ''} · 내 경기 시각 · 코트 · 파트너를 다시 확인해 주세요`, link: `match:${m.id}` }));
+          body: `${m.loc || ''} · 내 경기 ${seq ? '순서' : '시각 · 코트'} · 파트너를 다시 확인해 주세요`, link: `match:${m.id}` }));
     }
   }
   res.json({ ok: true });
@@ -14229,7 +14414,7 @@ function remindOpenMatchPlayers(nowMs) {
       const noBr = !m.bracket && db.prepare('SELECT COUNT(*) n FROM open_match_joins WHERE match_id=?').get(m.id).n > 4;
       sendPush(uid, { icon: '⏰', title: host ? '곧 내 매치가 시작해요' : '곧 경기가 시작해요', link: `match:${m.id}`,
         body: `${m.loc || ''} · ${hm} 시작${host ? (noBr ? ' · 대진을 짜고, 먼저 가서 코트를 확인해 주세요' : ' · 먼저 가서 코트를 확인해 주세요')
-          : (m.bracket ? ' · 대진표에서 내 경기 시각을 확인해 주세요' : ' · 늦으면 앱에서 <늦어요>를 눌러 주세요')}` });
+          : (m.bracket ? ` · 대진표에서 내 경기 ${omSeqBr(m.bracket) ? '순서를' : '시각을'} 확인해 주세요` : ' · 늦으면 앱에서 <늦어요>를 눌러 주세요')}` });
       n++;
     });
   });
