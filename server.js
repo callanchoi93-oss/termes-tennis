@@ -303,12 +303,31 @@ function tokVerify(t) {
     return { why: 'invalid' };
   }
 }
+/* 12/11(1210i) 관리자 오류 <auth /track · 로그인 풀림 bad_token · 토큰 83일>(아이폰 1.3.5-1208a) — 1.3.5 앱은 까닭(why)을 안 적어 왜 풀렸는지 몰랐다.
+   서버가 거절할 때 까닭(expired · invalid · no_user) · 토큰 나이 · 앱 버전을 관리자 <앱 오류>에 함께 남긴다(종류 auth · 같은 곳에서 1분에 3건까지).
+   토큰 값 · 아이디는 적지 않는다(서명이 안 맞는 토큰의 아이디는 믿을 수 없다) */
+const AUTHREJ_RATE = new Map();
+function authReject(req, why, t) {
+  try {
+    const who = String(clientIp(req) || '?'), m = Math.floor(Date.now() / 60000);
+    const r = AUTHREJ_RATE.get(who);
+    if (r && r.m === m) { if (r.n >= 3) return; r.n++; } else AUTHREJ_RATE.set(who, { m, n: 1 });
+    if (AUTHREJ_RATE.size > 5000) AUTHREJ_RATE.clear();
+    let age = '';
+    try { const p = jwt.decode(t); if (p && p.iat) age = Math.max(0, Math.floor((Date.now() / 1000 - p.iat) / 86400)) + '일'; } catch (e) {}
+    const path = String(req.path || '').slice(0, 160);
+    const msg = `서버가 거절 bad_token(${why || '?'})${age ? ' · 토큰 ' + age : ''}`;
+    const sig = ('auth ' + path.replace(/\d+/g, '#') + ' ' + msg.replace(/\d+/g, '#')).slice(0, 200);
+    db.prepare(`INSERT INTO client_errors (user_id,sig,kind,msg,path,build,plat,at) VALUES (?,?,?,?,?,?,?,?)`)
+      .run(null, sig, 'auth', msg, path, String(appVerOf(req) || '').slice(0, 32), String(req.headers['x-client-platform'] || 'web').slice(0, 12), now());
+  } catch (e) {}
+}
 function auth(req, res, next) {
   const h = req.headers.authorization || '';
   const t = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!t) return res.status(401).json({ error: 'no_token' });
   const v = tokVerify(t);
-  if (!v.p) return res.status(401).json({ error: 'bad_token', why: v.why });
+  if (!v.p) { authReject(req, v.why, t); return res.status(401).json({ error: 'bad_token', why: v.why }); }
   try {
     const p = v.p;
     req.uid = p.id;
@@ -500,7 +519,15 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-app.get('/version', (req, res) => res.json({ build: SRV_BUILD }));
+const SRV_REV = '1210m';   // 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+/* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
+   /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
+function webFilesCheck() {
+  const kb = f => { try { return Math.round(fs.statSync(f).size / 1024); } catch (e) { return null; } };
+  const web = kb(path.join(PUBLIC_DIR, 'index.html')), site = kb(path.join(PUBLIC_DIR, 'site', 'index.html'));
+  return { web_kb: web, site_kb: site, web_ok: web != null && web > 1024 };
+}
+app.get('/version', (req, res) => res.json({ build: SRV_BUILD, rev: SRV_REV, ...webFilesCheck() }));
 
 /* 11/25(1125b) /auth/* 가 토큰을 돌려주면(로그인 성공) 같은 토큰을 웹 백업 쿠키로도 — 로그인 길마다 따로 넣지 않게 한 곳에서 */
 app.use('/auth', (req, res, next) => {
@@ -808,6 +835,7 @@ try { db.exec("ALTER TABLE users ADD COLUMN sport_profile TEXT"); } catch (e) {}
 try { db.exec('ALTER TABLE users ADD COLUMN phone TEXT'); } catch (e) {}
 try { db.exec('ALTER TABLE users ADD COLUMN sport_started TEXT'); } catch (e) {}   // 종목별 시작 시점 {"tennis":"2019-05"}
 try { db.exec('ALTER TABLE users ADD COLUMN career_edits INTEGER DEFAULT 0'); } catch (e) {}   // 12/07(1207e) 구력을 바꾼 횟수(한 번까지)
+try { db.exec('ALTER TABLE users ADD COLUMN rec_hide INTEGER DEFAULT 0'); } catch (e) {}       // 12/11(1210i) 내 기록 가리기(다른 회원 화면에서 숫자만 흐리게)
 try { db.exec('ALTER TABLE users ADD COLUMN photos TEXT'); } catch (e) {}          // 프로필 사진 (JSON 배열)
 try { db.exec('UPDATE users SET cash=0 WHERE cash BETWEEN 1 AND 6'); } catch (e) {} // 구 기본값(5원) 정리 — 캐시는 0원부터
 try { db.exec('ALTER TABLE users ADD COLUMN exp TEXT'); } catch (e) {}             // 구력 표기
@@ -1418,6 +1446,15 @@ app.get('/me', auth, (req, res) => {
   try { venue_like_n = db.prepare('SELECT COUNT(*) n FROM venue_likes WHERE user_id=?').get(u.id).n; } catch (e) {}
   res.json({ ...userOut(u), played_doubles: pd, venues_rep, venue_like_n });
 });
+/* 12/11(1210i) 관리자 오류 <http404 /me/rec-hide · Cannot PATCH /me/rec-hide>(아이폰 v1.3.5-1208a) — 앱 <내 기록 가리기> 스위치가 부르는 길이 서버에 없었다.
+   켜면 클럽 명단(GET /clubs/:id/members)의 rec_hide 가 1 — 다른 회원 화면에서 그 사람 숫자만 흐리게 덮는다. 기록 · 순위 계산은 그대로 */
+app.patch('/me/rec-hide', auth, (req, res) => {
+  const b = req.body || {};
+  const hide = (b.hide === true || +b.hide === 1) ? 1 : 0;
+  try { db.prepare('UPDATE users SET rec_hide=? WHERE id=?').run(hide, req.uid); }
+  catch (e) { return res.status(500).json({ error: 'save_failed', message: '저장하지 못했어요' }); }
+  res.json({ ok: true, rec_hide: hide });
+});
 /* 11/15 내 정보 글 칸 — 태그 글자를 거르고 칸마다 길이를 자른다. 예전엔 받은 값을 그대로(길이 제한도 없이) 저장했다.
    구력 시작(sport_started)은 {"tennis":"2019-05"} 모양만 남긴다 — 앱은 글(JSON)로도, 묶음으로도 보낸다 */
 const ME_TEXT_MAX = { gender: 10, region: 30, sport: 20, exp: 20, handed: 10, backhand: 10, style: 20, phone: 20 };
@@ -1644,7 +1681,7 @@ app.get('/clubs/:id/members', (req, res) => {
     cm.resting, cm.rest_from, cm.rest_until, cm.rest_reason,
     CASE WHEN cm.resting=1 THEN COALESCE(cm.rest_at, (SELECT MAX(l.at) FROM member_status_log l
       WHERE l.club_id=cm.club_id AND l.user_id=cm.user_id AND l.action IN ('rest','rest_edit'))) END AS rest_at,
-    (SELECT name FROM users WHERE id=cm.rest_by) AS rest_by_name, cm.joined_at, COALESCE(NULLIF(cm.alias,''), u.name) AS name, u.gender, u.rating, u.sport_started, u.photos, u.created_at AS user_created, u.last_seen${officer ? `, u.phone, (SELECT COUNT(*) FROM dues d WHERE d.club_id=cm.club_id AND d.user_id=cm.user_id AND d.status='unpaid') AS unpaid` : ''} FROM club_members cm
+    (SELECT name FROM users WHERE id=cm.rest_by) AS rest_by_name, cm.joined_at, cm.title, COALESCE(NULLIF(cm.alias,''), u.name) AS name, u.gender, u.rating, u.sport_started, u.photos, u.created_at AS user_created, u.last_seen, COALESCE(u.rec_hide,0) AS rec_hide${officer ? `, u.phone, (SELECT COUNT(*) FROM dues d WHERE d.club_id=cm.club_id AND d.user_id=cm.user_id AND d.status='unpaid') AS unpaid` : ''} FROM club_members cm
     JOIN users u ON u.id=cm.user_id WHERE cm.club_id=? AND (cm.status IS NULL OR cm.status='active')
       AND COALESCE(u.is_test,0)=0
     ORDER BY (cm.role='owner') DESC, (cm.role='officer') DESC, cm.resting, u.name`).all(+req.params.id);
@@ -1753,6 +1790,21 @@ app.patch('/clubs/:id/members/:uid/alias', auth, (req, res) => {
     db.prepare('UPDATE club_members SET alias=? WHERE club_id=? AND user_id=?').run(alias || null, cid, uid);
   }
   res.json({ ok: true, alias: alias || null });
+});
+/* 12/11(1210i) 직책(총무 · 경기이사 …) — 앱 회원 관리 <직책> 칸이 부르는 길이 서버에 없어 저장이 늘 404 로 실패했다.
+   클럽장, 또는 직책이 부회장인 운영진만 · 8자까지 · 연락처 글자는 안 된다 · 빈 값이면 뗀다. 명단(GET …/members)에 title 로 내려간다 */
+app.patch('/clubs/:id/members/:uid/title', auth, (req, res) => {
+  const cid = +req.params.id, uid = intOrNull(req.params.uid);
+  const me = db.prepare("SELECT role, title FROM club_members WHERE club_id=? AND user_id=? AND (status IS NULL OR status='active')").get(cid, req.uid);
+  if (!me || !(me.role === 'owner' || (me.role === 'officer' && String(me.title || '').trim() === '부회장')))
+    return res.status(403).json({ error: 'owner_only', message: '직책은 클럽장만 정할 수 있어요' });
+  const t = db.prepare('SELECT role FROM club_members WHERE club_id=? AND user_id=?').get(cid, uid);
+  if (!t) return res.status(404).json({ error: 'not_member' });
+  const title = String((req.body && req.body.title) || '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8);
+  const bad = title ? findContact(title) : null;
+  if (bad) return res.status(400).json({ error: 'contact_blocked', message: `${bad}는 적을 수 없어요` });
+  db.prepare('UPDATE club_members SET title=? WHERE club_id=? AND user_id=?').run(title || null, cid, uid);
+  res.json({ ok: true, title: title || null });
 });
 
 // 휴회 토글 (임원)
@@ -2173,9 +2225,10 @@ app.get('/clubs/:id/bracket2', auth, (req, res) => {
    짠 사람에게 첫 고마워요와 5 · 10 · 20 · 30 · 50번째에만 알림(하나하나 울리지 않게) */
 try { db.exec(`CREATE TABLE IF NOT EXISTS cb_thanks (club_id INTEGER NOT NULL, event_id INTEGER NOT NULL, user_id INTEGER NOT NULL, created_at BIGINT,
   UNIQUE(club_id, event_id, user_id))`); } catch (e) {}
+try { db.exec('ALTER TABLE cb_thanks ADD COLUMN off INTEGER DEFAULT 0'); } catch (e) {}   // 12/14(1210k) 대표님 <좋아요 토글> — 다시 누르면 거둔다(줄은 남겨 두어 다시 눌러도 알림이 또 가지 않게)
 function cbThanksView(cid, eid, uid) {
   const rows = db.prepare(`SELECT t.user_id, COALESCE(NULLIF(cm.alias,''), u.name) name FROM cb_thanks t JOIN users u ON u.id=t.user_id
-    LEFT JOIN club_members cm ON cm.club_id=t.club_id AND cm.user_id=t.user_id WHERE t.club_id=? AND t.event_id=? ORDER BY t.created_at DESC, t.rowid DESC`).all(cid, eid || 0);
+    LEFT JOIN club_members cm ON cm.club_id=t.club_id AND cm.user_id=t.user_id WHERE t.club_id=? AND t.event_id=? AND COALESCE(t.off,0)=0 ORDER BY t.created_at DESC, t.rowid DESC`).all(cid, eid || 0);
   return { n: rows.length, names: rows.slice(0, 3).map(r => String(r.name || '')), mine: rows.some(r => +r.user_id === +uid) };
 }
 app.get('/clubs/:id/bracket2/thanks', auth, (req, res) => {
@@ -2192,6 +2245,7 @@ app.post('/clubs/:id/bracket2/thanks', auth, limitWrite, (req, res) => {
   let maker = 0; try { maker = +(JSON.parse(row.data || '{}').made_by_uid) || 0; } catch (e) {}
   if (maker && maker === +req.uid) return res.status(400).json({ error: 'self', message: '내가 짠 대진이에요' });
   const r = db.prepare('INSERT OR IGNORE INTO cb_thanks (club_id,event_id,user_id,created_at) VALUES (?,?,?,?)').run(cid, eid, req.uid, now());
+  if (!r.changes) db.prepare('UPDATE cb_thanks SET off=0 WHERE club_id=? AND event_id=? AND user_id=?').run(cid, eid, req.uid);   // 거뒀다가 다시 — 알림은 처음 한 번만
   const v = cbThanksView(cid, eid, req.uid);
   if (r.changes && maker && isMember(cid, maker) && [1, 5, 10, 20, 30, 50].includes(v.n)) {
     const me = db.prepare(`SELECT COALESCE(NULLIF(cm.alias,''), u.name) name FROM users u LEFT JOIN club_members cm ON cm.club_id=? AND cm.user_id=u.id WHERE u.id=?`).get(cid, req.uid);
@@ -2200,6 +2254,12 @@ app.post('/clubs/:id/bracket2/thanks', auth, limitWrite, (req, res) => {
       body: `${evT || '오늘 대진'} · 대진을 짜 줘서 고마워요`, link: `cb2:${eid}` });
   }
   res.json({ ok: true, ...v });
+});
+app.delete('/clubs/:id/bracket2/thanks', auth, limitWrite, (req, res) => {
+  const cid = +req.params.id, eid = evOf(req) || 0;
+  if (!isMember(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
+  db.prepare('UPDATE cb_thanks SET off=1 WHERE club_id=? AND event_id=? AND user_id=?').run(cid, eid, req.uid);
+  res.json({ ok: true, ...cbThanksView(cid, eid, req.uid) });
 });
 // 발행된 대진 목록 — 모임별로 골라 들어갈 수 있게
 // ── 월례대회 승강 기록 (1주일간 배지 노출) ──
@@ -4077,21 +4137,28 @@ app.get('/open-matches/:id/result', auth, (req, res) => {
   }
 
   /* 티어 구간 — 지금 칸이 몇 점에서 시작해 몇 점에서 다음 칸이 되는지 (복식 점수) */
-  let band = null;
+  let band = null, prevBand = null;
   try {
     const me = getUser(req.uid) || {}, cur = me.rating_doubles || 1000;
     const labelAt = r => { const pct = tierPercentile(r); const i = TIER_CUT.findIndex(t => pct <= t.top);
       const idx = i < 0 ? TIER_CUT.length - 1 : i, T = TIER_CUT[idx]; const sub = T.subs ? tierSub(pct, idx) : 0;
       return sub ? `${T.n} ${sub}` : T.n; };
-    if (t.placed) {
-      const L = labelAt(cur);
-      let lo = cur - 400, hi = cur;                       // 이 칸이 시작하는 점수
+    const keyAt = r => { const pct = tierPercentile(r); const i = TIER_CUT.findIndex(t => pct <= t.top); return TIER_CUT[i < 0 ? TIER_CUT.length - 1 : i].k; };
+    const bandAt = c => {
+      const L = labelAt(c);
+      let lo = c - 400, hi = c;                           // 이 칸이 시작하는 점수
       while (hi - lo > 1) { const mid2 = (lo + hi) >> 1; if (labelAt(mid2) === L) hi = mid2; else lo = mid2; }
       const from = hi;
-      lo = cur; hi = cur + 400;                           // 다음 칸이 되는 점수
-      if (labelAt(hi) === L) band = { label: L, from, to: null, next: null, cur };
-      else { while (hi - lo > 1) { const mid2 = (lo + hi) >> 1; if (labelAt(mid2) === L) lo = mid2; else hi = mid2; }
-        band = { label: L, from, to: hi, next: labelAt(hi), cur }; }
+      lo = c; hi = c + 400;                               // 다음 칸이 되는 점수
+      if (labelAt(hi) === L) return { label: L, from, to: null, next: null, cur: c };
+      while (hi - lo > 1) { const mid2 = (lo + hi) >> 1; if (labelAt(mid2) === L) lo = mid2; else hi = mid2; }
+      return { label: L, from, to: hi, next: labelAt(hi), cur: c };
+    };
+    if (t.placed) {
+      band = bandAt(cur);
+      /* 12/14(1210m) 대표님 <실버에서 골드로 바뀌는 것도> — 이번 매치 전 점수가 다른 칸이었으면 그 칸(이름 · 보석 · 구간)도 준다(승급 · 강등을 그린다) */
+      const pr = before && before.rating != null ? Math.round(+before.rating) : null;
+      if (pr != null && isFinite(pr) && pr !== cur) { const pb = bandAt(pr); if (pb.label !== band.label) prevBand = { ...pb, key: keyAt(pr) }; }
     }
   } catch (e) {}
   const mates = db.prepare(`SELECT j.user_id id, u.name FROM open_match_joins j JOIN users u ON u.id=j.user_id
@@ -4104,7 +4171,7 @@ app.get('/open-matches/:id/result', auth, (req, res) => {
 
   res.json({
     match: { id: m.id, loc: m.loc, dt: m.dt, start_at: m.start_at, mode: m.mode, disc: m.disc },
-    played, win, lose, margin, games: gamesOut, band, mates,
+    played, win, lose, margin, games: gamesOut, band, prev_band: prevBand, mates,
     tier: t, delta,
     /* 티어에 반영됐나(점수가 다 들어오면 반영) · 굳었나(끝나고 24시간 — 그 뒤로는 점수를 못 고친다) */
     rated: (m.mode || 'self') === 'managed' ? null : !!rated, rated_final: !!m.rated_final,
@@ -8519,6 +8586,7 @@ try { db.exec('ALTER TABLE club_members ADD COLUMN gender_ov TEXT'); } catch (e)
    구글로 가입해 <Ian Suh> 로 들어온 회원을 명단·대진에서 <서기훈> 으로 보이게 하는 용도다.
    화면과 저장 요청은 있었는데 서버에 받는 곳이 없어 늘 실패하고 있었다. */
 try { db.exec('ALTER TABLE club_members ADD COLUMN alias TEXT'); } catch (e) { /* 이미 있음 */ }
+try { db.exec('ALTER TABLE club_members ADD COLUMN title TEXT'); } catch (e) { /* 이미 있음 */ }   // 12/11(1210i) 직책(총무 · 경기이사 …)
 
 // node:sqlite는 boolean/undefined 바인딩을 거부한다 → 정수 또는 null 로 정규화
 function intOrNull(v) {
@@ -18578,6 +18646,13 @@ app.post('/venue/password', auth, (req, res) => {
   res.json({ ok: true });
 });
 
+/* 12/11(1210i) 관리자 계정 › <구장 계정> 탭이 부르는 목록 길이 없어 늘 0개였다(404) */
+app.get('/admin/venue-accounts', admin, (req, res) => {
+  const rows = db.prepare(`SELECT u.id, u.provider_id AS login, u.name, u.created_at, u.last_seen, COALESCE(u.suspended,0) AS suspended,
+      (SELECT v.name FROM venues v WHERE v.owner_id=u.id ORDER BY v.id LIMIT 1) AS venue_name
+    FROM users u WHERE u.provider='venue' ORDER BY u.id DESC LIMIT 500`).all();
+  res.json(rows);
+});
 /* 맞수가 사장님 계정을 만들어 준다 */
 app.post('/admin/venue-accounts', admin, (req, res) => {
   const b = req.body || {};
@@ -23337,6 +23412,8 @@ app.use('/img', express.static(path.join(PUBLIC_DIR, 'img'), {
    요청마다 압축하면 느리니, 한 번 압축해 메모리에 두고 파일이 바뀌면(배포) 다시 만든다.
    브라우저가 br 을 받으면 br, 아니면 gzip, 둘 다 아니면 원본. 내용이 같으면 304 로 끝낸다. */
 const INDEX_FILE = path.join(PUBLIC_DIR, 'index.html');
+try { const kb = Math.round(fs.statSync(INDEX_FILE).size / 1024);                 // 12/11(1210i) 홈페이지 파일이 웹 앱 자리에 들어가면 켜질 때 알린다(Railway 로그)
+  if (kb < 1024) console.error(`[web] public/index.html 이 ${kb}KB — 웹 앱 파일(약 5MB)이 아니에요. 홈페이지 파일은 public/site/index.html 자리예요`); } catch (e) {}
 let _indexC = null;
 function indexCache() {
   const st = fs.statSync(INDEX_FILE);
