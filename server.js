@@ -519,7 +519,7 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-const SRV_REV = '1210m';   // 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+const SRV_REV = '1216m';   // 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
 /* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
    /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
 function webFilesCheck() {
@@ -4040,13 +4040,42 @@ function tierGames(uid) {
   } catch (e) { return 0; }
 }
 /* 전국 백분위 — 나보다 레이팅이 높은 사람이 몇 %인가.
-   배치된 사람만 모집단에 넣는다. 러브까지 섞으면 분포가 아래로 눌린다. */
-function tierPercentile(rating) {
-  const row = db.prepare(`SELECT
-      (SELECT COUNT(*) FROM users WHERE suspended IS NOT 1 AND COALESCE(rating_doubles,1000) > ?) hi,
-      (SELECT COUNT(*) FROM users WHERE suspended IS NOT 1) tot`).get(rating);
-  if (!row || !row.tot) return 1;
-  return row.hi / row.tot;                              // 0 = 최상위 · 1 = 최하위
+   배치된 사람만 모집단에 넣는다. 러브까지 섞으면 분포가 아래로 눌린다.
+   12/16(1216a) 대표님 <여섯단계중 하나면 배치 2번으론 안 되지 않나요> · <1,2 번 같이 해주시고>
+   예전 쿼리는 위 주석과 달리 러브(경기 0 · 1000점 그대로)까지 모집단에 넣어, 2경기를 다 이기면(약 +24점)
+   위에 사람이 거의 없어 챌린저까지 나왔다.
+   ① 이제 정말 배치된 사람(TIER_MIN_GAMES 이상 · 정지 아님)만 센다
+   ② 10경기(TIER_SETTLE_GAMES) 전에는 골드(TIER_CAP_KEY)까지만 — tierOf · 경기 결과의 칸(band)이 같이 쓴다 */
+const TIER_SETTLE_GAMES = 10;             // 이만큼 뛰기 전에는 TIER_CAP_KEY 위로 못 간다
+const TIER_CAP_KEY = 'gold';
+const TIER_CAP_IDX = TIER_CUT.findIndex(t => t.k === TIER_CAP_KEY);
+/* 배치된 사람들의 점수 — 높은 점수부터. 경기 수는 tierGames 와 같은 셈(확정 단식 + 오픈매치 om_rated) */
+function tierDist() {
+  const has = t => { try { return !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t); } catch (e) { return false; } };
+  const parts = [];
+  if (has('matches')) parts.push(`SELECT home_user_id uid, 1 n FROM matches WHERE status='confirmed'
+    UNION ALL SELECT away_user_id uid, 1 n FROM matches WHERE status='confirmed'`);
+  if (has('om_rated')) parts.push('SELECT user_id uid, COALESCE(games,0) n FROM om_rated');
+  if (!parts.length) return [];
+  try {
+    return db.prepare(`SELECT COALESCE(u.rating_doubles,1000) r FROM users u
+      JOIN (SELECT uid, SUM(n) n FROM (${parts.join(' UNION ALL ')}) GROUP BY uid) g ON g.uid=u.id
+      WHERE u.suspended IS NOT 1 AND g.n >= ?`).all(TIER_MIN_GAMES).map(x => +x.r).sort((p, q) => q - p);
+  } catch (e) { return []; }
+}
+/* D — tierDist() 를 미리 읽어 두었으면 넘긴다(칸 경계를 찾을 때 여러 번 부른다) */
+function tierPercentile(rating, D) {
+  const d = D || tierDist();
+  if (!d.length) return 1;
+  let lo = 0, hi = d.length;                            // 나보다 높은 사람 수 — 높은 점수부터 줄 서 있다
+  while (lo < hi) { const m = (lo + hi) >> 1; if (d[m] > rating) lo = m + 1; else hi = m; }
+  return lo / d.length;                                 // 0 = 최상위 · 1 = 최하위
+}
+/* 백분위 → TIER_CUT 의 몇 번째 칸. cap 이면 골드 위는 골드 */
+function tierIdx(pct, cap) {
+  let i = TIER_CUT.findIndex(t => pct <= t.top);
+  if (i < 0) i = TIER_CUT.length - 1;
+  return cap && i < TIER_CAP_IDX ? TIER_CAP_IDX : i;
 }
 /* 세부 단계 1·2·3 — 숫자가 작을수록 위.
    그 티어 구간 안에서 내가 어디쯤인지로 가른다. */
@@ -4065,15 +4094,17 @@ function tierOf(uid) {
     return { key: 'love', name: '러브', sub: 0, label: '러브',
       games, placed: false, need: TIER_MIN_GAMES - games };
   const pct = tierPercentile(u.rating_doubles || 1000);
-  const i = TIER_CUT.findIndex(t => pct <= t.top);
-  const T = TIER_CUT[i < 0 ? TIER_CUT.length - 1 : i];
-  const idx = i < 0 ? TIER_CUT.length - 1 : i;
+  const early = games < TIER_SETTLE_GAMES;
+  const raw = tierIdx(pct, false), idx = tierIdx(pct, early);
+  const T = TIER_CUT[idx];
   const sub = T.subs ? tierSub(pct, idx) : 0;
   return {
     key: T.k, name: T.n, sub, label: sub ? `${T.n} ${sub}` : T.n,
     games, placed: true, pct: Math.round(pct * 1000) / 10,
     /* 경기가 적으면 티어가 자주 바뀐다 — 화면에서 미리 알려주기 위한 값 */
-    settled: games >= 10,
+    settled: games >= TIER_SETTLE_GAMES,
+    /* 12/16(1216a) 10경기 전에는 골드까지 — cap_key: 지금 막혀 있는 맨 위 칸(10경기를 채우면 null) · capped: 점수로는 골드 위인데 골드로 둠 */
+    cap_key: early ? TIER_CAP_KEY : null, cap_games: TIER_SETTLE_GAMES, capped: idx !== raw,
   };
 }
 const tierRank = k => Math.max(0, TIER_ORDER.indexOf(k));
@@ -4140,25 +4171,32 @@ app.get('/open-matches/:id/result', auth, (req, res) => {
   let band = null, prevBand = null;
   try {
     const me = getUser(req.uid) || {}, cur = me.rating_doubles || 1000;
-    const labelAt = r => { const pct = tierPercentile(r); const i = TIER_CUT.findIndex(t => pct <= t.top);
-      const idx = i < 0 ? TIER_CUT.length - 1 : i, T = TIER_CUT[idx]; const sub = T.subs ? tierSub(pct, idx) : 0;
+    /* 12/16(1216a) 배치된 사람들의 점수를 한 번만 읽어 경계를 찾는 동안 같이 쓴다 · cap — 10경기 전이면 골드 위는 골드(그래서 골드면 다음 칸이 없다 · to null) */
+    const D = tierDist();
+    const labelAt = (r, cap) => { const pct = tierPercentile(r, D), idx = tierIdx(pct, cap), T = TIER_CUT[idx]; const sub = T.subs ? tierSub(pct, idx) : 0;
       return sub ? `${T.n} ${sub}` : T.n; };
-    const keyAt = r => { const pct = tierPercentile(r); const i = TIER_CUT.findIndex(t => pct <= t.top); return TIER_CUT[i < 0 ? TIER_CUT.length - 1 : i].k; };
-    const bandAt = c => {
-      const L = labelAt(c);
+    const keyAt = (r, cap) => TIER_CUT[tierIdx(tierPercentile(r, D), cap)].k;
+    const bandAt = (c, cap) => {
+      const L = labelAt(c, cap);
       let lo = c - 400, hi = c;                           // 이 칸이 시작하는 점수
-      while (hi - lo > 1) { const mid2 = (lo + hi) >> 1; if (labelAt(mid2) === L) hi = mid2; else lo = mid2; }
+      while (hi - lo > 1) { const mid2 = (lo + hi) >> 1; if (labelAt(mid2, cap) === L) hi = mid2; else lo = mid2; }
       const from = hi;
+      /* 12/16(1216a) 다음 칸은 제한 없이 찾는다 — 10경기 전 골드면 <플래티넘까지 N점 · 10경기부터>(lock: 위가 열리는 경기 수).
+         점수로는 이미 골드 위인데 골드로 둔 사람은 다음 칸이 없다(to null · lock) */
+      if (labelAt(c, false) !== L) return { label: L, from, to: null, next: null, cur: c, lock: TIER_SETTLE_GAMES };
       lo = c; hi = c + 400;                               // 다음 칸이 되는 점수
-      if (labelAt(hi) === L) return { label: L, from, to: null, next: null, cur: c };
-      while (hi - lo > 1) { const mid2 = (lo + hi) >> 1; if (labelAt(mid2) === L) lo = mid2; else hi = mid2; }
-      return { label: L, from, to: hi, next: labelAt(hi), cur: c };
+      if (labelAt(hi, false) === L) return { label: L, from, to: null, next: null, cur: c };
+      while (hi - lo > 1) { const mid2 = (lo + hi) >> 1; if (labelAt(mid2, false) === L) lo = mid2; else hi = mid2; }
+      const next = labelAt(hi, false), nk = TIER_CUT.findIndex(x => x.n === next);
+      return { label: L, from, to: hi, next, cur: c, ...(cap && nk >= 0 && nk < TIER_CAP_IDX ? { lock: TIER_SETTLE_GAMES } : {}) };
     };
     if (t.placed) {
-      band = bandAt(cur);
-      /* 12/14(1210m) 대표님 <실버에서 골드로 바뀌는 것도> — 이번 매치 전 점수가 다른 칸이었으면 그 칸(이름 · 보석 · 구간)도 준다(승급 · 강등을 그린다) */
+      band = bandAt(cur, (t.games || 0) < TIER_SETTLE_GAMES);
+      /* 12/14(1210m) 대표님 <실버에서 골드로 바뀌는 것도> — 이번 매치 전 점수가 다른 칸이었으면 그 칸(이름 · 보석 · 구간)도 준다(승급 · 강등을 그린다)
+         12/16(1216a) 그때의 골드 제한은 이번 매치 전 경기 수로 본다 */
       const pr = before && before.rating != null ? Math.round(+before.rating) : null;
-      if (pr != null && isFinite(pr) && pr !== cur) { const pb = bandAt(pr); if (pb.label !== band.label) prevBand = { ...pb, key: keyAt(pr) }; }
+      const capB = ((t.games || 0) - (rated ? (rated.games || 0) : 0)) < TIER_SETTLE_GAMES;
+      if (pr != null && isFinite(pr) && pr !== cur) { const pb = bandAt(pr, capB); if (pb.label !== band.label) prevBand = { ...pb, key: keyAt(pr, capB) }; }
     }
   } catch (e) {}
   const mates = db.prepare(`SELECT j.user_id id, u.name FROM open_match_joins j JOIN users u ON u.id=j.user_id
@@ -13446,7 +13484,53 @@ app.post('/clubs/:id/invite', auth, (req, res) => {
   const token = crypto.randomBytes(9).toString('base64url');       // 12자
   db.prepare('INSERT INTO club_invites (token,club_id,created_by,expires_at) VALUES (?,?,?,?)')
     .run(token, cid, req.uid, now() + 7 * 24 * 3600 * 1000);       // 7일 유효
-  res.json({ token, url: `/?invite=${token}`, expires_days: 7 });
+  /* 12/16(1216m) 작업 지시서 1216i 3번 — 링크만 붙여넣어도 카톡 미리보기에 초대장 그림이 뜨게 /c/:token(og 칸이 든 작은 페이지 → /app?invite=). 예전 /?invite= 링크도 그대로 된다 */
+  res.json({ token, url: `/c/${token}`, expires_days: 7 });
+});
+
+/* ── 12/16(1216m) 클럽 초대 링크 미리보기 ──
+   앱이 초대장 시트를 열면 미리보기 그림(1200×600 JPEG)과 제목 · 설명을 맡긴다 — 만든 사람이나 그 클럽 운영진만.
+   /c/:token 은 og 칸만 든 작은 페이지(수집기는 og 만 읽고, 사람은 곧장 웹 앱의 초대 화면으로). 그림이 없거나 만료면 기본 미리보기 */
+try { db.exec('ALTER TABLE club_invites ADD COLUMN og_title TEXT'); } catch (e) {}
+try { db.exec('ALTER TABLE club_invites ADD COLUMN og_desc TEXT'); } catch (e) {}
+try { db.exec('ALTER TABLE club_invites ADD COLUMN og_at BIGINT'); } catch (e) {}
+const CINV_MAX = 1024 * 1024;
+const cinvTok = t => { t = String(t || ''); return /^[A-Za-z0-9_-]{8,24}$/.test(t) ? t : ''; };
+const cinvClip = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+app.post('/invites/:token/share-img', auth, limitWrite, (req, res) => {
+  const tk = cinvTok(req.params.token);
+  const inv = tk ? db.prepare('SELECT * FROM club_invites WHERE token=?').get(tk) : null;
+  if (!inv || inv.expires_at < now()) return res.status(404).json({ error: 'invalid_or_expired' });
+  if (!((inv.created_by != null && +inv.created_by === +req.uid) || isOfficer(inv.club_id, req.uid))) return res.status(403).json({ error: 'officer_only' });
+  const mm = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String((req.body || {}).image || ''));
+  const buf = mm ? Buffer.from(mm[1], 'base64') : null;
+  if (!(buf && buf.length > 64 && buf.length <= CINV_MAX && buf[0] === 0xff && buf[1] === 0xd8)) return res.status(400).json({ error: 'bad_image' });
+  try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); fs.writeFileSync(path.join(UPLOAD_DIR, `invite_${tk}.jpg`), buf); }
+  catch (e) { console.error('[club invite img] 저장 실패:', e.message); return res.status(500).json({ error: 'save_failed' }); }
+  db.prepare('UPDATE club_invites SET og_title=?, og_desc=?, og_at=? WHERE token=?')
+    .run(cinvClip(req.body.title, 60) || null, cinvClip(req.body.desc, 120) || null, Date.now(), tk);
+  res.json({ ok: true });
+});
+app.get('/invites/:token/og.jpg', (req, res) => {  // @external 카톡 미리보기 그림
+  const tk = cinvTok(req.params.token);
+  const inv = tk ? db.prepare('SELECT og_at FROM club_invites WHERE token=?').get(tk) : null;
+  const f = path.resolve(UPLOAD_DIR, `invite_${tk}.jpg`);
+  if (!inv || !inv.og_at || !fs.existsSync(f)) return res.status(404).end();
+  res.set('Cache-Control', 'public, max-age=604800');                 // ?v= 로 갈아 끼운다
+  res.type('jpeg').sendFile(f);
+});
+app.get('/c/:token', (req, res) => {  // @external 클럽 초대 링크
+  const tk = cinvTok(req.params.token);
+  const web = '/app' + (tk ? `?invite=${tk}` : '');
+  const inv = tk ? db.prepare('SELECT * FROM club_invites WHERE token=?').get(tk) : null;
+  const ok = inv && inv.expires_at >= now();
+  const club = ok ? db.prepare('SELECT name FROM clubs WHERE id=?').get(inv.club_id) : null;
+  const title = ok ? (inv.og_title || `${club && club.name ? club.name : '맞수'} 클럽 초대장`) : '맞수 클럽 초대';
+  const desc = ok ? (inv.og_desc || '링크로 들어오면 바로 가입돼요') : '';
+  const img = ok && inv.og_at && fs.existsSync(path.resolve(UPLOAD_DIR, `invite_${tk}.jpg`))
+    ? { url: `${req.protocol}://${req.get('host')}/invites/${tk}/og.jpg?v=${+inv.og_at}`, w: 1200, h: 600 } : null;
+  res.set('Cache-Control', 'no-store');
+  res.type('html').send(evOpenHTML({ pc: true, title, desc: desc || '맞수 클럽 초대', web, img }));
 });
 
 app.get('/invites/:token', (req, res) => {                          // 로그인 전에도 클럽 정보는 보여준다
