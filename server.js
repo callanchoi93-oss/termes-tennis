@@ -2007,7 +2007,7 @@ app.get('/clubs/:id/public', (req, res) => {
     recruiting: c.recruiting || 0, guest_min_months: c.guest_min_months || null,
     guest_visits: c.guest_visits || null, guest_cap: c.guest_cap || null,
     join_open: c.join_open == null ? 1 : c.join_open, join_reopen: c.join_reopen || '',
-    guest_fee: c.guest_fee || null, entry_fee: c.entry_fee || null, season_fee: c.season_fee || null,
+    guest_fee: c.guest_fee || null, entry_fee: c.entry_fee || null, season_fee: c.season_fee || null, fee_period: c.fee_period || 'm',
     meet_days: c.meet_days || '', meet_time: c.meet_time || '',
     home_court: c.home_court || '', home_courts: c.home_courts || '',
     intro: c.intro || '', gender_pref: c.gender_pref || '', age_bands: c.age_bands || '',
@@ -3739,11 +3739,18 @@ app.get('/events/:id/comments', auth, (req, res) => {
     WHERE c.event_id=? ORDER BY c.id ASC LIMIT 200`).all(+req.params.id);
   res.json(rows);
 });
+/* 12/16(1216m) 대표님 <렉걸리면 한번에 여러개 댓글이 올라갑니다> — 같은 사람이 같은 곳에 같은 글을 15초 안에 또 보내면
+   (느린 연결에서 등록 단추 · 엔터를 다시 누름) 새로 넣지 않고 앞서 넣은 댓글을 돌려준다(dup) — 오류가 아니라 이미 올라간 것 */
+function cmtRecent(table, col, id, uid, body) {
+  try { return db.prepare(`SELECT rowid AS id FROM ${table} WHERE ${col}=? AND user_id=? AND body=? AND created_at > ? ORDER BY rowid DESC LIMIT 1`).get(id, uid, body, now() - 15e3) || null; }
+  catch (e) { return null; }
+}
 app.post('/events/:id/comments', auth, limitWrite, (req, res) => {
   { const g = evCommentGuard(+req.params.id, req.uid); if (g.err) return res.status(g.err).json({ error: g.msg }); }
   const body = String((req.body || {}).body || '').trim().slice(0, 300);
   if (!body) return res.status(400).json({ error: 'empty' });
   { const bad = findContact(body); if (bad) return res.status(400).json({ error: 'contact_blocked', message: `${bad}는 적을 수 없어요` }); }
+  { const d = cmtRecent('event_comments', 'event_id', +req.params.id, req.uid, body); if (d) return res.json({ ok: true, id: d.id, dup: true }); }
   const parent = (req.body || {}).parent_id ? +req.body.parent_id : null;
   const r = db.prepare('INSERT INTO event_comments (event_id,user_id,body,created_at,parent_id) VALUES (?,?,?,?,?)')
     .run(+req.params.id, req.uid, body, now(), parent);
@@ -6314,6 +6321,7 @@ app.post('/feed/:id/comments', auth, limitWrite, (req, res) => {
   if (!body) return res.status(400).json({ error: 'empty' });
   const bad = findContact(body);
   if (bad) return res.status(400).json({ error: 'contact_blocked', reason: bad });
+  { const d = cmtRecent('feed_comments', 'post_id', pid, req.uid, body); if (d) return res.json({ ok: true, dup: true }); }   // 12/16(1216m)
   db.prepare('INSERT INTO feed_comments (post_id,user_id,body,created_at) VALUES (?,?,?,?)')
     .run(pid, req.uid, body, now());
   if (p.user_id !== req.uid) {                          // 글쓴이에게 알림
@@ -6672,6 +6680,7 @@ app.post('/open-matches/:id/comments', auth, limitWrite, (req, res) => {
   if (!body) return res.status(400).json({ error: 'empty' });
   const bad = findContact(body);                        // 댓글도 공개글이다
   if (bad) return res.status(400).json({ error: 'contact_blocked', reason: bad });
+  { const d = cmtRecent('om_comments', 'match_id', mid, req.uid, body); if (d) return res.json({ ok: true, id: d.id, dup: true }); }   // 12/16(1216m)
   const r = db.prepare('INSERT INTO om_comments (match_id,user_id,body,created_at) VALUES (?,?,?,?)')
     .run(mid, req.uid, body, now());
   if (m.host_id && m.host_id !== req.uid) {             // 주최자에게 알림
@@ -7613,6 +7622,9 @@ app.patch('/clubs/:id/profile', auth, (req, res) => {
   /* 11/10 랭킹 공개 범위 — top(상위 30% · 기본) · all(전체 공개) · me(개인 기록만). 운영진이 고른다 */
   if (has('rank_scope') && ['top', 'all', 'me'].includes(req.body.rank_scope))
     db.prepare('UPDATE clubs SET rank_scope=? WHERE id=?').run(req.body.rank_scope, c.id);
+  /* 12/16(1216m) 회비 주기 — 월 · 반기 · 연 */
+  if (has('fee_period') && ['m', 'h', 'y'].includes(req.body.fee_period))
+    db.prepare('UPDATE clubs SET fee_period=? WHERE id=?').run(req.body.fee_period, c.id);
   res.json(db.prepare('SELECT * FROM clubs WHERE id=?').get(c.id));
 });
 // 가입 구력 조건 (클럽장/임원만) · null 로 보내면 제한 해제
@@ -11499,6 +11511,8 @@ try { db.exec('ALTER TABLE clubs ADD COLUMN guest_min_months INTEGER'); } catch 
 /* 가입 전 게스트로 몇 번 나와야 하는지 — 구력과는 다른 문턱이다.
    <구력 2년 이상 · 게스트 참여 4회>처럼 둘을 함께 건다. */
 try { db.exec('ALTER TABLE clubs ADD COLUMN guest_visits INTEGER'); } catch (e) {}
+/* 12/16(1216m) 회비 주기 — m(월 · 비어 있으면 월) · h(반기 · 6개월) · y(연). season_fee 는 그 주기마다 내는 돈 */
+try { db.exec('ALTER TABLE clubs ADD COLUMN fee_period TEXT'); } catch (e) {}
 /* 가입 신청 받기 — 회원이 차면 잠시 닫는다. 기본은 열려 있다.
    <모집 중>과는 다르다: 모집 중은 목록에서 눈에 띄게, 이건 실제로 받을지. */
 try { db.exec('ALTER TABLE clubs ADD COLUMN join_open INTEGER DEFAULT 1'); } catch (e) {}
@@ -12702,13 +12716,47 @@ try { db.exec('ALTER TABLE cb_shares ADD COLUMN img_b_at BIGINT'); } catch (e) {
 try { db.exec('ALTER TABLE cb_shares ADD COLUMN sent_b_at BIGINT'); } catch (e) {}
 const CB_SHARE_MAX = 2.5 * 1024 * 1024;
 /* PNG 머리(IHDR)에서 폭 · 높이 — 카톡 미리보기(og:image:width · height)에 맞는 크기를 적는다 */
-function pngSize(f) {
+function pngSize(f) {   // 12/16(1216m) 이름은 그대로 — JPEG 도 읽는다(공유 그림을 JPEG 로도 받는다)
   try {
-    const fd = fs.openSync(f, 'r'), b = Buffer.alloc(24);
-    fs.readSync(fd, b, 0, 24, 0); fs.closeSync(fd);
-    if (b[0] !== 0x89 || b[1] !== 0x50) return null;
-    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    const fd = fs.openSync(f, 'r'), b = Buffer.alloc(65536);
+    const n = fs.readSync(fd, b, 0, 65536, 0); fs.closeSync(fd);
+    const sz = imgBufSize(b.subarray(0, n));
+    return sz && sz.w ? { w: sz.w, h: sz.h } : null;
   } catch (e) { return null; }
+}
+/* 12/16(1216m) 공유 그림 머리 — PNG(IHDR) · JPEG(SOF) 에서 종류 · 가로 · 세로. 둘 다 아니면 null.
+   결(알갱이) 바탕 공유 그림은 PNG 로 2~3MB(예전 흰 바탕은 0.1MB)라 앱이 JPEG(0.3~0.6MB)로 올린다 */
+function imgBufSize(b) {
+  if (!b || b.length < 24) return null;
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { type: 'png', w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const mk = b[i + 1];
+      if (mk === 0xff) { i++; continue; }
+      if (mk === 0xd8 || mk === 0x01 || (mk >= 0xd0 && mk <= 0xd7)) { i += 2; continue; }
+      if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) return { type: 'jpeg', w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+    return { type: 'jpeg', w: 0, h: 0 };
+  }
+  return null;
+}
+/* data:image/png 또는 data:image/jpeg — 크기 한도 안 · 머리가 맞으면 {buf, type, w, h} */
+function shareImgOf(v, max) {
+  const m = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(String(v || ''));
+  if (!m) return null;
+  const buf = Buffer.from(m[2], 'base64');
+  if (!(buf.length > 64 && buf.length <= max)) return null;
+  const sz = imgBufSize(buf);
+  if (!sz || sz.type !== (m[1] === 'png' ? 'png' : 'jpeg')) return null;
+  return { buf, ...sz };
+}
+/* 저장해 둔 공유 그림 파일의 종류(이름은 .png 그대로 — 내용이 JPEG 일 수 있다) */
+function imgFileType(f) {
+  try { const fd = fs.openSync(f, 'r'), b = Buffer.alloc(4); fs.readSync(fd, b, 0, 4, 0); fs.closeSync(fd); return b[0] === 0xff && b[1] === 0xd8 ? 'jpeg' : 'png'; }
+  catch (e) { return 'png'; }
 }
 function cbShareBracket(cid, eid) {
   const row = eid
@@ -12730,10 +12778,10 @@ app.post('/clubs/:id/bracket2/share', auth, limitWrite, (req, res) => {
   }
   /* 결과 카드 그림 — PNG 만, 2.5MB 까지 · 12/04(1204f) kind:'bracket' 이면 대진 카드(rb_) */
   const bk = String((req.body || {}).kind || '') === 'bracket';
-  const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String((req.body || {}).image || ''));
-  if (m) {
-    const buf = Buffer.from(m[1], 'base64');
-    if (buf.length > 64 && buf.length <= CB_SHARE_MAX && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+  const im = shareImgOf((req.body || {}).image, CB_SHARE_MAX);   // 12/16(1216m) PNG 또는 JPEG
+  if (im) {
+    const buf = im.buf;
+    {
       try {
         fs.writeFileSync(path.join(UPLOAD_DIR, `${bk ? 'rb' : 'r'}_${sh.token}.png`), buf);
         if (bk) { sh.img_b_at = Date.now(); db.prepare('UPDATE cb_shares SET img_b_at=? WHERE token=?').run(sh.img_b_at, sh.token); }
@@ -13005,7 +13053,7 @@ app.get('/r/:t', (req, res) => {
     const f = path.resolve(UPLOAD_DIR, `${String(req.query.k || '') === 'b' ? 'rb' : 'r'}_${token}.png`);   // 12/04(1204f) ?k=b 대진 카드
     if (!sh || !fs.existsSync(f)) return res.status(404).end();
     res.set('Cache-Control', 'public, max-age=300');
-    return res.type('png').sendFile(f);
+    return res.type(imgFileType(f)).sendFile(f);   // 12/16(1216m) 내용이 JPEG 면 JPEG 로
   }
   const club = sh && db.prepare('SELECT name FROM clubs WHERE id=?').get(sh.club_id);
   const data = sh && club && cbShareBracket(sh.club_id, sh.event_id);
@@ -13088,10 +13136,10 @@ app.post('/open-matches/:id/invites', auth, limitWrite, (req, res) => {
   }
   const code = crypto.randomBytes(6).toString('base64url');            // 8자 — 초대장마다 새로
   let img_at = null;
-  const mm = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String((req.body || {}).image || ''));
-  if (mm) {
-    const buf = Buffer.from(mm[1], 'base64');
-    if (buf.length > 64 && buf.length <= OM_INV_MAX && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+  const im = shareImgOf((req.body || {}).image, OM_INV_MAX);   // 12/16(1216m) PNG 또는 JPEG
+  if (im) {
+    const buf = im.buf;
+    {
       try { fs.writeFileSync(path.join(UPLOAD_DIR, `i_${code}.png`), buf); img_at = Date.now(); }
       catch (e) { console.error('[invite] 그림 저장 실패:', e.message); }
     }
@@ -13185,7 +13233,7 @@ app.get('/i/:c', (req, res) => {
     const f = path.resolve(UPLOAD_DIR, `i_${code}.png`);
     if (!inv || !fs.existsSync(f)) return res.status(404).end();
     res.set('Cache-Control', 'public, max-age=300');
-    return res.type('png').sendFile(f);
+    return res.type(imgFileType(f)).sendFile(f);   // 12/16(1216m)
   }
   const m = inv && db.prepare('SELECT * FROM open_matches WHERE id=?').get(inv.match_id);
   if (!m) return res.status(404).type('html').send(omInvMissing());
@@ -13536,7 +13584,7 @@ app.get('/c/:token', (req, res) => {  // @external 클럽 초대 링크
 app.get('/invites/:token', (req, res) => {                          // 로그인 전에도 클럽 정보는 보여준다
   const inv = db.prepare('SELECT * FROM club_invites WHERE token=?').get(String(req.params.token));
   if (!inv || inv.expires_at < now()) return res.status(404).json({ error: 'invalid_or_expired' });
-  const c = db.prepare(`SELECT id, name, region, sport, entry_fee, season_fee, logo, logo_ic, logo_bg,   -- 11/30 1130d 초대 코드 시트의 클럽 카드에 로고
+  const c = db.prepare(`SELECT id, name, region, sport, entry_fee, season_fee, fee_period, logo, logo_ic, logo_bg,   -- 11/30 1130d 초대 코드 시트의 클럽 카드에 로고
       (SELECT COUNT(*) FROM club_members m2 JOIN users u2 ON u2.id=m2.user_id
         WHERE m2.club_id=clubs.id AND COALESCE(u2.is_test,0)=0) members
     FROM clubs WHERE id=?`).get(inv.club_id);
@@ -24504,11 +24552,9 @@ app.post('/events/:id/share-img', auth, limitWrite, (req, res) => {
     return res.status(403).json({ error: 'officer_only', message: '운영진 · 모임을 연 사람만 돌릴 수 있어요' });
   const n = db.prepare('SELECT COUNT(*) n FROM ev_share_imgs WHERE user_id=? AND created_at > ?').get(req.uid, Date.now() - 864e5).n;
   if (n >= EVS_DAY) return res.status(429).json({ error: 'too_many', message: '오늘은 그림을 더 만들 수 없어요 · 내일 다시 해 주세요' });
-  const mm = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String((req.body || {}).image || ''));
-  const buf = mm ? Buffer.from(mm[1], 'base64') : null;
-  if (!(buf && buf.length > 64 && buf.length <= EVS_MAX && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47))
-    return res.status(400).json({ error: 'bad_image' });
-  const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);   // PNG 머리(IHDR)의 가로 · 세로
+  const im = shareImgOf((req.body || {}).image, EVS_MAX);   // 12/16(1216m) PNG 또는 JPEG
+  if (!im) return res.status(400).json({ error: 'bad_image' });
+  const buf = im.buf, w = im.w, h = im.h;   // 그림 머리(PNG IHDR · JPEG SOF)의 가로 · 세로
   if (!(w > 0 && w <= 2000 && h > 0 && h <= 2000)) return res.status(400).json({ error: 'bad_image' });
   const code = crypto.randomBytes(9).toString('base64url');
   try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); fs.writeFileSync(path.join(UPLOAD_DIR, `evs_${code}.png`), buf); }
@@ -24524,7 +24570,7 @@ app.get('/ev/img/:c', (req, res) => {  // @external 카톡 미리보기 그림
   const f = path.resolve(UPLOAD_DIR, `evs_${code}.png`);
   if (!r || !fs.existsSync(f)) return res.status(404).end();
   res.set('Cache-Control', 'public, max-age=300');
-  res.type('png').sendFile(f);
+  res.type(imgFileType(f)).sendFile(f);   // 12/16(1216m)
 });
 /* ═══ 웹 홈페이지 (11/2) ═══════════════════════════════════════════════
    주소 첫 화면(/)은 홈페이지(public/site/index.html), 웹 앱은 /app.
