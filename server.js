@@ -519,7 +519,7 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-const SRV_REV = '1216m';   // 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+const SRV_REV = '1217a';   // 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
 /* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
    /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
 function webFilesCheck() {
@@ -1448,6 +1448,14 @@ app.get('/me', auth, (req, res) => {
 });
 /* 12/11(1210i) 관리자 오류 <http404 /me/rec-hide · Cannot PATCH /me/rec-hide>(아이폰 v1.3.5-1208a) — 앱 <내 기록 가리기> 스위치가 부르는 길이 서버에 없었다.
    켜면 클럽 명단(GET /clubs/:id/members)의 rec_hide 가 1 — 다른 회원 화면에서 그 사람 숫자만 흐리게 덮는다. 기록 · 순위 계산은 그대로 */
+/* 12/17(1217a) 대표님 <언어 설정 · 영어권 사람들도> — 앱에서 고른 언어(ko · en)를 적어 둔다 */
+app.post('/me/lang', auth, (req, res) => {
+  const l = String((req.body || {}).lang || '');
+  if (l !== 'en' && l !== 'ko') return res.status(400).json({ error: 'bad_lang', message: '언어를 다시 골라 주세요' });
+  try { db.prepare('UPDATE users SET lang=? WHERE id=?').run(l, req.uid); _langOf.delete(req.uid); }
+  catch (e) { return res.status(500).json({ error: 'save_failed', message: '저장하지 못했어요' }); }
+  res.json({ ok: true, lang: l });
+});
 app.patch('/me/rec-hide', auth, (req, res) => {
   const b = req.body || {};
   const hide = (b.hide === true || +b.hide === 1) ? 1 : 0;
@@ -8152,6 +8160,28 @@ async function fcmSend(token, msg) {
   return { ok: false, status: r.status, reason: status || '' };
 }
 
+/* ── 12/17(1217a) 영어 알림 글 — 열쇠는 보내는 글 그대로 · 바뀌는 자리는 {s}(값에서는 {s} 차례대로 또는 {s1} {s2} 로 자리 바꿈).
+   i18n/en_push.tsv 에서 만든다(앱 사전과 같은 글). 없는 글은 null → 한국어 그대로 보낸다 */
+/*PUSH-EN-BEGIN*/const PUSH_EN = {"충전 완료":"Top-up complete","캐시 {s}원이 충전됐어요":"₩{s} cash added","출금 신청 완료":"Withdrawal requested","출금 완료":"Withdrawal complete","{s}원을 보냈어요":"Sent ₩{s}","가입 신청":"Join request","{s} 님이 {s} 가입을 신청했어요":"{s1} asked to join {s2}","임원으로 임명됐어요":"You're now an officer","{s} 대진 편성·모임 개설을 할 수 있어요":"You can set draws and create meetups for {s}","{s} · 대진을 짜 줘서 고마워요":"{s} · thanks for setting the draw","오늘의 MVP예요":"You're today's MVP","{s} · 통산 {s}회":"{s1} · {s2} times in total","오늘 대진이 나왔어요":"Today's draw is out","{s} · 전체 {s}경기 · 내 경기 {s}개":"{s1} · {s2} matches in total · {s3} of mine","{s}번 코트로 가주세요":"Please go to court {s}","{s}번째 게임 · {s}":"Game {s1} · {s2}","가입 승인":"Join approved","{s} 이름으로 남아 있던 경기가 내 기록이 됐어요":"Matches recorded under the name {s} are now in your record","지난 기록이 이어졌어요":"Your past record is linked","가입 신청 결과":"Join request result","{s} 가입이 승인되지 않았어요":"Your request to join {s} wasn't approved","클럽장이 됐어요":"You're now the club president","{s} 클럽장 권한을 넘겨받았어요":"You've taken over as president of {s}","회장을 맡아 달라는 요청이 왔어요":"You've been asked to become president","{s} · {s} 회장님이 보냈어요 · 7일 안에 답해 주세요":"{s1} · from president {s2} · please reply within 7 days","회장 넘기기를 거절했어요":"President handover declined","{s} · {s} 님이 거절했어요":"{s1} · {s2} declined","회장 넘기기가 끝났어요":"President handover complete","{s} · {s} 님이 새 회장이에요 · 나는 운영진으로 남아요":"{s1} · {s2} is the new president · you remain on the staff","클럽 이름이 바뀌었어요":"The club name changed","모임 일정이 바뀌었어요":"The meetup schedule changed","모임이 취소됐어요":"The meetup was canceled","게스트 신청이 들어왔어요":"New guest request","{s}님 · {s} — 채팅으로 안내해 주세요":"{s1} · {s2} — please guide them in chat","{s}님 · {s} {s} · 코트 화면에서 신청 — 채팅으로 안내해 주세요":"{s1} · {s2} {s3} · requested from the court page — please guide them in chat","매치가 취소됐어요":"The match was canceled","매치가 확정됐어요":"The match is confirmed","오픈매치가 삭제됐어요":"The Open Match was deleted","코트 예약이 취소됐어요":"The court booking was canceled","{s} {s}-{s} · {s}면 · 다시 판매 대기로 돌아갔어요":"{s1} {s2}-{s3} · court {s4} · back on sale","정산 받기 등록을 다시 해 주세요":"Please redo your payout setup","정산 받기 등록이 끝났어요":"Payout setup complete","이제 경기가 끝나면 {s}로 정산을 받아요":"You'll now get payouts via {s} after each match","호스트 정산이 확정됐어요":"Host payout confirmed","비 때문에 매치가 취소됐어요":"The match was canceled due to rain","호스트 미참석 신고가 들어왔어요":"Host no-show reported","{s} · 참가자가 호스트 미참석을 알렸어요. 운영팀이 확인해요":"{s} · a player reported the host didn't show. Our team will check","호스트 미참석이 확인됐어요":"Host no-show confirmed","호스트 미참석으로 처리됐어요":"Marked as a host no-show","새 리뷰가 도착했어요":"You got a new review","오늘 경기 어땠나요?":"How was today's match?","{s} 호스트와의 경기 · 별점 하나면 끝나요":"Match with host {s} · one star rating and you're done","참가비를 보냈대요":"Entry fee reported as sent","{s} 님 · {s}원 · 받았으면 앱에서 받음 표시를 해 주세요":"{s1} · ₩{s2} · if you got it, mark it received in the app","참가비를 보내 주세요":"Please send the entry fee","{s} · {s}원 · 앱에서 호스트의 계좌 · 송금 링크를 볼 수 있어요":"{s1} · ₩{s2} · see the host's account · transfer link in the app","오픈매치 참가 신청":"Open Match entry request","{s} 님 · {s}/{s}명{s}":"{s1} · {s2}/{s3}{s4}","경기가 성사됐어요":"The match is on","노쇼가 {s}회 기록됐어요":"No-show recorded ({s} total)","한 번 더 기록되면 오픈매치 참가가 90일간 제한돼요":"One more and you'll be restricted from Open Match for 90 days","오픈매치 참가가 제한됐어요":"You're restricted from Open Match","최근 90일 노쇼 {s}회 · 기록이 지나면 자동으로 풀려요":"{s} no-shows in the last 90 days · lifts automatically as records expire","클럽에서 나가게 됐어요":"You've been removed from the club","{s} · 임원이 회원을 정리했어요":"{s} · an officer updated the member list","내 소식에 댓글이 달렸어요":"New comment on your post","오픈매치에 댓글이 달렸어요":"New comment on the Open Match","늦는다는 연락이 왔어요":"Someone's running late","{s} 님 · {s}분 뒤 도착 예정 ({s})":"{s1} · arriving in {s2} min ({s3})","도착했어요":"Arrived","{s} 님이 도착했어요":"{s} has arrived","기다리던 매치에 자리가 났어요":"A spot opened in a match you were waiting for","{s} · {s} · 먼저 신청하는 분이 들어가요":"{s1} · {s2} · first to apply gets in","{s} · 다음 주 같은 시간에 다시 열면 이분들께 1시간 먼저 알려 드려요":"{s} · open it again at the same time next week and we'll notify them an hour early","{s} 님이 같은 멤버로 또 열었어요":"{s} opened another match with the same group","{s} · {s} · 지난번 같이 친 분들께 먼저 알려요":"{s1} · {s2} · last time's players are notified first","안 온 사람이 있대요":"Someone reportedly didn't show","{s} 님 · 알린 사람 {s}명":"{s1} · reported by {s2}","오늘 경기가 끝났어요":"Today's match is over","결과와 티어 변동을 확인해 보세요":"Check your results and tier change","참가 취소":"Entry canceled","도전 신청이 왔어요":"You've been challenged","{s} 님(레이팅 {s})이 대전을 신청했어요 · 매치 탭에서 수락하세요":"{s1} (rating {s2}) challenged you · accept in the Match tab","클럽 대항전 신청이 왔어요":"Club challenge received","{s}에서 대전을 신청했어요 · 매치 탭에서 수락하세요":"{s} challenged your club · accept in the Match tab","대전 성사":"Match arranged","상대가 대전을 수락했어요":"Your opponent accepted the match","레이팅 {s}{s} → {s}":"Rating {s1}{s2} → {s3}","{s} 회비 고지":"{s} dues notice","{s}원 · 클럽 계좌로 입금해 주세요":"₩{s} · please pay to the club account","{s} 회비 납부 요청":"{s} dues payment request","회비 입금 확인":"Dues payment confirmed","{s} 회비 {s}원이 확인됐어요":"{s1} dues of ₩{s2} confirmed","초대 보상이 지급됐어요":"Invite reward paid","{s} 님이 첫 모임에 참석했어요 · M캐쉬 {s}개":"{s1} attended their first meetup · {s2} M-Cash","친구가 가입했어요":"A friend joined","{s} 님이 첫 모임에 참석하면 M캐쉬 {s}개를 받아요":"You'll get {s2} M-Cash when {s1} attends their first meetup","쪽지가 도착했어요":"New message","{s} 단체방":"{s} group chat","{s} 님이 내 초대장으로 신청했어요":"{s} applied with your invitation","{s} 님이 반가워해요":"{s} says hi","새 회원이 들어왔어요":"A new member joined","{s} 님이 초대 링크로 가입했어요":"{s} joined via the invite link","호스트 정산이 입금됐어요":"Host payout deposited","{s} · {s}원 · {s} 정산지급대행으로 보냈어요":"{s1} · ₩{s2} · sent via {s3} payout service","매니저 지원이 왔어요":"Manager application received","{s} 님이 {s} 매치 운영을 맡고 싶어해요":"{s1} wants to run the {s2} match","매니저로 지정됐어요":"You've been assigned as manager","{s} 매치 운영을 맡게 됐어요":"You'll be running the {s} match","정산이 들어왔어요":"Payout received","대진표가 나왔어요":"The draw is out","대진표가 바뀌었어요":"The draw changed","{s} · 내 경기 {s} · 파트너를 다시 확인해 주세요":"{s1} · my match {s2} · please recheck your partner","{s}라운드 시작":"Round {s} starting","매니저 평가: {s} · {s} 매치":"Manager review: {s1} · {s2} match","매니저 칭찬을 받았어요":"You got praise as a manager","오늘 매치 운영이 좋았대요":"People said today's match was run well","회비가 아직 납부되지 않았어요":"Your dues haven't been paid yet","{s} · {s} · {s}원":"{s1} · {s2} · ₩{s3}","오픈매치 성사까지 얼마 안 남았어요":"The Open Match is close to confirming","{s} · {s}명 더 필요해요":"{s1} · {s2} more needed","관심 있는 오픈매치가 곧 시작해요":"An Open Match you're interested in starts soon","내일 모임이 있어요":"You have a meetup tomorrow","어제 점수 {s}경기가 비었어요":"{s} matches from yesterday have no score","{s} · {s} — 점수를 넣으면 시즌 랭킹과 내 기록에 쌓여요":"{s1} · {s2} — enter scores to add them to the season ranking and your record","점수 {s}경기가 아직 비어 있어요":"{s} matches still have no score","{s} · {s} — 운영진이 대신 넣을 수 있어요":"{s1} · {s2} — club staff can enter them for you","{s}월 우리 클럽 {s}경기":"{s2} club matches in month {s1}","{s} · {s}나도 {s}경기 함께했어요":"{s1} · {s2}I played {s3} too","1시간 뒤 매치가 자동 취소돼요":"The match auto-cancels in 1 hour","{s} · 1명만 더 오면 열려요. {s}":"{s1} · just 1 more to open. {s2}","이대로면 {s}에 매치가 취소돼요":"At this rate the match will be canceled at {s}","{s} / {s}명 · {s}명만 더 오면 열려요. {s}":"{s1} / {s2} · just {s3} more to open. {s4}","{s} 클럽장 권한을 받았어요 (운영자 지정)":"You've been made president of {s} (assigned by admin)","클럽장 변경 안내":"Club president change","{s} 클럽장이 운영자에 의해 변경됐어요 · 임원으로 남아요":"The president of {s} was changed by an admin · you remain an officer","임원이 됐어요":"You're now an officer","{s} 임원 권한을 받았어요 (운영자 지정)":"You've been made an officer of {s} (assigned by admin)","오류가 {s}명에게 나고 있어요":"An error is affecting {s} users","{s}에 매치가 열렸어요":"A match opened at {s}","매치 알림을 받는 코트예요 · {s}":"You get match alerts for this court · {s}","{s}에서 {s}명이 치고 싶어해요":"{s2} people want to play at {s1}","이 코트에 매치를 열면 기다리는 사람들에게 바로 알림이 가요":"Open a match at this court and everyone waiting is notified right away","{s} 코트 대표가 됐어요":"You're now the court rep for {s}","코트 화면에서 사진 · 대관료를 직접 고칠 수 있어요":"You can edit photos and rental fees on the court page","신고 처리 결과":"Report result","코트가 예약됐어요":"Court booked","예약을 취소했어요":"Booking canceled","우천으로 휴장돼요":"Closed due to rain","{s} {s} · 전액 환불했어요":"{s1} {s2} · fully refunded","매니저가 코트를 잡았어요":"The manager booked a court","{s} {s}–{s} · 모집이 확정되면 알려드릴게요":"{s1} {s2}–{s3} · we'll let you know when it's confirmed","코트에 매치가 열렸어요":"A match opened at the court","{s} {s}–{s} · {s}면 · 확정되면 알려드릴게요":"{s1} {s2}–{s3} · court {s4} · we'll let you know when it's confirmed","코트 판매가 확정됐어요":"Court sale confirmed","{s} {s}–{s} · {s}면 · {s}원":"{s1} {s2}–{s3} · court {s4} · ₩{s5}","경기가 취소됐어요":"The match was canceled","매치가 자동 취소됐어요":"The match was auto-canceled","{s} · 정원 미달로 접었어요 · 참가자 {s}명 환불":"{s1} · closed for lack of players · {s2} players refunded","인원이 부족해요":"Not enough players","{s} · {s}/{s}명 · {s}시간 전까지 못 채우면 자동 취소돼요":"{s1} · {s2}/{s3} · auto-cancels if not filled {s4}h before","파트너 자격이 해제됐어요":"Partner status removed","최근 {s}개월 {s}/{s}회 · 다시 채우면 바로 복구돼요":"{s2}/{s3} in the last {s1} months · restored as soon as you're back up","파트너 자격이 위험해요":"Partner status at risk","최근 {s}개월 {s}/{s}회 · {s}회 더 필요해요":"{s2}/{s3} in the last {s1} months · {s4} more needed","파트너 매니저가 되셨어요":"You're now a partner manager","이제 맞수 몫의 {s}%를 보너스로 받고, 인기 시간을 먼저 잡을 수 있어요":"You now get {s}% of MATSU's share as a bonus and first pick of popular times","코트 대금을 보냈어요":"Court payment sent","{s}건 입금 완료 · 통장을 확인해 주세요":"{s} deposits done · please check your account","{s}원을 캐시로 돌려드렸어요":"₩{s} returned as cash","코트비 정산":"Court fee settlement","{s}님이 {s}원을 보냈어요":"{s1} sent ₩{s2}","{s}님 · {s}":"{s1} · {s2}","정산이 완료됐어요":"Settlement complete","{s} · {s}건 · {s}원":"{s1} · {s2} items · ₩{s3}","신청이 완료됐어요":"Application complete","결제가 확인돼 자리를 잡았어요":"Payment confirmed — your spot is saved","정산 지급이 안 됐어요":"Payout didn't go through","{s} · 확인되면 다시 보내 드려요":"{s} · we'll resend once it's checked","내일부터 다시 나와요!":"You're back from tomorrow!","{s} · 복귀 예정일 {s} · 다음 모임 참석을 눌러주세요":"{s1} · returning {s2} · tap Going for the next meetup","{s} 님 내일 복귀 예정이에요":"{s} is due back tomorrow","{s} · 대진에 다시 넣을까요?":"{s} · add them back to the draw?","{s} 님 복귀일이 지났어요":"{s}'s return date has passed","{s} 예정 · 복회 처리하거나 기간을 늘려주세요":"Due {s} · mark them returned or extend the leave","{s} 님이 교류전을 제안했어요":"{s} proposed an inter-club match","{s} · 같이 갈 사람을 모아요":"{s} · gathering people to go together","회원 제안 교류전에 {s}명이 모였어요":"{s} people joined the member-proposed inter-club match","{s} · 운영진이 보내 주세요":"{s} · staff, please send it","제안한 교류전을 도전장으로 보냈어요":"Your proposed inter-club match was sent as a challenge","vs {s} · 상대 답을 기다려요":"vs {s} · waiting for their reply","같이 가기로 한 교류전이 올라갔어요":"The inter-club match you joined is posted","상대 클럽을 모집 중이에요 · 참석을 눌러주세요":"Looking for an opponent club · tap Going","제안한 교류전은 이번엔 보류됐어요":"Your proposed inter-club match is on hold this time","초대장이 이어졌어요 · 도전장 대화에서 조율해요":"Invitation linked · arrange details in the challenge chat","같이 가기로 한 교류전이 잡혔어요":"The inter-club match you joined is set","vs {s} · {s} · 참석을 눌러주세요":"vs {s1} · {s2} · tap Going","교류전이 잡혔어요":"Inter-club match set","교류전 참가 제안":"Inter-club match invitation","{s} 님이 {s} 참가를 제안했어요":"{s1} suggested joining {s2}","새 모임이 열렸어요":"A new meetup opened","클럽 리그에 참가했어요":"Joined the club league","새 공지가 올라왔어요":"New notice posted","공지가 수정됐어요":"Notice updated","대진이 발행됐어요":"The draw is published","{s} · {s} 대진을 확인하세요":"{s1} · check the {s2} draw","{s} 자리가 났어요":"A spot opened in {s}","대기 순번이 돌아왔어요 · {s}까지 참가비를 입금하면 참가가 확정돼요":"Your waitlist turn is up · pay the entry fee by {s} to confirm","{s} 자리가 대기 클럽에 넘어갔어요":"The {s} spot went to a waitlisted club","입금 기한({s})이 지나 신청이 취소됐어요 · 다시 참가하려면 대기를 신청해 주세요":"The payment deadline ({s}) passed and your entry was canceled · join the waitlist to enter again","클럽 프리미엄이 시작됐어요":"Club Premium started","회비 장부 · 무제한 대진을 쓸 수 있어요":"You can use the dues ledger and unlimited draws","대진 결과가 반영됐어요":"Draw results applied","{s}경기 · 레이팅이 갱신됐어요":"{s} matches · ratings updated","자체전 결과가 올라왔어요":"In-club match results posted","경기 결과 · {s}":"Match results · {s}","교류전이 취소됐어요":"The inter-club match was canceled","상대 클럽이 빠졌어요":"The opponent club withdrew","{s} 클럽이 하차했어요 · 자리가 다시 열렸어요":"{s} club withdrew · the spot is open again","교류전에서 빠졌어요":"Removed from the inter-club match","교류전이 시작됐어요":"The inter-club match started","{s} 님이 시작을 눌렀어요 · 1회차부터 시계가 돌아요":"{s} tapped Start · the clock runs from round 1","{s} · 마감까지 인원을 채우지 못했어요":"{s} · couldn't fill the spots by the deadline","{s} · 인원이 차지 않았어요 · 코트 취소는 직접 해주셔야 해요":"{s} · not enough players · please cancel the court yourself","교류전이 열렸어요":"An inter-club match opened","교류전 상대가 정해졌어요":"Inter-club opponent decided","{s} 클럽이 참가해요":"{s} club is joining"};/*PUSH-EN-END*/
+let _pushPt = null;
+const PUSH_WD = { '일': 'Sun', '월': 'Mon', '화': 'Tue', '수': 'Wed', '목': 'Thu', '금': 'Fri', '토': 'Sat' };
+function pushEn(s) {
+  s = String(s == null ? '' : s); if (!/[가-힣]/.test(s)) return null;
+  const wd = x => x.replace(/\(([일월화수목금토])\)/g, (m, a) => '(' + PUSH_WD[a] + ')');
+  if (PUSH_EN[s] != null) return PUSH_EN[s];
+  if (!_pushPt) _pushPt = Object.keys(PUSH_EN).filter(k => k.includes('{s}')).sort((a, b) => b.length - a.length)
+    .map(k => [new RegExp('^' + k.split('{s}').map(x => x.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')).join('(.+?)') + '$'), PUSH_EN[k]]);
+  for (const [re, en] of _pushPt) { const m = re.exec(s); if (!m) continue; let i = 0;
+    return wd(en.replace(/\{s(\d*)\}/g, (x, d) => { const g = d ? m[+d] : m[++i]; return g == null ? '' : (pushEn(g) || g); })); }
+  if (s.includes(' · ')) { let hit = 0; const o = s.split(' · ').map(p => { const r = pushEn(p.trim()); if (r != null) { hit++; return r; } return p; }); if (hit) return wd(o.join(' · ')); }
+  return null;
+}
+const _langOf = new Map();   // 회원 언어는 잠깐 기억(알림을 여럿에게 보낼 때 같은 줄을 또 읽지 않게)
+function userLang(uid) {
+  const c = _langOf.get(uid), t = Date.now(); if (c && t - c[1] < 60000) return c[0];
+  let l = 'ko'; try { const r = db.prepare('SELECT lang FROM users WHERE id=?').get(uid); if (r && r.lang === 'en') l = 'en'; } catch (e) {}
+  if (_langOf.size > 5000) _langOf.clear(); _langOf.set(uid, [l, t]); return l;
+}
 async function sendPush(userId, msg, opts) {
   // 알림함에는 기본으로 남긴다. 채팅처럼 잦은 알림은 skipInbox 로 푸시만 보낸다.
   const link = msg.link || ICON_LINKS[msg.icon] || null;
@@ -8162,6 +8192,8 @@ async function sendPush(userId, msg, opts) {
      예전에는 apnsSend 가 msg.url 을 찾는데 그 값을 채우는 곳이 없어 항상 '/' 였다.
      그래서 무엇을 눌러도 앱이 홈으로 갔다. */
   const out = Object.assign({}, msg, { url: msg.url || link || 'home' });
+  /* 12/17(1217a) 영어를 고른 회원 — 폰 알림 글만 영어로(알림함에는 한국어 그대로 · 앱이 보여 줄 때 바꾼다). 사전에 없는 글은 한국어 그대로 */
+  try { if (userLang(userId) === 'en') { const t = pushEn(out.title), b = pushEn(out.body); if (t != null) out.title = t; if (b != null) out.body = b; } } catch (e) {}
 
   const rows = db.prepare('SELECT token, platform FROM devices WHERE user_id=?').all(userId);
 
@@ -11513,6 +11545,8 @@ try { db.exec('ALTER TABLE clubs ADD COLUMN guest_min_months INTEGER'); } catch 
 try { db.exec('ALTER TABLE clubs ADD COLUMN guest_visits INTEGER'); } catch (e) {}
 /* 12/16(1216m) 회비 주기 — m(월 · 비어 있으면 월) · h(반기 · 6개월) · y(연). season_fee 는 그 주기마다 내는 돈 */
 try { db.exec('ALTER TABLE clubs ADD COLUMN fee_period TEXT'); } catch (e) {}
+/* 12/17(1217a) 회원 언어 — ko(비어 있으면 한국어) · en. 앱이 고른 언어를 알려 주면 폰 알림 글을 그 언어로 보낸다 */
+try { db.exec('ALTER TABLE users ADD COLUMN lang TEXT'); } catch (e) {}
 /* 가입 신청 받기 — 회원이 차면 잠시 닫는다. 기본은 열려 있다.
    <모집 중>과는 다르다: 모집 중은 목록에서 눈에 띄게, 이건 실제로 받을지. */
 try { db.exec('ALTER TABLE clubs ADD COLUMN join_open INTEGER DEFAULT 1'); } catch (e) {}
@@ -12422,7 +12456,113 @@ function refundPolicyDirectHTML() {
 <li>이 정책에서 정하지 않은 사항은 관련 법령에 따릅니다.</li>
 <li>문의는 앱의 [내정보 → 설정 → 문의하기] 또는 아래 연락처로 해 주세요.</li></ul>`;
 }
-app.get('/terms', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 이용약관</title>${LEGAL_CSS}</head><body>
+/* ── 12/17(1217a) 영어판(?lang=en) — 약관 · 환불 정책 · 개인정보처리방침. 한국어판을 그대로 옮긴 것이고 숫자 · 날짜는 같은 값에서 읽는다.
+   약관 · 환불은 지금 방식(직접 송금 · 맞수는 참가비를 받지 않음)만 옮겼다 — 카드 결제(OM_PAY_LIVE)를 켜면 영어판 대신 한국어판을 보여 준다(틀린 정책을 보여 주지 않게).
+   맨 위에 <편의를 위한 번역 · 다르면 한국어판이 우선>을 적는다 ── */
+const legalEn = req => String((req.query || {}).lang || '') === 'en';
+const LEGAL_EN_NOTE = path => `<p class="sub" style="margin-top:10px;padding:10px 12px;border:1px solid #e5e8eb;border-radius:10px">This English version is provided for convenience. If it differs from the Korean version, the Korean version prevails. <a href="${path}">한국어로 보기</a></p>`;
+const opBoxEn = (label) => {
+  const rows = [];
+  if (OP_BIZ)   rows.push(OP_BIZ);
+  if (OP_NAME)  rows.push(`${label}: ${OP_NAME}`);
+  if (OP_MAILORDER) rows.push(`Mail-order business report no.: ${OP_MAILORDER}`);
+  if (OP_TEL)   rows.push(`Customer service: ${OP_TEL}`);
+  if (OP_EMAIL) rows.push(`Contact: <a href="mailto:${OP_EMAIL}">${OP_EMAIL}</a> · in-app inquiry`);
+  else          rows.push('Contact: in-app inquiry');
+  return `<div class="box">${rows.join('<br>')}</div>`;
+};
+const legalEnPage = (title, body) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${LEGAL_CSS}</head><body>
+${body}</body></html>`;
+function termsEnHTML() {
+  return legalEnPage('MATSU Terms of Service', `<h1>MATSU Terms of Service</h1><p class="sub">Effective: 2026-11-15 · Previous version effective: 2026-11-09</p>${LEGAL_EN_NOTE('/terms')}
+<h2>Article 1 (Purpose)</h2><p>These Terms set out the conditions and procedures for using the sports club management and matching service provided by MATSU (the "Service"), and the rights and obligations of members and the Service.</p>
+<h2>Article 2 (Services)</h2><p>The Service provides club management (meetups, draws, dues, attendance), matching and chat between members, community features, and recruiting, draw and record features for Open Matches. All features are free. Court and ball costs for an Open Match are split equally among participants and sent directly to the member who opened the match.</p>
+<h2>Article 3 (Eligibility)</h2><p>Only people aged 14 or older may sign up. Sign-up by those under 14 is restricted under applicable law. If the birth year entered at sign-up is untrue, use may be restricted.</p>
+<h2>Article 4 (Member obligations)</h2><ul><li>Do not use another person's information or register false information.</li><li>Do not defame or harass other members, or collect contact details without permission.</li><li>Do not manipulate match results or ratings. Violations may lead to restricted use.</li></ul>
+<h2>Article 5 (Entry fees and refunds)</h2><ul><li>The Service does not receive or hold Open Match entry fees. Once a match is confirmed (the minimum number of players is reached), participants send the entry fee (an equal share of the court and ball costs) directly to the member who opened the match (the "Host").</li><li>The Host's account or transfer link is shown only to members who applied to that match, and members use it only to send the entry fee.</li><li>Refunds on cancellation follow the <a href="/refund?lang=en">Cancellation & Refund Policy</a>, and the Host makes refunds directly.</li></ul>
+<h2>Article 5-2 (Running Open Matches)</h2><ul><li>An Open Match is opened by the Host who booked the court, and the Host plays too. The Service sets the draw, and participants play according to it.</li><li>The Host is responsible for booking the court and following the facility's rules. Transferring a booking or reselling it at a premium is prohibited; violations lead to restriction of Host status.</li><li>If the Host does not show up or the match does not take place (Host cancellation, rain, facility circumstances), the Host refunds all entry fees received.</li></ul>
+<h2>Article 6 (Changes and suspension)</h2><p>The Service may change features as operationally necessary and will announce material changes in advance.</p>
+<h2>Article 7 (Disclaimer)</h2><p>The Service is not liable for accidents during matches or meetups between members, or for disputes between members, unless caused by its intent or gross negligence.</p>
+<h2>Article 8 (Rights in posts)</h2><ul><li>Copyright in a post belongs to the member who wrote it.</li><li>Members permit the Service to use their posts to the extent needed to operate and display the Service.</li><li>The Service may delete or limit the display of posts that violate the law or these Terms.</li><li>Members may block other members; posts and conversations of blocked members are not shown.</li></ul>
+<h2>Article 9 (Withdrawal)</h2><p>Members may withdraw at any time in the app. On withdrawal, personal data is destroyed without delay; club ledgers and match records are anonymized and retained for integrity. Payment records that the law requires to be retained are kept for the prescribed period.</p>
+<h2>Article 10 (Other matters)</h2><p>Matters not set out in these Terms follow applicable laws, such as the Act on the Consumer Protection in Electronic Commerce.</p>
+${opBoxEn('Operator')}`);
+}
+function refundEnHTML() {
+  const R = OM_CANCEL_RULE;
+  return legalEnPage('MATSU Cancellation & Refund Policy', `<h1>Cancellation & Refund Policy</h1><p class="sub">Effective: 2026-11-15 · This policy applies equally to the app and the web.</p>${LEGAL_EN_NOTE('/refund')}
+<h2>1. Who receives the entry fee</h2><ul>
+<li>MATSU is a free service that helps with <b>recruiting, draws and records</b> for Open Matches. It does not receive or hold entry fees.</li>
+<li>The entry fee is the court and ball costs divided equally by the number of spots, and the amount is shown on the application screen in advance.</li>
+<li>Once a match is confirmed (the minimum number of players is reached), participants send it directly to the member who opened the match (the Host). The Host's account or transfer link is shown only to people who applied to that match, and only after the match is confirmed.</li>
+<li>Money exchanged within a club, such as club dues, is also a transaction between members; MATSU only provides record-keeping features.</li></ul>
+<h2>2. When a participant cancels (guideline)</h2>
+<p>No money moves before confirmation, so you can simply cancel. If you cancel after sending the entry fee, the Host refunds you directly according to the table below.</p>
+<table><tr><th>When you cancel (Korea time)</th><th>Refund</th></tr>
+<tr><td>Up to ${R.full_days} days before the match</td><td>Full</td></tr>
+<tr><td>1 day before the match</td><td>${R.d1_pct}% of the entry fee</td></tr>
+<tr><td>Match day – ${R.lock_min} min before start</td><td>${R.day_pct}% of the entry fee</td></tr>
+<tr><td>Within ${R.lock_min} min of start</td><td>No cancellation (no refund)</td></tr></table>
+<ul><li>If you cancel <b>within ${R.grace_min} minutes</b> of applying, you get a full refund regardless of the date. This can be used ${R.grace_per_day} time(s) a day and does not apply within ${R.lock_min} minutes of the start.</li>
+<li>Days are counted by the match date and the cancellation date (from midnight). Example: for a Saturday match, a full refund through Thursday, ${R.d1_pct}% on Friday, ${R.day_pct}% on Saturday.</li>
+<li>The cancellation screen shows the refund amount first, and the Host is notified of the same amount.</li></ul>
+<h2>3. When everything is refunded</h2><ul>
+<li><b>Not enough players</b> — If the minimum is not met when sign-ups close (at the latest ${OMH.CLOSE_H} hours before start), the match is cancelled automatically. If the minimum was never reached, no money has moved; if it was reached and then dropped, the Host refunds all entry fees already sent.</li>
+<li><b>Host cancellation · rain · facility circumstances · Host no-show</b> — The Host refunds all entry fees received.</li></ul>
+<h2>4. When there is no refund</h2><ul>
+<li>Cancelling within ${R.lock_min} minutes of the start, or not showing up without notice (no-show)</li>
+<li>Leaving during the match for the participant's own reasons</li></ul>
+<h2>5. How refunds are made</h2><ul>
+<li>The Host refunds the participant directly.</li>
+<li>If you have not received your refund, let us know in the app at [Me → Settings → Contact us]. MATSU will contact the Host and guide them to refund you, and may restrict the Host's use if it happens repeatedly.</li></ul>
+<h2>6. Other</h2><ul>
+<li>Matters not set out in this policy follow applicable laws.</li>
+<li>For inquiries, use [Me → Settings → Contact us] in the app or the contact details below.</li></ul>
+${opBoxEn('Representative')}`);
+}
+function privacyEnHTML() {
+  return legalEnPage('MATSU Privacy Policy', `<h1>Privacy Policy</h1><p class="sub">Effective: ${PRIVACY_DATE} · Previous version effective: 2026-11-09</p>${LEGAL_EN_NOTE('/privacy')}
+<p>MATSU (the "Service") values users' personal information and collects, uses and retains it as described below. This policy applies equally to the web and the iOS and Android apps.</p>
+<h2>1. Information we collect</h2>
+<ul>
+<li><b>Required</b>: name (nickname), login identifier (Kakao, Google or Apple account ID), email (if passed on by the login provider), gender, activity area, sport, and when you started the sport (experience)</li>
+<li><b>Optional</b>: profile photo, grade assigned by a club, posts, comments, chat messages and attached photos</li>
+<li><b>Location</b>: When you open the home court map, we request the device's current location (approximate or precise) to find nearby venues. It is used only if you allow it, and the coordinates used for the search are not saved to your account. The last map position you viewed stays only on your device.</li>
+<li><b>Collected automatically</b>: service usage records such as match results, scores and attendance, access times, app version, error records, and device tokens for push notifications</li>
+<li><b>When paying</b>: order information and transaction details needed to process payments and refunds (payment method details such as card numbers are processed by the payment processor and are not stored by the Service)</li>
+</ul>
+<h2>2. Purposes of use</h2>
+<p>Identifying members and login, providing club management features (meetups, attendance, draws, scores, dues ledger), skill assessment and rankings, guidance to nearby venues, community features (court talk, chat), sending notifications, responding to inquiries, preventing misuse, and improving the Service.</p>
+<h2>3. Retention and destruction</h2>
+<p>When a member withdraws, personal data is destroyed without delay. However, because a club's dues ledger and match records must stay consistent with other members' records and ledgers, they are anonymized so that the person cannot be identified and are retained. Transaction records that laws such as e-commerce law require to be retained are kept for the relevant period (for example, 5 years for records of payment and supply of goods) and then destroyed.</p>
+<ul>
+<li><b>Photos in 1:1 conversations</b>: deleted one year after they were sent. Users can delete messages and photos they sent, and the text and photos are removed immediately.</li>
+<li><b>Account details of withdrawn members</b>: the transfer destination is deleted immediately on withdrawal. The withdrawal account is deleted immediately if no withdrawal or payout is in progress, and otherwise after it is completed.</li>
+<li><b>Account details remaining in withdrawal and payout records</b>: deleted after the retention period set by tax law (5 years from the day after the tax filing deadline for the transaction). Transaction details such as amount and date may remain in a form that does not identify the person.</li>
+</ul>
+<h2>4. Provision to third parties</h2>
+<p>We do not provide personal information to third parties except where required by law. Members of the same club can see what is needed to run the club (name, gender, grade, match records).</p>
+<h2>5. Outsourced processing and external services</h2>
+<ul>
+<li>Server hosting and data storage: Railway</li>
+<li>Login: Kakao, Google, Apple (we receive only the information you consent to in each provider's login process)</li>
+<li>Maps and place search: Kakao Map (coordinates are sent to Kakao to display the map and search nearby places)</li>
+<li>Push notifications: Google Firebase Cloud Messaging (Android), Apple Push Notification service (iOS), web push</li>
+<li>Payments: ${PG_LABEL} (when paying an Open Match entry fee)</li>
+</ul>
+<p>We manage processors so that they do not use personal information beyond the outsourced purpose. Some processors' servers may be located outside Korea.</p>
+<h2>6. Users' rights and account deletion</h2>
+<p>Users can view, edit or delete their information at any time. You can delete your account yourself with <b>[Delete account (erase personal data)] at the bottom of the [Me] screen</b> in the app, and if you cannot use the app you can make a request by following the <a href="/account-delete">account deletion request guide</a>. Location and notification permissions can be turned off at any time in your device settings.</p>
+<h2>7. Children under 14</h2>
+<p>The Service is not intended for children under 14 and does not knowingly collect personal information from children under 14 without the consent of a legal guardian.</p>
+<h2>8. Security measures</h2>
+<p>We use secret-key-based authentication tokens, encryption in transit (HTTPS), access controls, and daily backups.</p>
+<h2>9. Changes to this policy</h2>
+<p>If this policy changes, we update the effective date and announce it in the app.</p>
+${opBoxEn('Privacy officer')}
+`);
+}
+app.get('/terms', (req, res) => { if (legalEn(req) && !omPayLive()) return res.send(termsEnHTML()); res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 이용약관</title>${LEGAL_CSS}</head><body>
 <h1>맞수(MATSU) 이용약관</h1>${omPayLive() ? `<p class="sub">시행일: 2026-11-09 · 이전 버전 시행일: 2026-07-15</p>` : `<p class="sub">시행일: 2026-11-15 · 이전 버전 시행일: 2026-11-09</p>`}
 <h2>제1조 (목적)</h2><p>이 약관은 맞수(이하 "서비스")가 제공하는 스포츠 동호회 운영·매칭 서비스의 이용 조건과 절차, 회원과 서비스의 권리·의무를 정합니다.</p>
 ${omPayLive() ? `<h2>제2조 (서비스 내용)</h2><p>서비스는 클럽 운영(모임·대진·회비·출석), 회원 간 매칭·대화, 커뮤니티 기능과 오픈매치 참가 판매를 제공합니다. 클럽 운영 · 커뮤니티 기능은 무료이며, 오픈매치 참가는 유료입니다. 유료 서비스의 요금과 조건은 신청 화면에 미리 표시합니다.</p>` : `<h2>제2조 (서비스 내용)</h2><p>서비스는 클럽 운영(모임·대진·회비·출석), 회원 간 매칭·대화, 커뮤니티 기능과 오픈매치 모집·대진·기록 기능을 제공합니다. 모든 기능은 무료입니다. 오픈매치의 코트 · 공 비용은 참가자끼리 똑같이 나누어 매치를 연 회원에게 직접 보냅니다.</p>`}
@@ -12436,15 +12576,15 @@ ${omPayLive() ? `<h2>제5조 (결제와 환불)</h2><ul><li>오픈매치 참가�
 <h2>제8조 (게시물의 권리)</h2><ul><li>회원이 작성한 게시물의 저작권은 작성한 회원에게 있습니다.</li><li>회원은 서비스가 해당 게시물을 서비스 운영·노출에 필요한 범위에서 사용하는 것을 허락합니다.</li><li>서비스는 법령이나 이 약관을 위반한 게시물을 삭제하거나 노출을 제한할 수 있습니다.</li><li>회원은 다른 회원을 차단할 수 있으며, 차단한 회원의 게시물과 대화는 표시되지 않습니다.</li></ul>
 <h2>제9조 (탈퇴)</h2><p>회원은 언제든 앱 내에서 탈퇴할 수 있습니다. 탈퇴 시 개인정보는 지체 없이 파기되며, 클럽 장부·경기 기록은 무결성을 위해 익명 처리되어 보존됩니다. 법령이 보존을 요구하는 결제 기록은 정해진 기간 동안 보관합니다.</p>
 <h2>제10조 (그 밖의 사항)</h2><p>이 약관에서 정하지 않은 사항은 전자상거래 등에서의 소비자보호에 관한 법률 등 관련 법령에 따릅니다.</p>
-${opBox('운영자')}</body></html>`));
+${opBox('운영자')}</body></html>`); });
 
-app.get('/refund', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 취소 · 환불 정책</title>${LEGAL_CSS}</head><body>
+app.get('/refund', (req, res) => { if (legalEn(req) && !omPayLive()) return res.send(refundEnHTML()); res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 취소 · 환불 정책</title>${LEGAL_CSS}</head><body>
 ${refundPolicyHTML()}
-${opBox('대표')}</body></html>`));
+${opBox('대표')}</body></html>`); });
 
 /* 12/07(1207j) 개인정보처리방침 시행일 — 방침을 올린 날이 다르면 Railway 환경변수 PRIVACY_DATE(YYYY-MM-DD)로 바꾼다(코드를 고치지 않아도 되게) */
 const PRIVACY_DATE = /^\d{4}-\d{2}-\d{2}$/.test(String(process.env.PRIVACY_DATE || '').trim()) ? String(process.env.PRIVACY_DATE).trim() : '2026-12-08';
-app.get('/privacy', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 개인정보처리방침</title>${LEGAL_CSS}</head><body>
+app.get('/privacy', (req, res) => { if (legalEn(req)) return res.send(privacyEnHTML()); res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 개인정보처리방침</title>${LEGAL_CSS}</head><body>
 <h1>개인정보처리방침</h1><p class="sub">시행일: ${PRIVACY_DATE} · 이전 버전 시행일: 2026-11-09</p>
 <p>맞수(이하 “서비스”)는 이용자의 개인정보를 소중히 다루며, 아래와 같이 수집·이용·보관합니다. 이 방침은 웹과 iOS·Android 앱에 똑같이 적용됩니다.</p>
 <h2>1. 수집하는 항목</h2>
@@ -12484,7 +12624,7 @@ app.get('/privacy', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><hea
 <h2>9. 방침의 변경</h2>
 <p>이 방침이 바뀌면 시행일을 갱신하고 앱 공지로 알립니다.</p>
 ${opBox('개인정보 보호책임자')}
-</body></html>`));
+</body></html>`); });
 
 /* Google Play 는 <앱 밖에서 계정 삭제를 요청할 수 있는 웹 주소>를 요구한다 */
 app.get('/account-delete', (_req, res) => res.send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맞수 계정 삭제</title>${LEGAL_CSS}</head><body>
