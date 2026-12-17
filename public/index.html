@@ -17692,15 +17692,13 @@ html.pcom .omtt,html.pcclub .omtt,html.pcme .omtt,html.pchc .omtt,html.pcgen .om
   /* 12/16(1216m) 대표님 <동그라미로 1,2,3 되어 있는 부분도 그레인효과> — 주황은 게이지와 같은 결(overlay) · 회색은 카드 종이 결(multiply) */
   #s-me .mepc .bk li i{background-image:var(--mgr);background-size:200px 200px;background-blend-mode:multiply}
   #s-me .mepc .bk li.on i{background-image:var(--mgb);background-size:160px 160px;background-blend-mode:overlay}
-  #s-me .mepc .bk .gm i.dv{flex:none;width:1px;height:16px;margin:0 4px;background:#d1d6db}
-  #s-me .mepc .bk .gm span b{font-weight:700;color:#191f28}
   #s-me .mepc .bk li em{margin-left:auto;font-style:normal;font-size:15px;font-weight:700;color:#c2410c}
-  #s-me .mepc .bk .gm{display:flex;align-items:center;gap:4px;font-size:14px;color:#333d4b}
-  #s-me .mepc .bk .gm img{width:32px;height:26px;object-fit:contain}
-  #s-me .mepc .bk .gm span{margin-left:8px;white-space:nowrap}
-  #s-me .mepc .bk .gm{flex-wrap:wrap;row-gap:4px}
-  #s-me .mepc .bk .gm span{flex:0 0 100%;margin:0;line-height:20px}   /* 12/16(1216m) 보석 여섯 + 글이 한 줄에 안 들어가 카드 밖으로 넘쳤다(390 · 320) — 글은 보석 아래 줄로 */
+  /* 12/16(1216m) 배치 중 뒷면 — 위(제목 · 세 단계)는 붙이고, 보석 여섯 줄은 남은 칸의 가운데(위 · 아래 여백이 같다).
+     보석은 여섯 칸에 같은 간격으로 · 카드 폭이 줄어도(320) 칸 안에 */
+  #s-me .mepc .bk.bkw{justify-content:flex-start;padding-bottom:0}
   #s-me .mepc .bk li{height:48px}
+  #s-me .mepc .bk .gm{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px;justify-items:center;align-items:center;margin:auto 0}
+  #s-me .mepc .bk .gm img{width:40px!important;height:32px!important;max-width:100%;object-fit:contain}
   /* 챌린저 — 바탕이 짙어 글이 흰색 */
   #s-me .mepc.t-challenger :is(.nm,.b3 b,.bk h3,.bk .n,.bk .t b,.bk .f b){color:#fff}
   #s-me .mepc.t-challenger :is(.cd .mecd,.b3 span,.bk .a,.bk .n i,.bk .t,.bk .f){color:rgba(255,255,255,.9)}
@@ -62207,7 +62205,8 @@ function omyStUp(o){
     /* 12/15(1210x) 바탕도 새 등급색으로 — 앞 등급 바탕을 한 장 덮어 두고 서서히 걷는다 */
     const tc=document.querySelector('#sheet .omy-st');
     if(tc && u.key!==u.pkey && OMY_TT.includes(u.key)){
-      if(tc.classList.contains('tt') && OMY_TT.includes(u.pkey)){ const x=document.createElement('i'); x.className='omy-ttx t-'+u.pkey; x.setAttribute('aria-hidden','true'); tc.prepend(x); setTimeout(()=>x.remove(), 700); }
+      if(tc.classList.contains('tt') && !tc.classList.contains('gs') && OMY_TT.includes(u.pkey)){ const x=document.createElement('i');   // 12/16(1216m) 결 그림이 있으면 그림끼리 바뀐다(시안 C)
+         x.className='omy-ttx t-'+u.pkey; x.setAttribute('aria-hidden','true'); tc.prepend(x); setTimeout(()=>x.remove(), 700); }
       OMY_TT.forEach(k=>tc.classList.remove('t-'+k)); tc.classList.add('tt','t-'+u.key); gsDraw(tc, {fade:true}); }
     if(U) U.classList.remove('pre');
     if(F) F.innerHTML=F1;
@@ -68768,9 +68767,9 @@ function mepcHTML(o){
         <li${ap?'':' class="on"'}><i>1</i>오픈매치 신청하기${ap?'':'<em>지금</em>'}</li>
         <li${ap?' class="on"':''}><i>2</i>배치 경기 ${tot}번<em>${dn} / ${tot}</em></li>
         <li><i>3</i>첫 티어 카드 받기</li></ol></div>
-      <div class="gm">${OMY_TT.map((x,i)=>(i===3?'<i class="dv" aria-hidden="true"></i>':'')+omGem7(x,32)).join('')}<span>위 셋은 <b>10경기</b>부터</span></div>`;   // 12/16(1216m) 1216a 규칙 — 첫 카드는 골드까지 · 대표님 <회색이면 안 되지 않나요> 위 셋도 제 색
+      <div class="gm">${OMY_TT.map(x=>omGem7(x,40)).join('')}</div>`;   // 12/16(1216m) 보석 여섯 — 제 색 · 같은 간격(대표님 <위 셋은 10경기부터 없애고 6개 잘 나열>)
   }
-  return `<div class="mepc t-${k}${MEPC_BK?' bk-on':''}" id="mepc" data-k="${k}" role="group" aria-label="내 프로필 카드" onclick="mepcTap(event)">${fr}<div class="bk"${MEPC_BK?'':' hidden'}>${bk}</div></div>
+  return `<div class="mepc t-${k}${MEPC_BK?' bk-on':''}" id="mepc" data-k="${k}" role="group" aria-label="내 프로필 카드" onclick="mepcTap(event)">${fr}<div class="bk${placed?'':' bkw'}"${MEPC_BK?'':' hidden'}>${bk}</div></div>
     <div class="mepr"><button type="button" id="mepcFl" aria-controls="mepc" aria-label="${MEPC_BK?'카드 뒤집기 · 앞면 보기':'카드 뒤집기 · 뒷면 보기'}" onclick="mepcFlip()">${MEPC_FLIP}뒤집기</button>${placed?'<span>카드를 누르면 뒤집혀요</span>':`<button type="button" class="go" onclick="go('match')">오픈매치 찾기 ›</button>`}</div>`;
 }
 /* 카드 아무 데나 누르면 뒤집는다 — 프로필 수정 · 식별코드 복사처럼 따로 하는 일이 있는 곳은 빼고 */
@@ -68927,7 +68926,8 @@ function ttpOpen(btn, ev){
   ar.style.left=Math.max(14, Math.min(pw-14, cx-left)).toFixed(1)+'px';
   requestAnimationFrame(()=>{ if(pop.isConnected) pop.classList.add('in'); });
   try{ buzz(4); }catch(e){}
-  setTimeout(()=>{ if(!pop.isConnected) return; document.addEventListener('pointerdown', ttpOut, true); window.addEventListener('scroll', ttpClose, true); window.addEventListener('resize', ttpClose); document.addEventListener('keydown', ttpKey); }, 0);
+  document.addEventListener('keydown', ttpKey);   // 12/17(1216m) Esc 는 바로(열자마자 누른 Esc 가 빠지던 틈) — 누름 · 스크롤은 여는 손짓이 닫지 않게 한 박자 뒤
+  setTimeout(()=>{ if(!pop.isConnected) return; document.addEventListener('pointerdown', ttpOut, true); window.addEventListener('scroll', ttpClose, true); window.addEventListener('resize', ttpClose); }, 0);
 }
 function ttpOut(e){ const p=document.getElementById('ttpPop'); if(p && (p.contains(e.target) || (p._btn && p._btn.contains(e.target)))) return; ttpClose(); }
 function ttpKey(e){ if(e.key==='Escape') ttpClose(); }
