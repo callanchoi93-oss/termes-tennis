@@ -5207,6 +5207,9 @@
     color:#4e5968;font-size:16px;line-height:1;cursor:pointer;font-family:inherit }
   .cbenum button:active{ background:#e8ebee }
   .cbenum .v{ flex:none;min-width:80px;text-align:center;font-size:15px;font-weight:700 }
+  .cbenum.cbeper .seg{ flex:none;display:flex;gap:2px;padding:2px;border-radius:12px;background:#f2f4f6 }   /* 12/16(1216m) 회비 주기 — 월 · 반기 · 연 */
+  .cbenum.cbeper .seg button{ width:auto;min-width:52px;height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:15px;font-weight:400;color:#4e5968;cursor:pointer }
+  .cbenum.cbeper .seg button.on{ background:#fff;color:#191f28;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08) }
   /* 켜고 끄는 값은 칩 두 개보다 스위치가 낫다 — 지금 상태가 한눈에 보인다 */
   .cbetog{ display:flex;align-items:center;gap:14px;border:1px solid var(--line);
     border-radius:15px;padding:15px 16px;margin-top:14px;cursor:pointer }
@@ -19966,6 +19969,7 @@ async function nativeGoogleLogin(){
   }catch(e){
     const m = String((e && e.message) || e || '');
     if(/cancel|12501|closed|dismiss/i.test(m)) return;   // 사용자가 닫음
+    if(/\[16\]|reauth/i.test(m)){ toast('구글 계정 확인이 끝나지 않았어요 · 다시 눌러 주세요'); return; }   // 12/16(1216m) 관리자 오류 <[16] Account reauth failed> — 계정 확인 창을 닫았거나 끝나지 않음(취소와 같다)
     console.error('[MATSU] 네이티브 구글 로그인 실패:', m);
     /* 원인을 알아야 고칠 수 있다 — 같은 문구만 띄우면 기기 쪽인지 서버 쪽인지 모른다.
        10·DEVELOPER_ERROR·No credentials 는 거의 늘 <Google Cloud 에 이 앱의 SHA-1 이 없다>는 뜻이다. */
@@ -20343,6 +20347,14 @@ function hideBoot(){ const v=document.getElementById('bootveil');
   v.style.opacity='0'; v.style.pointerEvents='none'; setTimeout(()=>{ try{ v.remove(); }catch(e){} }, (PC_HOLD_FAST||_an)?150:300); }
 
 setTimeout(hideBoot, 3500);
+/* 12/09(1209h) 글자 기호(✓ ★ …) 대신 쓰는 그림 — 글자 크기를 따라간다.
+   12/16(1216m) 관리자 오류 <boot · Cannot access 'PLUS_I' before initialization @renderClub> — 여기 있어야 한다.
+   켤 때 첫 화면 그리기(bootRender)는 스크립트 중간에서 돈다. 예전엔 이 줄이 맨 아래에 있어,
+   클럽 › 일정을 보던 운영진이 다시 켜면 renderClub 이 <만들기> 그림(PLUS_I)을 읽다가 멈췄다(서버 값이 올 때까지 클럽 화면이 빔) */
+const CK_I='<svg class="ixn ixn-ck" aria-hidden="true"><use href="#ixCk"/></svg>';
+const STAR_I='<svg class="ixn ixn-st" aria-hidden="true"><use href="#ixStar"/></svg>';
+const WARN_I='<svg class="ixn ixn-wn" aria-hidden="true"><use href="#ixWarn"/></svg>';
+const PLUS_I='<svg class="ixn ixn-pl" aria-hidden="true"><use href="#ixPlus"/></svg>';
 /* 첫 화면 그리기 — 한 화면이 오류를 내도 나머지는 그린다.
    예전에는 여기서 하나가 던지면 그 아래 코드(알림 · 딥링크 · 자동 저장)가 통째로 멈췄다.
    옛 버전이 저장해 둔 상태로 켰을 때 실제로 그렇게 됐다(자동 테스트가 찾아냄). */
@@ -20472,7 +20484,7 @@ async function loadPublicData(){
       g_f:c.g_f||0, g_m:c.g_m||0, g_unknown:c.g_unknown||0,
       /* 막 만든 클럽을 목록 아래에 따로 놓고, 오래 손 놓은 곳은 빼는 데 쓴다.
          recruiting 은 예전에 안 받아 와서 목록의 <모집 중>이 운영진 화면에서 고친 뒤에만 보였다 */
-      created:c.created_at||null, active:c.last_active||null, recruiting:c.recruiting }));
+      created:c.created_at||null, active:c.last_active||null, recruiting:c.recruiting, fee_period:c.fee_period||null }));
     // 서버가 로고를 내려주면 그걸 쓴다. 기기에만 저장된 로고는 재로그인·기기 변경 시 사라진다.
     state.clubLogos = state.clubLogos || {};
     (cs||[]).forEach(c=>{
@@ -22528,9 +22540,8 @@ async function shareInviteImage(){
   const cv=window._invCanvas; if(!cv) return;
   const url=window._invUrl||'', club=window._invClub||'클럽';
   try{ navigator.clipboard && navigator.clipboard.writeText(url).catch(()=>{}); }catch(e){}   // 누른 순간에 복사해 둔다
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-  const file=new File([blob], 'matsu_초대장.png', {type:'image/png'});
-  if(kakaoShareReady()){
+  const file=await shUpFile(cv, 'matsu_guest_invite');   // 12/16(1216m) JPEG
+  if(file && kakaoShareReady()){
     try{
       const up=await Kakao.Share.uploadImage({file:[file]});
       const img=up && up.infos && up.infos.original && up.infos.original.url;
@@ -22543,7 +22554,7 @@ async function shareInviteImage(){
       }
     }catch(e){}
   }
-  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+  if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
     try{
       await navigator.share({files:[file], text:`[${club}] 게스트 모집!\n${url}`});
       toast('링크도 복사해 뒀어요 · 이미지 아래에 붙여넣으면 눌러서 열려요');
@@ -26632,7 +26643,7 @@ function drawClubPreview(){
       <div class="ch" style="font-size:16px;margin:0 0 10px">회비</div>
       <div style="border:1px solid #e5e8eb;border-radius:16px;overflow:hidden">
         <div style="display:grid;grid-template-columns:repeat(3,1fr)">
-          ${[[entry,'입회비 · 한 번'],[season,'월 회비'],[gfee,'게스트 1회']].map(([v,l],i)=>`
+          ${[[entry,'입회비 · 한 번'],[season,feePer(c, P).n],[gfee,'게스트 1회']].map(([v,l],i)=>`
             <div style="padding:15px 6px;text-align:center;${i?'border-left:1px solid #e5e8eb':''}">
               <b style="display:block;font-size:20px;font-weight:700;letter-spacing:-.04em">${
                 v?manWon(v):'<span style="font-size:15px;color:var(--gray)">없음</span>'}</b>
@@ -26646,7 +26657,7 @@ function drawClubPreview(){
             >${v.toLocaleString()}원</b></div>`;
           /* 게스트를 몇 번 나와야 가입할 수 있는 클럽이면, 그 값도 처음 드는 돈이다.
              입회비만 적어두면 실제보다 싸 보인다. */
-          return (first?line('처음 들어오면 첫 달에', first, !gpre):'')
+          return (first?line(`처음 들어오면 ${feePer(c, P).first}`, first, !gpre):'')
                + (gpre?line(`가입 전 게스트 ${gv}회`, gpre, false)
                      + line('다 합치면', first+gpre, true):''); })()}
       </div>
@@ -27008,7 +27019,7 @@ function pvzBody(){
       ${cell('홈구장', esc(c.court||c.home_court||'미정'), esc(clubRegShort(c.r||P.region||'')))}
       ${cell('게스트', pvGuestOK()?esc(guestCondText(P.guest_min_months||c.guest_min_months, P.guest_visits||c.guest_visits)):'받지 않아요', pvGuestOK()?(gfee?`1회 ${pvzMan(+gfee)} 원`:'무료'):'')}
       ${cell('회원', `${mem}명`, small?'성비는 4명부터 보여요':(P.g_f===0?'모두 남성':P.g_m===0?'모두 여성':(P.g_m!=null?`남 ${P.g_m} · 여 ${P.g_f}`:'')))}</div>
-    <div class="pvz-fee"><b>회비</b><div class="t">${[[entry,'입회비'],[season,'월 회비']].map(([v,l])=>`<div><b>${v?pvzMan(v)+' 원':'없음'}</b><span>${l}</span></div>`).join('')}</div></div>
+    <div class="pvz-fee"><b>회비</b><div class="t">${[[entry,'입회비'],[season,feePer(c, P).n]].map(([v,l])=>`<div><b>${v?pvzMan(v)+' 원':'없음'}</b><span>${l}</span></div>`).join('')}</div></div>
     ${c.intro?`<div class="pvz-h">클럽 소개${pvCanEdit()?` <button class="pvedit" onclick="openIntroEdit()">수정</button>`:''}</div><p class="pvz-intro">${esc(c.intro)}</p>`
       :(pvCanEdit()?`<div class="pvz-h">클럽 소개 <button class="pvedit" onclick="openIntroEdit()">추가</button></div><p class="pvz-intro z">어떤 클럽인지 적어 두면 가입 신청이 늘어요</p>`:'')}
     <div class="pvz-h">다가오는 모임</div>`;
@@ -27352,7 +27363,7 @@ function clubGenderChip(c, size){
    목록에서 받아온 제대로 된 값이 지워져 칩이 기본값으로 돌아갔다.
    빈 값은 건너뛰고 합친다. */
 const CLUB_SET_KEYS = ['founded_year','recruiting','guest_min_months','guest_visits',
-  'join_open','join_reopen','entry_fee','season_fee','guest_fee','guest_cap'];
+  'join_open','join_reopen','entry_fee','season_fee','guest_fee','guest_cap','fee_period'];
 /* 클럽 설정은 목록(/clubs)을 새로 받을 때 통째로 덮인다.
    서버가 아직 옛 코드면 그 값이 아예 오지 않아, 저장했는데 되돌아간 것처럼 보인다.
    기기에도 따로 남겨 두고, 서버 값이 비면 이걸 쓴다. */
@@ -27945,6 +27956,7 @@ async function openClubInvite(){
   const fSeason= d.season_fee!=null?d.season_fee:(c.season||c.season_fee||0);
   const fGuest = d.guest_fee!=null?d.guest_fee:(c.guestFee||c.guest_fee||0);
   const first  = (+fEntry||0)+(+fSeason||0);
+  const FP=feePer(d, c, (state.clubs||[]).find(x=>x.n===n), clubSetGet(cid));   // 12/16(1216m) 회비 주기
   const row=(k,v)=>`<div style="display:flex;align-items:baseline;gap:12px;padding:13px 0;
     border-bottom:1px solid #f4f5f7">
     <span style="flex:none;width:66px;font-size:13px;color:var(--gray)">${k}</span>
@@ -27980,12 +27992,12 @@ async function openClubInvite(){
         <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
           <div style="display:flex">
             ${cell(won2(fEntry),'입회비 · 한 번')}
-            ${cell(won2(fSeason),'월 회비')}
+            ${cell(won2(fSeason),FP.n)}
             ${cell(won2(fGuest),'게스트 1회', true)}
           </div>
           ${first?`<div style="display:flex;align-items:center;padding:13px 15px;
             border-top:1px solid var(--line);background:#fcfcfd">
-            <span style="flex:1;font-size:13px;color:#4e5968">처음 들어오면 첫 달에</span>
+            <span style="flex:1;font-size:13px;color:#4e5968">처음 들어오면 ${FP.first}</span>
             <span style="font-size:15px;font-weight:700;color:var(--coral-d)">${first.toLocaleString()}원</span>
           </div>`:''}
         </div></div>`:''}
@@ -28000,7 +28012,7 @@ async function openClubInvite(){
     </div></div>`;
   /* 12/16(1216i) 보내는 그림 — 시트는 그대로 두고, 저장 · 보내기 · 링크 미리보기에만 새 초대장 그림(오픈매치 초대장과 같은 결) */
   const tok={C:{club:n, me:meName()||'', region:c.r||d.region||'', days:d.meet_days||c.meet_days||AUTO.days||'',
-      home:homeName||d.home_court||c.court||AUTO.place||'', members:d.members||c.m||0, entry:+fEntry||0, season:+fSeason||0, guest:+fGuest||0},
+      home:homeName||d.home_court||c.court||AUTO.place||'', members:d.members||c.m||0, entry:+fEntry||0, season:+fSeason||0, guest:+fGuest||0, per:FP.k},
     url, token:String(r.token||new URL(url).searchParams.get('invite')||''), cv:null, og:null, up:null};
   window._clubInv=tok; clubInvPrep(tok);
 }
@@ -28031,7 +28043,7 @@ async function shareClubInvite(){
   if(url&&kakaoShareReady()){
     try{
       const og=S.og||await clubInvOgCanvas(S.C||{club:n});
-      const up=await Kakao.Share.uploadImage({file:[new File([await invBlob(og)], 'matsu_클럽초대장.png', {type:'image/png'})]});
+      const up=await Kakao.Share.uploadImage({file:[await shUpFile(og, 'matsu_club_invite')]});   // 12/16(1216m) JPEG
       const img=up&&up.infos&&up.infos.original&&up.infos.original.url;
       Kakao.Share.sendDefault({ objectType:'feed',
         content:{ title:`${n} 클럽 초대장`, description:clubInvDesc(S.C), ...(img?{imageUrl:img, imageWidth:1200, imageHeight:600}:{}), link:{mobileWebUrl:url, webUrl:url} },
@@ -32101,10 +32113,11 @@ async function xcCmtLoad(id, clubs){
 async function xcSend(id){
   const el=document.getElementById('xcCmtIn'); const v=(el&&el.value||'').trim();
   if(!v) return toast('댓글을 입력해 주세요');
+  return sendOnce('xc'+id, null, async ()=>{   // 12/16(1216m) 보내는 동안 한 번만
   try{
     await api(`/exchange/${id}/comments`,{method:'POST',body:JSON.stringify({body:v})});
     el.value=''; openXc(id);
-  }catch(e){ toast(xcErr(e,'남기지 못했어요')); }
+  }catch(e){ toast(xcErr(e,'남기지 못했어요')); } });
 }
 let XC_ALL=false;
 /* 클럽 이름이 길면 두 칸이 무너진다 — 앞부분만 남긴다 */
@@ -33438,7 +33451,7 @@ function openClubInfoSheet(tab){
   CIS=tab||'intro';
   const n=state.activeClub||''; const c=Object.assign({}, (state.clubs||[]).find(x=>x.n===n)||{}, AC()||{}); const d=(state.clubData||{})[n]||{};
   const owner=((typeof CLUB_ROSTER!=='undefined'&&CLUB_ROSTER)||[]).find(r=>r.role==='owner')||(MB_CACHE||[]).find(r=>r.role==='owner');
-  const fee = c.season_fee||d.season ? `시즌 ${Number(c.season_fee||d.season).toLocaleString()}원` : c.entry_fee||d.entry ? `가입비 ${Number(c.entry_fee||d.entry).toLocaleString()}원` : '';
+  const fee = c.season_fee||d.season ? `${feePer(c, d).n} ${Number(c.season_fee||d.season).toLocaleString()}원` : c.entry_fee||d.entry ? `가입비 ${Number(c.entry_fee||d.entry).toLocaleString()}원` : '';
   const rows=[['모임', (typeof clubDaysText==='function'?clubDaysText(c.meet_days||c.days):'')+(c.meet_time?` ${meetTimeText(c.meet_time)}`:'')],['회비',fee],
     ['가입', c.join_open===0?'지금은 모집 안 해요':'운영진 승인'],['회장', owner?owner.name:'']].filter(r=>String(r[1]||'').trim());
   document.getElementById('sheet').innerHTML=`<div class="cis">
@@ -37377,10 +37390,11 @@ async function submitComment_v0(pid){
   if(needLogin('댓글을 쓰려면 로그인이 필요해요')) return;
   const body=(document.getElementById('tkCm')||{}).value||'';
   if(!body.trim()) return ferr('tkCm', '내용을 적어주세요');
+  return sendOnce('tk'+pid, null, async ()=>{   // 12/16(1216m) 보내는 동안 한 번만
   try{ await api(`/talk/${pid}/comments`,{method:'POST',
     body:JSON.stringify({body, club_id:clubId()})}); }
   catch(e){ return toast(apiWhy(e,'올리지 못했어요')); }
-  talkPostMount(pid);
+  talkPostMount(pid); });
 }
 
 let LAND_AT={lat:0,lng:0};
@@ -39711,10 +39725,10 @@ function clubTabInfo(){
     <div class="ifee"${off?' onclick="openClubBasicEdit(1)" style="cursor:pointer"':''}>
       <div class="ifeeg">
         <div><b>${man(c.entry)||'없음'}</b><span>입회비 · 한 번</span></div>
-        <div><b>${man(c.season)||'없음'}</b><span>월 회비</span></div>
+        <div><b>${man(c.season)||'없음'}</b><span>${feePer(c).n}</span></div>
         <div><b>${man(c.guestFee)||'무료'}</b><span>게스트 1회</span></div>
       </div>
-      ${first?`<div class="ifeef">처음 들어오면 첫 달에<b>${won(first)}원</b></div>`:''}
+      ${first?`<div class="ifeef">처음 들어오면 ${feePer(c).first}<b>${won(first)}원</b></div>`:''}
     </div>
 
     <div class="isec"><b>클럽 소개</b>
@@ -39789,6 +39803,15 @@ function clubFacePanel(){
     <div class="ifacts">${bits.join('')}</div>`;
 }
 /* ± 로 고치는 줄 — 회비와 정원은 글자를 치는 것이 아니라 숫자를 올리고 내리는 것이다 */
+/* 12/16(1216m) 대표님 <회비 월마다 반기마다 연마다 이렇게 설정할 수 있고 그거에 맞게 초대장에도 계산되어 나오게> —
+   클럽 fee_period: m(월 · 기본 · 예전 클럽 모두) · h(반기 · 6개월) · y(연). 금액(season_fee)은 그 주기마다 내는 돈 그대로.
+   처음 들어올 때 = 입회비 + 첫 주기 회비. 여러 곳(서버 값 · 기기 값 · 목록)에서 처음 찾은 값 */
+function feePer(...os){
+  let k='m'; for(const o of os){ const v=o&&o.fee_period; if(v==='m'||v==='h'||v==='y'){ k=v; break; } }
+  return k==='h' ? {k:'h', n:'반기 회비', sub:'6개월마다 내는 운영비', first:'첫 반기에', t:'반기'}
+       : k==='y' ? {k:'y', n:'연 회비', sub:'1년에 한 번 내는 운영비', first:'첫 해에', t:'연'}
+       : {k:'m', n:'월 회비', sub:'매달 내는 운영비', first:'첫 달에', t:'월'};
+}
 function cbeMoney(label, sub, key, step, unit){
   const v = +(CBE[key]||0);
   return `<div class="cbenum">
@@ -39840,6 +39863,7 @@ function openClubBasicEdit(fresh){
      어느 쪽이 최신인지 알 수 없고, 한쪽만 고쳤다가 되돌아가는 일이 생긴다. */
   CBE.entry   = CBE.entry!=null?CBE.entry     : (+(c.entry||c.entry_fee)||0);
   CBE.season  = CBE.season!=null?CBE.season   : (+(c.season||c.season_fee)||0);
+  CBE.fper    = CBE.fper!=null?CBE.fper       : feePer(c, cat).k;   // 12/16(1216m) 회비 주기
   CBE.gfee    = CBE.gfee!=null?CBE.gfee       : (+(c.guestFee||c.guest_fee)||0);
   CBE.gcap    = CBE.gcap!=null?CBE.gcap       : (+(c.guestReq||c.guest_cap)||0);
   CBE.gvis    = CBE.gvis!=null?CBE.gvis       : (+c.guest_visits||0);
@@ -39874,17 +39898,20 @@ function openClubBasicEdit(fresh){
 
     <div class="cbesec">회비</div>
     ${cbeMoney('입회비','처음 들어올 때 한 번','entry',10000,'원')}
-    ${cbeMoney('월 회비','매달 내는 운영비','season',10000,'원')}
+    ${(()=>{ const F=feePer({fee_period:CBE.fper});
+      return `<div class="cbenum cbeper"><span style="flex:1"><b>회비 주기</b><small>${F.t==='월'?'매달':F.t==='반기'?'6개월마다':'1년에 한 번'} 내요</small></span>
+        <span class="seg" role="radiogroup" aria-label="회비 주기">${[['m','월'],['h','반기'],['y','연']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${k===F.k}" class="${k===F.k?'on':''}" onclick="cbeSet('fper','${k}')">${t}</button>`).join('')}</span></div>`
+        + cbeMoney(F.n, F.sub, 'season', 10000, '원'); })()}
     ${cbeMoney('게스트비','게스트 방문 1회','gfee',5000,'원')}
     ${cbeMoney('게스트 정원','모임 하나에 최대','gcap',1,'명')}
     <div class="hint" style="margin-top:10px">${(()=>{
-      const first=(+CBE.entry||0)+(+CBE.season||0);
+      const first=(+CBE.entry||0)+(+CBE.season||0), F=feePer({fee_period:CBE.fper});
       const gpre=(+CBE.gvis||0)*(+CBE.gfee||0);
       return gpre
-        ? `처음 들어오면 첫 달에 <b>${first.toLocaleString()}원</b>,
+        ? `처음 들어오면 ${F.first} <b>${first.toLocaleString()}원</b>,
            가입 전 게스트 ${+CBE.gvis}회에 <b>${gpre.toLocaleString()}원</b> —
            다 합쳐 <b>${(first+gpre).toLocaleString()}원</b>으로 보여요.`
-        : `처음 들어오면 첫 달에 <b>${first.toLocaleString()}원</b>으로 클럽 페이지에 보여요.`; })()}</div>
+        : `처음 들어오면 ${F.first} <b>${first.toLocaleString()}원</b>으로 클럽 페이지에 보여요.`; })()}</div>
 
     <div class="cbesec">가입 · 게스트</div>
     <div class="cbetog" onclick="cbeSet('jopen',${CBE.jopen?'false':'true'})">
@@ -39954,7 +39981,7 @@ async function saveClubBasic(){
   if(CBE.founded && (yr<1900||yr>nowY)){ toast(`창단연도를 1900~${nowY} 사이로 적어주세요`); return; }
   const recruit=!!CBE.recruit;
   const gmin=+CBE.gmin||0, gvis=+CBE.gvis||0;
-  const entry=+CBE.entry||0, season=+CBE.season||0, gfee=+CBE.gfee||0, gcap=+CBE.gcap||0;
+  const entry=+CBE.entry||0, season=+CBE.season||0, gfee=+CBE.gfee||0, gcap=+CBE.gcap||0, fper=feePer({fee_period:CBE.fper}).k;
   const jopen=CBE.jopen!==false, jre=jopen?'':String(CBE.jre||'').trim().slice(0,20);
   /* 앱 안에서 회비는 entry/season/guestFee/guestReq 라는 짧은 이름으로 돌아다닌다 —
      서버 이름과 다르므로 양쪽 다 채워 둔다. */
@@ -39962,18 +39989,18 @@ async function saveClubBasic(){
     c.founded_year=yr||null; c.recruiting=recruit?1:0; c.guest_min_months=gmin||null;
     c.guest_visits=gvis||null; c.join_open=jopen?1:0; c.join_reopen=jre;
     c.entry=entry; c.season=season; c.guestFee=gfee; c.guestReq=gcap;
-    c.entry_fee=entry; c.season_fee=season; c.guest_fee=gfee; c.guest_cap=gcap; }
+    c.entry_fee=entry; c.season_fee=season; c.guest_fee=gfee; c.guest_cap=gcap; c.fee_period=fper; }
   /* 목록 캐시에도 즉시 반영 — 저장하고 돌아왔을 때 배지가 바로 보여야 한다 */
   { const cc=(state.clubs||[]).find(x=>x.n===n);
     if(cc){ cc.gender_pref=gender; cc.founded_year=yr||null; cc.recruiting=recruit?1:0;
             cc.guest_min_months=gmin||null; cc.guest_visits=gvis||null;
             cc.join_open=jopen?1:0; cc.join_reopen=jre;
-            cc.entry_fee=entry; cc.season_fee=season; cc.guest_fee=gfee; cc.guest_cap=gcap; } }
+            cc.entry_fee=entry; cc.season_fee=season; cc.guest_fee=gfee; cc.guest_cap=gcap; cc.fee_period=fper; } }
   /* 기기에도 남긴다 — 서버 목록을 새로 받아도 이 값들은 살아 있어야 한다 */
   clubSetLocal(cid, { founded_year: yr||null, recruiting: recruit?1:0,
     guest_min_months: gmin||null, guest_visits: gvis||null,
     join_open: jopen?1:0, join_reopen: jre,
-    entry_fee: entry, season_fee: season, guest_fee: gfee, guest_cap: gcap });
+    entry_fee: entry, season_fee: season, guest_fee: gfee, guest_cap: gcap, fee_period: fper });
   const d=(state.clubData||{})[n]; if(d) d.region=region;
   const cat=(state.clubs||[]).find(x=>x.n===n); if(cat){ cat.r=region||cat.r; cat.court=court; cat.days=days; }
   try{ saveMatsu(); }catch(e){}
@@ -39983,7 +40010,7 @@ async function saveClubBasic(){
       body: JSON.stringify({ home_court:court, home_venue_id:courtId, meet_days:days, meet_time:mtime, gender_pref:gender,
         founded_year: yr||null, recruiting: recruit?1:0, guest_min_months: gmin||null,
         guest_visits: gvis||null, join_open: jopen?1:0, join_reopen: jre,
-        entry_fee: entry, season_fee: season, guest_fee: gfee, guest_cap: gcap })});
+        entry_fee: entry, season_fee: season, guest_fee: gfee, guest_cap: gcap, fee_period: fper })});
       /* 서버가 돌려준 값으로 캐시를 맞춘다 — 옛 서버라 값이 안 오면 그 사실을 알려준다.
          예전에는 저장한 뒤 목록을 새로 받으면 이 값들이 통째로 덮여 되돌아간 것처럼 보였다. */
       if(saved && typeof saved==='object'){
@@ -41138,11 +41165,12 @@ async function likeFeedPost(id){
 async function sendFeedCmt(id){
   const el=document.getElementById('fcIn'); const t=(el&&el.value||'').trim();
   if(!t){ toast('댓글을 입력해 주세요'); return; }
+  return sendOnce('feed'+id, '.nwcin button', async ()=>{   // 12/16(1216m) 보내는 동안 한 번만
   try{
-    await api(`/feed/${id}/comments`,{method:'POST',body:JSON.stringify({body:t})});
-    const p=(CLUB_FEED||[]).find(x=>x.id===id); if(p)p.comments=(p.comments||0)+1;
+    const r=await api(`/feed/${id}/comments`,{method:'POST',body:JSON.stringify({body:t})});
+    const p=(CLUB_FEED||[]).find(x=>x.id===id); if(p && !(r&&r.dup)) p.comments=(p.comments||0)+1;
     openFeedPost(id);
-  }catch(e){ toast(String(e.message).includes('contact_blocked')?'연락처는 올릴 수 없어요':'등록하지 못했어요'); }
+  }catch(e){ toast(String(e.message).includes('contact_blocked')?'연락처는 올릴 수 없어요':'등록하지 못했어요'); } });
 }
 async function loadClubFeed(){
   if(!SERVER_OK || !clubId()){ CLUB_FEED=[]; return; }
@@ -46241,10 +46269,10 @@ function mcrText(D){ return { title:`${D.me} 님의 오늘 결과 · ${mcrRec(D)
 async function mcrKakao(){
   const S=await mcrReady(); if(!S||!S.cv){ toast('카드를 만드는 중이에요 · 잠시 뒤 다시 눌러 주세요'); return; }
   const T=mcrText(S.D), url=await mcrUrl();
-  const blob=await cbResultBlob(S.cv);
+  const upF=await shUpFile(S.cv, 'matsu_my_result'), blob=upF;   // 12/16(1216m) JPEG — 카카오 · 공유 창 같은 파일
   if(url && blob && kakaoShareReady()){
     try{
-      const up=await Kakao.Share.uploadImage({file:[new File([blob], 'matsu_내결과.png', {type:'image/png'})]});
+      const up=await Kakao.Share.uploadImage({file:[upF]});
       const img=up&&up.infos&&up.infos.original&&up.infos.original.url;
       if(img){ const me=url+(url.includes('?')?'&':'?')+'me=1';
         Kakao.Share.sendDefault({ objectType:'feed',
@@ -46255,7 +46283,7 @@ async function mcrKakao(){
   }
   /* 카카오톡이 안 되면 — 휴대폰 공유 창(그림 + 글) → 그래도 안 되면 저장 */
   if(navigator.share && blob){
-    try{ const file=new File([blob], 'matsu_내결과.png', {type:'image/png'}), text=`${T.title}\n${T.desc}${url?`\n${url}`:''}`;
+    try{ const file=upF, text=`${T.title}\n${T.desc}${url?`\n${url}`:''}`;
       if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file], text}); else await navigator.share({title:T.title, text, url:url||undefined});
       return; }catch(e){ if(e&&e.name==='AbortError') return; }
   }
@@ -46397,6 +46425,21 @@ function cbResultText(I){
     desc:[[I.when, I.place].filter(Boolean).join(' · '),
           [`${I.games}게임 · ${I.people}명`, first?`1위 ${first.name} (${cbRec(first)})`:''].filter(Boolean).join(' · ')].filter(Boolean).join('\n') };
 }
+/* 12/16(1216m) 공유 그림을 서버 · 카카오에 올릴 때는 JPEG — 1216i 결(알갱이) 바탕은 PNG 로 1~3MB(예전 흰 바탕은 0.1MB)라
+   올리다 느리거나(관리자 오류 <ev/share srv-img 연결이 느려요>) 서버 한도(2.5MB)에 걸릴 수 있었다. JPEG .9 는 0.3~0.6MB.
+   JPEG 를 못 만드는 기기는 PNG 그대로(서버는 둘 다 받는다 · 1216m) */
+function shUpUrl(cv){
+  let u=''; try{ u=cv.toDataURL('image/jpeg', .9); }catch(e){}
+  if(!/^data:image\/jpeg/.test(u)) return cv.toDataURL('image/png');
+  if(u.length>2_000_000){ try{ const v=cv.toDataURL('image/jpeg', .8); if(/^data:image\/jpeg/.test(v)) u=v; }catch(e){} }
+  return u;
+}
+async function shUpFile(cv, base){
+  let b=await new Promise(res=>{ try{ if(cv.toBlob) return cv.toBlob(x=>res(x||null),'image/jpeg',.9); }catch(e){} res(null); });
+  if(!(b&&b.type==='image/jpeg')) b=await cbResultBlob(cv);
+  if(!b) return null;
+  return new File([b], `${base}.${b.type==='image/jpeg'?'jpg':'png'}`, {type:b.type||'image/png'});
+}
 /* 결과 카드 그림 — 1600×800 (카톡 미리보기 2:1). 왼쪽 클럽 · 모임 결과 · 날짜, 오른쪽 1~3위 */
 function cbResultBlob(cv){
   return new Promise(res=>{
@@ -46436,7 +46479,7 @@ async function cbResultShare(){
   requestAnimationFrame(()=>ov.classList.add('on'));
   try{
     const cv=await cbResultCanvas(I); if(!CBRS) return; CBRS.cv=cv;
-    const du=cv.toDataURL('image/png'); const im=document.getElementById('cbrsImg'); if(im) im.src=du;
+    const du=shUpUrl(cv); const im=document.getElementById('cbrsImg'); if(im) im.src=du;   // 12/16(1216m) JPEG
     const _e=CB2_EVENT||(CB2&&CB2.event&&CB2.event.id)||0, q=_e?`?event=${encodeURIComponent(_e)}`:'';   // 12/07(1206k) 대진의 모임 번호를 꼭 — 링크로 앱이 그 대진을 연다
     const r=await api(`/clubs/${clubId()}/bracket2/share${q}`, {method:'POST', body:JSON.stringify({image:du})});
     if(CBRS && r && r.url){ CBRS.url=API_BASE+r.url; CBRS.img=r.img?API_BASE+r.img:''; }
@@ -46458,7 +46501,7 @@ async function cbResultKakao(){
     try{
       let img=S.img;
       if(!img){
-        const up=await Kakao.Share.uploadImage({file:[new File([await cbResultBlob(S.cv)], 'matsu_결과.png', {type:'image/png'})]});
+        const up=await Kakao.Share.uploadImage({file:[await shUpFile(S.cv, 'matsu_result')]});
         img=up && up.infos && up.infos.original && up.infos.original.url;
       }
       if(img){
@@ -51965,7 +52008,7 @@ async function cbBkShareOpen(src){
   const tok=CBBK;
   try{
     const cv=await cbBkCardCanvas(I); if(CBBK!==tok) return; tok.cv=cv;
-    const du=cv.toDataURL('image/png'); const im=document.getElementById('bksImg'); if(im) im.src=du;
+    const du=shUpUrl(cv); const im=document.getElementById('bksImg'); if(im) im.src=du;   // 12/16(1216m) JPEG
     const q=src.eid?`?event=${encodeURIComponent(src.eid)}`:'';
     const r=await api(`/clubs/${clubId()}/bracket2/share${q}`, {method:'POST', body:JSON.stringify({image:du, kind:'bracket'})});
     if(CBBK===tok && r && r.url){ tok.url=API_BASE+r.url; tok.img=r.img?API_BASE+r.img:''; }
@@ -51987,7 +52030,7 @@ async function cbBkKakao(){
     try{
       let img=S.img;
       if(!img){
-        const up=await Kakao.Share.uploadImage({file:[new File([await cbResultBlob(S.cv)], 'matsu_대진.png', {type:'image/png'})]});
+        const up=await Kakao.Share.uploadImage({file:[await shUpFile(S.cv, 'matsu_bracket')]});
         img=(up && up.infos && up.infos.original && up.infos.original.url) || (up && up.original && up.original.url) || '';
       }
       if(img){
@@ -54377,9 +54420,9 @@ function evShareSrv(e, S){
   if(!(EVD && S && S.cv && SERVER_OK && authToken())) return;
   const k=evShareKey(e); if(EVD._srv && EVD._srv.k===k) return;
   const tok=EVD; tok._srv={k, code:''};
-  api(`/events/${+e.id}/share-img`, {method:'POST', body:JSON.stringify({image:S.cv.toDataURL('image/png')})})
+  api(`/events/${+e.id}/share-img`, {method:'POST', body:JSON.stringify({image:shUpUrl(S.cv)})})   // 12/16(1216m) JPEG
     .then(r=>{ if(EVD===tok && tok._srv && tok._srv.k===k) tok._srv.code=String((r&&r.code)||''); })
-    .catch(err=>{ if(EVD===tok) tok._srv=null; evShareErr('srv-img', err); });
+    .catch(err=>{ if(EVD===tok) tok._srv=null; if(!/연결이 느려요|Failed to fetch|Load failed|NetworkError|network/i.test(String((err&&err.message)||err||''))) evShareErr('srv-img', err); });   // 12/16(1216m) 연결 문제는 api() 가 <연결 끊김>으로 이미 남김
 }
 function evShareParams(e){ const c=clubId(); return `ev=${+e.id}${c?`&c=${+c}`:''}`; }
 function evShareLink(e){ const url=evShareUrl(e), p=evShareParams(e);
@@ -54480,7 +54523,7 @@ function evShareErr(where, err){
 async function evKakaoImg(e){
   const S=await evShareImg(e); if(!(S&&S.cv)) return {S, url:''};
   try{
-    const f=new File([await invBlob(S.cv)], 'matsu_attend.png', {type:'image/png'});
+    const f=await shUpFile(S.cv, 'matsu_attend');   // 12/16(1216m) JPEG
     const up=await Promise.race([Kakao.Share.uploadImage({file:[f]}), new Promise((_,rej)=>setTimeout(()=>rej(new Error('upload timeout')), 8000))]);
     const o=(up&&up.infos&&up.infos.original)||(up&&up.original)||{};
     if(!o.url) evShareErr('upload-empty', JSON.stringify(up||{}).slice(0,160));
@@ -54726,15 +54769,26 @@ async function evRsvp(status){
     toast(rsvpToast(r && r.status));
   }catch(e){ toast('저장하지 못했어요'); }
 }
+/* 12/16(1216m) 대표님 <렉걸리면 한번에 여러개 댓글이 올라갑니다> — 보내는 동안에는 같은 칸을 다시 보내지 않는다
+   (느린 연결에서 등록 단추 · 엔터를 또 누름). 보내는 동안 단추를 끄고, 끝나면(성공 · 실패) 다시 켠다. 서버도 15초 안 같은 글은 한 번만 넣는다 */
+async function sendOnce(key, btn, fn){
+  const B=window.__sendBusy||(window.__sendBusy={}); if(B[key]) return; B[key]=1;
+  const b=typeof btn==='string'?document.querySelector(btn):btn; if(b) b.disabled=true;
+  try{ return await fn(); }
+  finally{ delete B[key]; const b2=typeof btn==='string'?document.querySelector(btn):btn; if(b2&&b2.isConnected) b2.disabled=false; }
+}
 async function evAddComment(){
   const el=document.getElementById('evCmt'); const v=(el&&el.value||'').trim();
   if(!v){ toast('댓글을 입력해 주세요'); return; }
-  try{ await api(`/events/${EVD.ev.id}/comments`,{method:'POST',body:JSON.stringify({body:v, parent_id:(EVD.replyTo||{}).id||null})});
-    EVD.replyTo=null;
-    EVD.comments=await api(`/events/${EVD.ev.id}/comments`)||[]; drawEventDetail();
-  }catch(e){ toast('등록하지 못했어요'); }
+  const eid=EVD.ev.id;
+  return sendOnce('ev'+eid, '.evx-send', async ()=>{
+    try{ await api(`/events/${eid}/comments`,{method:'POST',body:JSON.stringify({body:v, parent_id:(EVD.replyTo||{}).id||null})});
+      EVD.replyTo=null;
+      EVD.comments=await api(`/events/${eid}/comments`)||[]; drawEventDetail();
+    }catch(e){ toast('등록하지 못했어요'); } });
 }
 async function evDelComment(cid){
+  if(!await appConfirm('이 댓글을 삭제할까요?')) return;   // 12/16(1216m) 대표님 <삭제할까요? 문구가 안 뜨고 바로 삭제> — 오픈매치 댓글과 같은 물음
   try{ await api(`/events/${EVD.ev.id}/comments/${cid}`,{method:'DELETE'});
     EVD.comments=EVD.comments.filter(c=>c.id!==cid); drawEventDetail();
   }catch(e){ toast('삭제하지 못했어요'); }
@@ -54943,7 +54997,7 @@ async function openInviteCard(token){
   const c=d.club;
   const sp=(SPORTS.find(s=>s.id===c.sport)||{}).n||'';
   const fee=(c.entry_fee||c.season_fee)
-    ? `${c.entry_fee?`입회비 ${Number(c.entry_fee).toLocaleString()}원`:''}${c.entry_fee&&c.season_fee?' · ':''}${c.season_fee?`월 회비 ${Number(c.season_fee).toLocaleString()}원`:''}`
+    ? `${c.entry_fee?`입회비 ${Number(c.entry_fee).toLocaleString()}원`:''}${c.entry_fee&&c.season_fee?' · ':''}${c.season_fee?`${feePer(c).n} ${Number(c.season_fee).toLocaleString()}원`:''}`
     : '회비 없음';
   el.innerHTML=`
     <div class="gl-hero">
@@ -58277,10 +58331,11 @@ async function clubInvCanvas(C, url){
   invT(x,[C.home, C.region].filter(Boolean).join(' · ')||'홈구장은 클럽에서 정해요',X,PY+109,400,28,SH_W,R-X);
   invT(x,`회원 ${C.members||0}명`,X,PY+147,400,28,SH_W,R-X);
   const LW=(url?QX-24:R)-X, first=(+C.entry||0)+(+C.season||0), g=+C.guest||0;
-  const rows=[C.entry?`입회비 ${clubInvWon(C.entry)}`:'', C.season?`월 회비 ${clubInvWon(C.season)}`:'', g?`게스트 1회 ${clubInvWon(g)}`:''].filter(Boolean);
+  const F=feePer({fee_period:C.per});   // 12/16(1216m) 회비 주기 — 월 · 반기 · 연
+  const rows=[C.entry?`입회비 ${clubInvWon(C.entry)}`:'', C.season?`${F.n} ${clubInvWon(C.season)}`:'', g?`게스트 1회 ${clubInvWon(g)}`:''].filter(Boolean);
   (rows.length?rows:['승인 없이 바로 회원이 돼요']).forEach((t,i)=>invT(x,t,X,L+22+i*40,400,28,SH_W,LW));
   invT(x,first?clubInvWon(first):g?clubInvWon(g):'회비 없음',X,L+170,700,40,SH_W,LW);
-  invT(x,first?'처음 들어오면 첫 달에':g?'게스트 1회':'링크로 바로 가입 · 7일 유효',X,L+210,400,28,SH_W,LW);
+  invT(x,first?`처음 들어오면 ${F.first}`:g?'게스트 1회':'링크로 바로 가입 · 7일 유효',X,L+210,400,28,SH_W,LW);
   if(url){ invShade(x,0); invRR(x,QX,L,QW,QW,24); x.strokeStyle='rgba(255,255,255,.6)'; x.lineWidth=1.5; x.stroke(); invQRM(x,url,QX+18,L+18,QW-36,INV_INK,bgc,780,1040); }
   return cv;
 }
@@ -58320,7 +58375,7 @@ async function openOmInvite(id){
   try{
     const og=await invOgCanvas(m); if(!INV||INV.m!==m) return; INV.og=og;
     let r=null;
-    try{ r=await api(`/open-matches/${+m.id}/invites`, {method:'POST', body:JSON.stringify({image:og.toDataURL('image/png')})}); }catch(e){}
+    try{ r=await api(`/open-matches/${+m.id}/invites`, {method:'POST', body:JSON.stringify({image:shUpUrl(og)})}); }catch(e){}   // 12/16(1216m) JPEG
     if(!INV||INV.m!==m) return;
     if(r&&r.url){ INV.code=r.code; INV.url=API_BASE+r.url; INV.img=r.img?API_BASE+r.img:''; }
     const cv=await invCanvas(m, INV.url||`${API_BASE}/?match=${+m.id}`); if(!INV||INV.m!==m) return; INV.cv=cv;
@@ -58335,7 +58390,7 @@ async function omInvKakao(){
   if(S.url&&kakaoShareReady()){
     try{
       let img=S.img;
-      if(!img&&S.og){ const up=await Kakao.Share.uploadImage({file:[new File([await invBlob(S.og)], 'matsu_초대장.png', {type:'image/png'})]});
+      if(!img&&S.og){ const up=await Kakao.Share.uploadImage({file:[await shUpFile(S.og, 'matsu_invite')]});
         img=up&&up.infos&&up.infos.original&&up.infos.original.url; }
       Kakao.Share.sendDefault({ objectType:'feed',
         content:{ title:T.title, description:T.desc, ...(img?{imageUrl:img, imageWidth:1200, imageHeight:600}:{}), link:{mobileWebUrl:url, webUrl:url} },
@@ -58444,13 +58499,14 @@ async function openOmComments(id){
 async function postOmComment(id){
   const t=((document.getElementById('omcText')||{}).value||'').trim();
   if(!t){ toast('내용을 입력해 주세요'); return; }
+  return sendOnce('om'+id, null, async ()=>{   // 12/16(1216m) 보내는 동안 한 번만
   try{
-    await api(`/open-matches/${id}/comments`,{method:'POST',body:JSON.stringify({body:t})});
-    const m = OM_LIST.find(x=>x.id===id); if(m) m.comments=(m.comments||0)+1;
+    const r=await api(`/open-matches/${id}/comments`,{method:'POST',body:JSON.stringify({body:t})});
+    const m = OM_LIST.find(x=>x.id===id); if(m && !(r&&r.dup)) m.comments=(m.comments||0)+1;
     openOmComments(id);
   }catch(e){
     toast(String(e.message).includes('contact_blocked')?'연락처는 댓글에 올릴 수 없어요':'등록하지 못했어요');
-  }
+  } });
 }
 async function delOmComment(cid, mid){
   if(!await appConfirm('이 댓글을 삭제할까요?')) return;
@@ -62204,10 +62260,14 @@ function gsDraw(el, o){ try{
   o=o||{}; if(!el) return; const key=Object.keys(GS_C).find(k=>el.classList.contains('t-'+k)); if(!key) return;
   const w=el.clientWidth, h=el.clientHeight;
   if(!w||!h){ if(el.isConnected && (o.n=(o.n||0)+1)<40) requestAnimationFrame(()=>gsDraw(el,o)); return; }   // 아직 안 펼쳐진 시트 — 크기가 생기면
-  const q=2, W=w*q, H=h*q, c=document.createElement('canvas'), g=c.getContext('2d'); if(!g) return;
+  /* 12/16(1216m) 대표님 시안 C <초대장과 같은 입자> — 기기 화소마다 고운 알갱이(초대장 invBg 와 같은 셈 · 세 번 더한 흰 잡음 · 8 단 묶음),
+     색은 다섯 색 사이를 매끄럽게(예전 다섯 단 끊음 · 번진 알갱이 대신). 세기 amp .15 = 초대장 INV_GRAIN 32 와 같은 크기 */
+  const q=Math.max(2,Math.min(3,Math.round(window.devicePixelRatio||2))), W=w*q, H=h*q, c=document.createElement('canvas'), g=c.getContext('2d'); if(!g) return;
   c.width=W; c.height=H; c.className='gsc'+(o.fade?' in':''); c.setAttribute('aria-hidden','true');
-  const im=g.createImageData(W,H), px=new Uint32Array(im.data.buffer), L=gsLut(key), nz=gsTile(), sx=.6428, sy=.766, len=W*sx+H*sy, amp=o.amp||.15;
-  for(let y=0,i=0;y<H;y++){ const ny=(y&255)<<8; for(let x=0;x<W;x++){ const v=((x*sx+y*sy)/len-.06)/.9, s=v+nz[ny|(x&255)]*amp; px[i++]=L[s<=0?0:s>=1?1023:(s*1023)|0]; } }
+  const im=g.createImageData(W,H), d=im.data, C=GS_C[key].map(s=>[1,3,5].map(j=>parseInt(s.slice(j,j+2),16))), sx=.6428, sy=.766, len=W*sx+H*sy, amp=o.amp||.15, na=amp*213;
+  let sd=20261216; const rn=()=>{ sd^=sd<<13; sd^=sd>>>17; sd^=sd<<5; return (sd>>>0)/4294967296; };
+  for(let y=0,i=0;y<H;y++) for(let x=0;x<W;x++,i+=4){ const v=((x*sx+y*sy)/len-.06)/.9, u=(v<=0?0:v>=1?.99999:v)*4, k=u|0, f=u-k, a=C[k], b=C[k+1], n=(rn()+rn()+rn()-1.5)*na;
+    d[i]=Math.round((a[0]+(b[0]-a[0])*f+n)/8)*8; d[i+1]=Math.round((a[1]+(b[1]-a[1])*f+n)/8)*8; d[i+2]=Math.round((a[2]+(b[2]-a[2])*f+n)/8)*8; d[i+3]=255; }
   g.putImageData(im,0,0);
   const old=[...el.querySelectorAll(':scope > .gsc')]; if(old.length) old[old.length-1].after(c); else el.prepend(c);
   if(old.length){ if(o.fade) setTimeout(()=>old.forEach(x=>x.remove()),720); else old.forEach(x=>x.remove()); }
@@ -71111,6 +71171,7 @@ async function likePostSrv(id){
 async function sendPostCmt(id){
   const el=document.getElementById('cmtIn'); const t=(el&&el.value||'').trim();
   if(!t){ toast('댓글을 입력해 주세요'); return; }
+  if((window.__sendBusy||{})['post'+id]) return; (window.__sendBusy||(window.__sendBusy={}))['post'+id]=1; setTimeout(()=>{ delete window.__sendBusy['post'+id]; }, 4000);   // 12/16(1216m)
   try{
     await api(`/posts/${id}/comments`,{method:'POST',body:JSON.stringify({body:t})});
     const p=LOUNGE_POSTS.find(x=>x.id===id); if(p)p.c=(p.c||0)+1;
@@ -74871,11 +74932,7 @@ function mconfOpts(m, o){
   const cancel = o.cancel || (/취소할까요/.test(m) ? '아니요' : '취소');
   return { danger, cancel, ok: o.ok || mconfLabel(m) };
 }
-/* 12/09(1209h) 글자 기호(✓ ★ …) 대신 쓰는 그림 — 글자 크기를 따라간다 */
-const CK_I='<svg class="ixn ixn-ck" aria-hidden="true"><use href="#ixCk"/></svg>';
-const STAR_I='<svg class="ixn ixn-st" aria-hidden="true"><use href="#ixStar"/></svg>';
-const WARN_I='<svg class="ixn ixn-wn" aria-hidden="true"><use href="#ixWarn"/></svg>';
-const PLUS_I='<svg class="ixn ixn-pl" aria-hidden="true"><use href="#ixPlus"/></svg>';
+/* 12/09(1209h) 글자 기호 그림(CK_I · STAR_I · WARN_I · PLUS_I)은 12/16(1216m) 첫 화면 그리기(bootRender) 앞으로 옮겼다 */
 /* 빈 화면 그림 — 회색 동그라미 안의 선 그림(예전엔 📋 · 🎾 같은 이모지) */
 function emIc(n){ return `<span class="emic">${ic(n,26)}</span>`; }
 /* 12/09(1209h) 알림 한 장(확인 단추 하나) — 브라우저 기본 alert() 대신. 줄바꿈 앞은 제목 · 뒤는 설명 */
