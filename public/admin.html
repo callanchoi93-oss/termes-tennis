@@ -3594,7 +3594,7 @@ async function drawBanners(){
      자리를 안 정해두면 배너를 올려도 앱이 어디에 그려야 할지 모른다.
      legacy 는 slot 이 비었거나 'club' 인 예전 데이터 — 홈·교류전 아래로 흡수한다. */
   const SLOT={
-    home:     {t:'홈 · 맨 위 히어로',          d:'홈 탭 맨 위 히어로 — 처음 온 사람은 밤하늘 첫 장 다음부터. 여러 장이면 5초마다 넘어가요 · 그림은 1170 × 1050(가로 390 : 세로 350) · 위 180 은 로고 · 아이콘, 아래 160 은 물결에 가려질 수 있어요'},
+    home:     {t:'홈 · 내 모임 아래 배너',     d:'12/21(1221e) 홈 <이번 주 내 모임> 바로 아래 짧은 배너 — 여러 장이면 5초마다 넘어가요 · 그림은 1200 × 456(가로 350 : 세로 133) · 왼쪽 아래 점 자리(왼쪽 20 · 아래 14)는 비워 두세요 · 배너가 없으면 앱이 <클럽 만들기> 글 배너를 보여요'},
     club_xc:  {t:'클럽 · 교류전 아래',        d:'교류전 블록과 클럽 찾기 사이'},
     club_new: {t:'클럽 · 새 클럽 만들기 아래', d:'아직 클럽이 없는 사람이 먼저 봐요'},
     bracket:  {t:'대진 도구 · 앱에 안 나와요', d:'12/7 대진 매뉴얼 배너를 앱에서 뺐어요 — 이 자리에 올린 배너는 앱 어디에도 안 나와요'},
@@ -3648,8 +3648,8 @@ async function drawBanners(){
 }
 function bSlotHint(){
   const k=($('bslot')||{}).value, S=CACHE.bslot||{}, n=$('bhint');
-  if(n && S[k]) n.textContent=S[k].d+' · 3MB 까지'+(k==='home'?'':' · 1200×456 (가로 2.6 : 세로 1) 이 딱 맞아요');
-  const pv=$('bprev'); if(pv) pv.style.aspectRatio=(k==='home'?'390/350':'1200/456');
+  if(n && S[k]) n.textContent=S[k].d+' · 3MB 까지 · 1200×456 (가로 2.6 : 세로 1) 이 딱 맞아요';   // 12/21(1221e) 홈 배너도 짧은 배너
+  const pv=$('bprev'); if(pv) pv.style.aspectRatio='1200/456';
 }
 /* 올리기 전에 눈으로 한 번 — 세로로 긴 이미지를 올려놓고 나중에 발견하는 일이 잦다 */
 function bPreview(el){
@@ -4720,7 +4720,7 @@ function pgCardHTML(G){
   const WT={league:()=>`홈페이지 &lt;맞수 리그&gt; 칸에 &lt;준비 중 · TBD&gt;가 보여요 — ${env('SITE_LEAGUE=off')} 로 숨겨요`,
     pay_wait:()=>'홈페이지 참가 안내에 &lt;카드 · 간편결제 (준비 중)&gt;이 보여요 — 결제를 켜면 사라져요',
     name:h=>`매치 장소 이름에 시험 · 샘플 같은 말이 있어요 — ${esc(h.loc||'')}`,
-    photo:h=>`코트 사진이 없는 매치 ${fmt(h.n)}개 — 화면에 &lt;예시 사진&gt;이라고 떠요. 실제 사진이 있는 코트로 열어 주세요`};
+    photo:h=>`코트 사진이 없는 매치 ${fmt(h.n)}개 — 화면에 코트 사진 없이 떠요. 실제 사진이 있는 코트로 열어 주세요`};
   const hits=(W.hits||[]).filter(h=>WT[h.k]);
   const w1=W.ok?`${ok} 심사자가 보는 화면에 걸릴 만한 말이 없어요`:`${no(`${hits.length}곳`)}${hits.map(h=>sub(WT[h.k](h))).join('')}`;
   /* ⑤ 로그인 — 맞수는 로그인해야 결제된다(비회원 결제 없음). 심사 담당자는 카카오 · 구글로 가입해 들어온다.
@@ -5160,7 +5160,7 @@ async function vnAdd2(){ const nm=prompt('새 구장 이름'); if(!nm||!nm.trim(
 
 /* ── 배너 (시안 s19) ── 자리마다 · 끌어서 순서 · 켜고 끄기 · 예약됨 · 오른쪽 배너 고치기(자리 · 링크 · 기간 · 켜기 · 그림 바꾸기) ── */
 let BN_SEL=null, BN_NEW=null, BN_IMG=null, BN_DRAG=null;
-const BN_SLOT={ home:{t:'홈 · 맨 위 히어로',d:'홈 맨 위 히어로(처음 온 사람은 밤하늘 다음 장) · 5초마다 넘어가요 · 1170 × 1050(390 : 350) · 위 180 은 로고 · 아이콘, 아래 160 은 물결에 가려질 수 있어요',w:'앱 홈'}, club_xc:{t:'클럽 · 교류전 아래',d:'교류전 블록과 클럽 찾기 사이',w:'클럽 탭'},
+const BN_SLOT={ home:{t:'홈 · 내 모임 아래 배너',d:'홈 <이번 주 내 모임> 바로 아래 짧은 배너(12/21 1221e) · 5초마다 넘어가요 · 1200 × 456(350 : 133) · 왼쪽 아래 점 자리는 비워 두세요 · 없으면 앱이 <클럽 만들기> 글 배너',w:'앱 홈'}, club_xc:{t:'클럽 · 교류전 아래',d:'교류전 블록과 클럽 찾기 사이',w:'클럽 탭'},
   club_new:{t:'클럽 · 새 클럽 만들기 아래',d:'아직 클럽이 없는 사람이 먼저 봐요',w:'클럽 탭'}, bracket:{t:'대진 도구 · 앱에 안 나와요',d:'12/7 대진 매뉴얼 배너를 앱에서 뺐어요 — 이 자리에 올린 배너는 앱 어디에도 안 나와요',w:'대진 도구'}, match:{t:'오픈매치 · 상단',d:'오픈매치 탭 맨 위',w:'오픈매치 탭'}, notif:{t:'알림 · 목록 사이',d:'알림 화면 맨 위 묶음(오늘 · 이번 주 …) 바로 아래 · 홈 배너와 따로예요 · 여러 장이면 옆으로 넘겨요',w:'알림 화면'} };
 const bnSlotOf=b=>BN_SLOT[b.slot]?b.slot:(b.slot==='club'?'club_xc':(!b.slot?'home':'home'));
 const bnD=t=>{ if(!t) return ''; const d=new Date(+t); return `${d.getMonth()+1}/${d.getDate()}`; };
@@ -5286,9 +5286,9 @@ function bnPane(){
   const b=BN_NEW?{slot:BN_NEW.slot, enabled:1}:(CACHE.banners||[]).find(x=>x.id===BN_SEL); if(!b){ el.innerHTML=paneEmpty('배너를 누르면 여기서 고쳐요'); return; }
   PANE_CLOSE=()=>{ BN_SEL=null; BN_NEW=null; document.querySelectorAll('.bnr.sel').forEach(r=>r.classList.remove('sel')); el.innerHTML=paneEmpty('배너를 누르면 여기서 고쳐요'); };
   const k=bnSlotOf(b), img=BN_IMG||b.image||'';
-  el.innerHTML=pane(BN_NEW?'새 배너':'배너 고치기', `<div style="font-size:13px;color:var(--mut);margin-bottom:8px">${BN_SLOT[k].w}에서 이 크기로 보여요 · ${k==='home'?'1170 × 1050':'1200 × 456'}</div>
-      ${img?`<img id="bnpv" src="${esc(img)}" alt="" style="width:100%;aspect-ratio:${k==='home'?'390/350':'1200/456'};object-fit:cover;border-radius:16px;background:#f4f1ea;display:block">`
-        :`<label style="display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:${k==='home'?'390/350':'1200/456'};border:1.5px dashed #d6d1c7;border-radius:16px;color:var(--mut);cursor:pointer">그림 고르기 · ${k==='home'?'1170 × 1050':'1200 × 456'} PNG · JPG<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="bnPick(this)"></label>`}
+  el.innerHTML=pane(BN_NEW?'새 배너':'배너 고치기', `<div style="font-size:13px;color:var(--mut);margin-bottom:8px">${BN_SLOT[k].w}에서 이 크기로 보여요 · 1200 × 456</div>
+      ${img?`<img id="bnpv" src="${esc(img)}" alt="" style="width:100%;aspect-ratio:1200/456;object-fit:cover;border-radius:16px;background:#f4f1ea;display:block">`
+        :`<label style="display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1200/456;border:1.5px dashed #d6d1c7;border-radius:16px;color:var(--mut);cursor:pointer">그림 고르기 · ${k==='home'?'1170 × 1050':'1200 × 456'} PNG · JPG<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="bnPick(this)"></label>`}
       <label class="fl2">제목 (관리 화면에서만 보여요)</label><input id="bnt" class="in2" maxlength="60" value="${esc(b.title||'')}" placeholder="예) 제1회 맞수 컨퍼런스 리그">
       <label class="fl2">자리</label><select id="bns" class="in2">${Object.entries(BN_SLOT).filter(([s])=>s!=='bracket'||s===k).map(([s,v])=>`<option value="${s}" ${s===k?'selected':''}>${v.t}</option>`).join('')}</select>
       ${bnLpHTML(b)}
