@@ -519,7 +519,7 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-const SRV_REV = '1221m';   // 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+const SRV_REV = '1223b';   // 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
 /* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
    /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
 function webFilesCheck() {
@@ -1746,7 +1746,7 @@ function eventDayTs(dateText, createdAt) {
 app.patch('/clubs/:id/intro', auth, (req, res) => {
   const cid = +req.params.id;
   if (!isOfficer(cid, req.uid)) return res.status(403).json({ error: 'officer_only',
-    message: '클럽 소개는 임원만 수정할 수 있어요' });
+    message: '클럽 소개는 운영진만 수정할 수 있어요' });
   const intro = String((req.body || {}).intro || '').slice(0, 1000);
   db.prepare('UPDATE clubs SET intro=? WHERE id=?').run(intro || null, cid);
   res.json({ ok: true, intro });
@@ -2013,7 +2013,7 @@ app.get('/clubs/:id/public', (req, res) => {
     id: c.id, name: c.name, region: c.region, sport: c.sport,
     members: mem.length, founded_year: c.founded_year || null,
     recruiting: c.recruiting || 0, guest_min_months: c.guest_min_months || null,
-    guest_visits: c.guest_visits || null, guest_cap: c.guest_cap || null,
+    guest_visits: c.guest_visits || null, guest_cap: typeof cgPubCap === 'function' ? cgPubCap(c) : (c.guest_cap || null), guest_ev: +c.guest_ev === 1 ? 1 : 0,
     join_open: c.join_open == null ? 1 : c.join_open, join_reopen: c.join_reopen || '',
     guest_fee: c.guest_fee || null, entry_fee: c.entry_fee || null, season_fee: c.season_fee || null, fee_period: c.fee_period || 'm',
     guest_pay: c.guest_pay === 'site' ? 'site' : 'bank', guest_open_days: c.guest_open_days == null ? 2 : c.guest_open_days,   // 12/21(1221c)
@@ -2442,7 +2442,7 @@ app.put('/clubs/:id/bracket2', auth, (req, res) => {          // 발행/수정 �
   const eid = evOf(req);
   if (!cbCanEdit(cid, req.uid, eid))
     return res.status(403).json({ error: 'officer_only',
-      message: '대진은 임원 또는 이 번개를 연 사람이 짤 수 있어요' });
+      message: '대진은 운영진 또는 이 번개를 연 사람이 짤 수 있어요' });
   const data = req.body || {};
   delete data.share_sent_at;                        // 12/06(1206a) 보낸 때는 cb_shares 에만 — 대진 본문에 섞여 들어오지 않게
   /* ── 점수는 여기서 바뀌지 않는다 ──
@@ -2523,6 +2523,7 @@ app.put('/clubs/:id/bracket2', auth, (req, res) => {          // 발행/수정 �
    이 경로(PUT /bracket2)는 경기 시작·타이머·코트 이동 때도 불린다. 그때마다 알리면 폭탄이다.
    <새로 짠 대진>일 때만 보낸다: 처음 올라온 대진, 날짜가 바뀐 대진, 처음부터 다시 짠 대진,
    또는 경기 구성(회차·코트·선수)이 이전과 하나도 겹치지 않는 대진.
+   12/22(1222d) 같은 날 대진이 이미 나가 있었으면(고침 · 새로 짬 · 지우고 다시 발행) <대진이 수정됐어요>로 — 아래 cbEditQueue.
    받는 사람은 그 대진에 이름이 있는 회원이고, 발행한 사람은 뺀다.
    알림을 누르면 앱이 그 모임의 대진을 바로 연다(link: cb2:<모임 번호>).
    같은 모임에 10분 안에 다시 짜면 한 번만 보낸다. */
@@ -2563,19 +2564,10 @@ function cbWoBonus(games, keyOf) {
 function cbPublishNotify(cid, eid, prevRow, data, byUid, isReset) {
   const games = (data && data.games) || [];
   if (!games.length || !cbLiveDay(data.date)) return;
-  const sig = g => `${g.r}|${g.c}|${[...(g.teamA || []), ...(g.teamB || [])].map(p => String(p && p.id)).sort().join(',')}`;
-  let fresh = !prevRow || isReset;
-  if (!fresh) {
-    try {
-      const prev = JSON.parse(prevRow.data || '{}');
-      if ((prev.date || '') !== (data.date || '')) fresh = true;
-      else {
-        const old = new Set((prev.games || []).map(sig));
-        fresh = !games.some(g => old.has(sig(g)));
-      }
-    } catch (e) { fresh = true; }
+  if (!isReset) {
+    const seen = cbSeenBracket(cid, eid, prevRow, data.date);          // 회원이 이미 받아 본 같은 날 대진
+    if (seen) { cbEditQueue(cid, eid, seen, games, byUid); return; }
   }
-  if (!fresh) return;
   const key = `${cid}:${eid || 0}`;
   const last = CB_NOTIFY_AT.get(key) || 0;
   if (Date.now() - last < 10 * 60 * 1000) return;
@@ -2595,6 +2587,77 @@ function cbPublishNotify(cid, eid, prevRow, data, byUid, isReset) {
     if (!isMember(cid, uid)) return;   // 게스트·탈퇴자 · 가입 신청만 한 사람 제외
     sendPush(uid, { icon: '📋', title: '오늘 대진이 나왔어요',
       body: `${evTitle || club.name || '클럽'} · 전체 ${games.length}경기 · 내 경기 ${count[k]}개`, link });
+  });
+}
+/* ── 대진 수정 알림 (12/22 1222d · 대표님 <대진이 바뀌면 대진이 수정되었다고 알림이 가면 좋을 것 같습니다>) ──
+   받는 사람은 <바뀐 게임에 있던 분 · 새로 들어온 분>만. 고친 운영진 한 사람은 뺀다.
+   · 바뀐 게임 = 같은 회차 · 코트 자리에 선 사람이나 팀이 달라진 것. PUT 은 경기 시작 · 타이머 · 점수에도 불리지만 그때는 자리가 그대로라 세지 않는다.
+   · 끝난 게임(점수 · 기권 · 종료)은 세지 않는다 — 지난 경기의 이름을 바로잡는 일은 알릴 것이 아니다. 지난 날짜 대진도 같다(cbLiveDay).
+   · 고칠 때는 여러 번 저장하니 마지막 저장에서 1분 기다렸다가 처음과 끝을 견줘 한 번만 보낸다(계속 고치면 길어도 5분).
+     그 사이 되돌렸으면 달라진 게 없어 아무것도 안 간다. */
+const CB_EDIT = new Map(), CB_EDIT_WAIT = 60 * 1000, CB_EDIT_MAX = 5 * 60 * 1000;
+function cbSeenBracket(cid, eid, prevRow, date) {
+  let row = prevRow;
+  if (!row) {                                     // 지우고 다시 발행 — 휴지통에 있는 그날 대진(하루 안)과 견준다
+    try {
+      row = db.prepare('SELECT data, deleted_at FROM club_brackets_trash WHERE club_id=? AND event_id=? ORDER BY id DESC LIMIT 1').get(cid, eid || 0);
+      const at = row ? (+row.deleted_at || Date.parse(row.deleted_at)) : 0;   // 글자(ISO) · 숫자 어느 쪽으로 적혀 있어도
+      if (row && !(Date.now() - at < 24 * 36e5)) row = null;
+    } catch (e) { row = null; }
+  }
+  if (!row) return null;
+  try {
+    const p = JSON.parse(row.data || '{}');
+    return (p.date || '') === (date || '') && (p.games || []).length ? p.games : null;   // 팀만 나눈 흑백전(경기 0개)은 아직 안 나간 대진
+  } catch (e) { return null; }
+}
+/* 두 대진을 견줘 <회원 번호 → 바뀐 회차들> */
+function cbEditDiff(before, after) {
+  const done = g => !!(g.wo || g.endedAt || (g.sa != null && g.sb != null));
+  const ids = T => (T || []).map(p => String(p && p.id));
+  const slot = L => { const m = new Map(); (L || []).forEach(g => { if (g) m.set(`${g.r}|${g.c}`, g); }); return m; };
+  const sig = g => (g ? [ids(g.teamA).sort().join(','), ids(g.teamB).sort().join(',')].sort().join(' vs ') : '');
+  const A = slot(before), B = slot(after), out = new Map();
+  new Set([...A.keys(), ...B.keys()]).forEach(k => {
+    const a = A.get(k), b = B.get(k);
+    if ((a && done(a)) || (b && done(b)) || sig(a) === sig(b)) return;
+    [a, b].forEach(g => g && [...ids(g.teamA), ...ids(g.teamB)].forEach(id => {
+      const uid = intOrNull(id); if (!uid || uid < 1) return;
+      if (!out.has(uid)) out.set(uid, new Set());
+      out.get(uid).add(+g.r || 0);
+    }));
+  });
+  return out;
+}
+function cbEditQueue(cid, eid, before, after, byUid) {
+  if (!cbEditDiff(before, after).size) return;
+  const key = `${cid}:${eid || 0}`, t = Date.now();
+  const e = CB_EDIT.get(key) || { base: before, t0: t, by: new Set() };
+  e.by.add(byUid); clearTimeout(e.timer);
+  e.timer = setTimeout(() => { CB_EDIT.delete(key); try { cbEditSend(cid, eid, e); } catch (x) { console.error('[bracket2] 수정 알림 실패:', x.message); } },
+    Math.max(0, Math.min(CB_EDIT_WAIT, e.t0 + CB_EDIT_MAX - t)));
+  if (e.timer && e.timer.unref) e.timer.unref();
+  CB_EDIT.set(key, e);
+}
+function cbEditSend(cid, eid, e) {
+  const row = eid
+    ? db.prepare('SELECT data FROM club_brackets_ev WHERE club_id=? AND event_id=?').get(cid, eid)
+    : db.prepare('SELECT data FROM club_brackets WHERE club_id=?').get(cid);
+  if (!row) return;                               // 그 사이 지웠다 — 다시 발행하면 그때 견준다
+  const cur = JSON.parse(row.data || '{}'), games = cur.games || [];
+  if (!games.length || !cbLiveDay(cur.date)) return;
+  const club = db.prepare('SELECT name FROM clubs WHERE id=?').get(cid) || {};
+  let evTitle = '';
+  if (eid) { try { evTitle = (db.prepare('SELECT title FROM club_events WHERE id=?').get(eid) || {}).title || ''; } catch (x) {} }
+  const where = evTitle || club.name || '클럽';
+  cbEditDiff(e.base, games).forEach((rs, uid) => {
+    if (e.by.size === 1 && e.by.has(uid)) return;
+    if (!isMember(cid, uid)) return;              // 게스트 · 탈퇴자 · 가입 신청만 한 사람 제외(발행 알림과 같음)
+    const n = games.filter(g => [...(g.teamA || []), ...(g.teamB || [])].some(p => p && intOrNull(p.id) === uid)).length;
+    const r = [...rs].sort((x, y) => x - y);
+    sendPush(uid, { icon: '📋', title: '대진이 수정됐어요', link: `cb2:${eid || 0}`,
+      body: !n ? `${where} · 이번 대진에는 내 경기가 없어요`
+        : `${where} · ${r.length <= 3 ? `${r.join(', ')}번째 게임이 바뀌었어요` : '게임 순서와 상대가 바뀌었어요'} · 내 경기 ${n}개` });
   });
 }
 app.get('/clubs/:id/bracket2/logs', auth, (req, res) => {     // 시즌 기록 — 클럽 멤버
@@ -3600,6 +3663,7 @@ app.get('/clubs/:id/events', (req, res) => {
      밖에서는 모임 날짜 · 장소 · 인원만 — 게스트 신청 때 모임을 고르는 데는 이걸로 된다. */
   const member = isMember(cid, uid);
   const evs = db.prepare('SELECT * FROM club_events WHERE club_id=? ORDER BY id DESC LIMIT 20').all(cid);
+  const offc = member && isOfficer(cid, uid);                                      // 12/22(1222f) 모자란 자리는 운영진에게만
   /* 이름은 클럽 명단에 적힌 것(cm.alias)을 먼저 쓴다.
      계정 이름은 소셜 로그인 닉네임이라 "L군^^" 처럼 클럽에서 안 쓰는 이름이 들어간다. */
   const byStatus = (eid, st) => db.prepare(`SELECT COALESCE(NULLIF(cm.alias,''), u.name) AS name
@@ -3615,8 +3679,9 @@ app.get('/clubs/:id/events', (req, res) => {
     /* 12/06(1206j) 아직 안 누른 회원 수 — 홈 모임 카드의 <벌써 N명이 답했어요 · 아직 N> (다가오는 모임만 · 숫자만, 이름은 운영진 화면에만) */
     let waiting = null;
     try { const left = evDaysLeft(e, now()); if (left != null && left >= 0) waiting = nudgeTargets(e, null).length; } catch (er) {}
+    let need = null; try { if (offc) need = evNeed(e); } catch (er) {}
     return {
-      ...e,
+      ...e, ...(typeof evCourts === 'function' ? { courts: evCourts(e) } : {}), ...(need ? { need } : {}),
       count: goingCount(e.id),
       attendees: byStatus(e.id, 'going'),
       absent: byStatus(e.id, 'absent'),
@@ -3646,7 +3711,7 @@ app.post('/clubs/:id/events', auth, (req, res) => {
     const mem = db.prepare(`SELECT 1 FROM club_members WHERE club_id=? AND user_id=? AND (status IS NULL OR status='active')`).get(cid, req.uid);
     if (!mem) return res.status(403).json({ error: 'member_only', message: '클럽 회원만 번개를 열 수 있어요' });
   } else if (!isOfficer(cid, req.uid)) {
-    return res.status(403).json({ error: 'officer_only', message: '정기 모임은 임원만 만들 수 있어요' });
+    return res.status(403).json({ error: 'officer_only', message: '정기 모임은 운영진만 만들 수 있어요' });
   }
   if (!title) return res.status(400).json({ error: 'title_required' });
   /* 구장을 목록에서 골랐으면 그 번호를 함께 저장한다 —
@@ -3667,6 +3732,10 @@ app.post('/clubs/:id/events', auth, (req, res) => {
   if (!(req.body && req.body.notify === false)) notifyClub(cid, req.uid, '📅', '새 모임이 열렸어요', `${title}${date ? ' · ' + date : ''}`);   // 12/21(1221m) 새 모임 만들기 <알림 받는 사람 · 보내지 않기>
   evYmdSync(rid(r), String(date || ''), req.body && req.body.ymd, null);        // 11/13
   { const ru = evRsvpUntil((req.body || {}).rsvp_until); if (ru) db.prepare('UPDATE club_events SET rsvp_until=? WHERE id=?').run(ru, rid(r)); }   // 12/07(1206l)
+  if (req.body && req.body.courts != null) evCourtsSet(rid(r), req.body.courts);   // 12/22(1222f) 몇 코트에서 하나 — 모자란 자리 셈
+  /* 12/22(1222e) 새 모임 만들기 <오픈매치로 게스트 모집> — 운영진만 · 0 이면 이 모임은 안 받음 */
+  { const g = req.body && req.body.guest_cap != null ? intOrNull(req.body.guest_cap) : null;
+    if (g != null && g >= 0 && g <= 20 && isOfficer(cid, req.uid)) db.prepare('UPDATE club_events SET guest_cap=?, guest_om=? WHERE id=?').run(g, g > 0 ? 1 : null, rid(r)); }
   res.json({ ok: true, id: rid(r) });
 });
 
@@ -3689,6 +3758,7 @@ app.patch('/clubs/:id/events/:eid', auth, (req, res) => {
     const ru = req.body.rsvp_until, same = ru != null && ev.rsvp_until != null && +ru === +ev.rsvp_until;
     db.prepare('UPDATE club_events SET rsvp_until=? WHERE id=?').run(same ? ev.rsvp_until : evRsvpUntil(ru), eid);
   }
+  if (req.body && 'courts' in req.body) evCourtsSet(eid, req.body.courts);       // 12/22(1222f)
   // 참석 응답한 회원들에게 변경 알림
   db.prepare('SELECT DISTINCT user_id FROM event_attendees WHERE event_id=?').all(eid)
     .forEach(a => { if (a.user_id !== req.uid) sendPush(a.user_id,
@@ -3930,10 +4000,11 @@ app.post('/guest/:token/apply', auth, limitWrite, (req, res) => {
   db.prepare(`INSERT INTO event_guests (event_id,name,gender,added_by,created_at,fee,source,user_id)
     VALUES (?,?,?,?,?,?,'link',?)`)
     .run(eid, me.name, me.gender || null, null, now(), (club && club.guest_fee) || 0, req.uid);
+  const who = typeof cgWhoText === 'function' ? cgWhoText(req.uid) + ' · ' : '';    // 12/22(1222f) 티어 · 구력 · 노쇼
   // 임원들에게 알림 — 신청자가 회원이라 앱에서 바로 채팅으로 연락 가능
   db.prepare("SELECT user_id FROM club_members WHERE club_id=? AND role IN ('owner','officer')").all(gl.club_id)
     .forEach(o => sendPush(o.user_id, { icon: '🙌', title: '게스트 신청이 들어왔어요',
-      body: `${me.name}님 · ${ev.title} — 채팅으로 안내해 주세요`, link: 'club' }));
+      body: `${me.name}님 · ${who}${ev.title} — 채팅으로 안내해 주세요`, link: `ev:${eid}:${gl.club_id}` }));
   res.json({ ok: true });
 });
 
@@ -3944,7 +4015,8 @@ app.post('/events/:id/guest-apply', auth, limitWrite, (req, res) => {
   const ev = db.prepare("SELECT * FROM club_events WHERE id=?").get(eid);
   if (!ev || ev.tag === '교류전') return res.status(404).json({ error: 'no_event', message: '모임을 찾지 못했어요' });
   const club = db.prepare('SELECT * FROM clubs WHERE id=?').get(ev.club_id) || {};
-  if (!(club.guest_cap > 0)) return res.status(409).json({ error: 'no_guests', message: '이 클럽은 지금 게스트를 받지 않아요' });
+  const cap = typeof cgCapOf === 'function' ? cgCapOf(club, ev) : club.guest_cap;   // 12/22(1222e) 모임마다 정한 정원
+  if (!(cap > 0)) return res.status(409).json({ error: 'no_guests', message: '이 모임은 지금 게스트를 받지 않아요' });
   /* 12/21(1221c) 정회원 먼저 — 모임 N일 전부터 게스트 */
   const openAt = typeof cgOpenAt === 'function' ? cgOpenAt(club, ev) : null;
   if (openAt && now() < openAt) return res.status(409).json({ error: 'not_open', open_at: openAt,
@@ -3955,7 +4027,7 @@ app.post('/events/:id/guest-apply', auth, limitWrite, (req, res) => {
   if (db.prepare('SELECT 1 FROM event_guests WHERE event_id=? AND (user_id=? OR name=?)').get(eid, req.uid, me.name))
     return res.status(409).json({ error: 'already_applied', message: '이미 신청했어요' });
   const n = db.prepare('SELECT COUNT(*) n FROM event_guests WHERE event_id=?').get(eid).n;
-  if (n >= club.guest_cap) return res.status(409).json({ error: 'full', message: '게스트 자리가 다 찼어요' });
+  if (n >= cap) return res.status(409).json({ error: 'full', message: '게스트 자리가 다 찼어요' });
   if (club.guest_min_months) {
     let started = null;
     try { const s = JSON.parse(me.sport_started || '{}'); started = s.tennis || Object.values(s)[0] || null; } catch (e) {}
@@ -3967,16 +4039,17 @@ app.post('/events/:id/guest-apply', auth, limitWrite, (req, res) => {
   /* 12/21(1221c) 게스트비가 있고 받는 법이 <입금 확인>이면 입금 대기로 — 운영진이 확인하면 확정 */
   const payReq = (club.guest_fee || 0) > 0 && (typeof cgPayMode !== 'function' || cgPayMode(club) === 'bank') ? 1 : 0;
   const src = (req.body || {}).from === 'om' ? 'om' : 'court';
+  const who = typeof cgWhoText === 'function' ? cgWhoText(req.uid) + ' · ' : '';    // 12/22(1222f) 티어 · 구력 · 노쇼
   try { db.prepare(`INSERT INTO event_guests (event_id,name,gender,added_by,created_at,fee,source,user_id,pay_req)
     VALUES (?,?,?,?,?,?,?,?,?)`).run(eid, me.name, me.gender || null, null, now(), club.guest_fee || 0, src, req.uid, payReq); }
   catch (e) { db.prepare(`INSERT INTO event_guests (event_id,name,gender,added_by,created_at,fee,source,user_id)
     VALUES (?,?,?,?,?,?,?,?)`).run(eid, me.name, me.gender || null, null, now(), club.guest_fee || 0, src, req.uid); }
   db.prepare("SELECT user_id FROM club_members WHERE club_id=? AND role IN ('owner','officer')").all(ev.club_id)
     .forEach(o => sendPush(o.user_id, payReq ? { icon: '🙌', title: '게스트 신청 · 입금 확인해 주세요',
-      body: `${me.name}님 · ${ev.title || ''} ${ev.date || ''} · 게스트비 ${(club.guest_fee || 0).toLocaleString()}원 — 클럽 통장에 들어오면 <입금 확인>을 눌러 주세요`, link: 'club' }
+      body: `${me.name}님 · ${who}${ev.title || ''} ${ev.date || ''} · 게스트비 ${(club.guest_fee || 0).toLocaleString()}원 — 클럽 통장에 들어오면 <입금 확인>을 눌러 주세요`, link: `ev:${eid}:${ev.club_id}` }
       : { icon: '🙌', title: '게스트 신청이 들어왔어요',
-      body: `${me.name}님 · ${ev.title || ''} ${ev.date || ''} · 코트 화면에서 신청 — 채팅으로 안내해 주세요`, link: 'club' }));
-  res.json({ ok: true, left: Math.max(0, club.guest_cap - n - 1), pay_req: payReq, fee: club.guest_fee || 0,
+      body: `${me.name}님 · ${who}${ev.title || ''} ${ev.date || ''} — 채팅으로 안내해 주세요`, link: `ev:${eid}:${ev.club_id}` }));
+  res.json({ ok: true, left: Math.max(0, cap - n - 1), pay_req: payReq, fee: club.guest_fee || 0,
     bank: payReq && typeof cgBankOf === 'function' ? cgBankOf(ev.club_id) : null });
 });
 
@@ -3994,10 +4067,15 @@ app.post('/venues/:id/photos', auth, (req, res) => {
 app.get('/events/:id/guests', auth, (req, res) => {
   const g = eventGuard(+req.params.id, req.uid);                                  // 그 클럽 회원만 (10/29 구조 점검)
   if (g.err) return res.status(g.err).json({ error: g.msg });
-  try { return res.json(db.prepare(`SELECT g.id,g.name,g.gender,g.grade,g.fee,g.paid,g.paid_at,g.added_by,u.name host_name,
-      COALESCE(g.pay_req,0) pay_req, g.source, CASE WHEN g.user_id IS NULL THEN 0 ELSE 1 END app
+  try {
+    const L = db.prepare(`SELECT g.id,g.name,g.gender,g.grade,g.fee,g.paid,g.paid_at,g.added_by,u.name host_name,
+      COALESCE(g.pay_req,0) pay_req, g.source, CASE WHEN g.user_id IS NULL THEN 0 ELSE 1 END app, g.user_id, g.showed
     FROM event_guests g LEFT JOIN users u ON u.id=g.added_by
-    WHERE g.event_id=? ORDER BY g.id`).all(+req.params.id)); } catch (e) {}          // 12/21(1221c) 입금 대기 · 앱 신청
+    WHERE g.event_id=? ORDER BY g.id`).all(+req.params.id);                         // 12/21(1221c) 입금 대기 · 앱 신청
+    /* 12/22(1222f) 대표님 <게스트를 받을 때 그 사람이 어떤 사람인지 · 티어 구력 노쇼 기록 함께> — 앱으로 신청한 사람만 · 운영진에게만 */
+    const evq = db.prepare('SELECT club_id FROM club_events WHERE id=?').get(+req.params.id), off = !!(evq && isOfficer(evq.club_id, req.uid));
+    return res.json(L.map(({ user_id, showed, ...x }) => off && user_id ? { ...x, showed, user_id, ...cgWho(user_id, evq.club_id) } : x));
+  } catch (e) {}
   res.json(db.prepare(`SELECT g.id,g.name,g.gender,g.grade,g.fee,g.paid,g.paid_at,g.added_by,u.name host_name
     FROM event_guests g LEFT JOIN users u ON u.id=g.added_by
     WHERE g.event_id=? ORDER BY g.id`).all(+req.params.id));
@@ -4013,6 +4091,7 @@ app.patch('/events/:eid/guests/:gid', auth, (req, res) => {
   if (!g) return res.status(404).json({ error: 'not_found' });
   const b = req.body || {};
   if ('fee' in b) db.prepare('UPDATE event_guests SET fee=? WHERE id=?').run(intOrNull(b.fee) || 0, g.id);
+  if ('showed' in b) { const r = cgNoShow(eid, g.id, b.showed); if (r) return res.status(r.status).json(r.body); }   // 12/22(1222f) 안 왔어요
   if ('paid' in b) {
     const paid = b.paid ? 1 : 0;
     let before = null; try { before = db.prepare('SELECT paid, pay_req, user_id FROM event_guests WHERE id=?').get(g.id); } catch (e) {}
@@ -6347,7 +6426,7 @@ app.delete('/clubs/:id/members/:uid', auth, (req, res) => {
       } }
   } catch (e) {}
   const c = db.prepare('SELECT name FROM clubs WHERE id=?').get(cid);
-  sendPush(target, { icon: '👋', title: '클럽에서 나가게 됐어요', body: `${c ? c.name : '클럽'} · 임원이 회원을 정리했어요` });
+  sendPush(target, { icon: '👋', title: '클럽에서 나가게 됐어요', body: `${c ? c.name : '클럽'} · 운영진이 회원을 정리했어요` });
   res.json({ ok: true });
 });
 
@@ -6373,7 +6452,9 @@ const NOSHOW_LIMIT = 3;
 const NOSHOW_WINDOW = 90 * 24 * 3600 * 1000;
 function noShowCount(uid) {
   const since = now() - NOSHOW_WINDOW;
-  return db.prepare(`SELECT COUNT(*) n FROM event_attendees ea
+  let g = 0;                                                                        // 12/22(1222f) 다른 클럽에 게스트로 신청하고 안 온 것도
+  try { g = db.prepare(`SELECT COUNT(*) n FROM event_guests g JOIN club_events e ON e.id=g.event_id WHERE g.user_id=? AND g.showed=0 AND e.created_at > ?`).get(uid, since).n; } catch (e) {}
+  return g + db.prepare(`SELECT COUNT(*) n FROM event_attendees ea
     JOIN club_events e ON e.id=ea.event_id
     WHERE ea.user_id=? AND ea.showed=0 AND e.created_at > ?`).get(uid, since).n;
 }
@@ -7861,6 +7942,8 @@ app.patch('/clubs/:id/profile', auth, (req, res) => {
   if (has('guest_om')) { try { db.prepare('UPDATE clubs SET guest_om_off=? WHERE id=?').run(req.body.guest_om ? 0 : 1, c.id); } catch (e) {} }
   if (has('guest_open_days')) { const d = parseInt(req.body.guest_open_days, 10); if (d >= 0 && d <= 7) { try { db.prepare('UPDATE clubs SET guest_open_days=? WHERE id=?').run(d, c.id); } catch (e) {} } }
   if (has('guest_pay') && ['bank', 'site'].includes(req.body.guest_pay)) { try { db.prepare('UPDATE clubs SET guest_pay=? WHERE id=?').run(req.body.guest_pay, c.id); } catch (e) {} }
+  /* 12/22(1222e) 게스트 모집 — 어느 모임에 받을지(운영진이 고른 모임만) */
+  if (has('guest_events')) { try { cgSetEvents(c.id, req.body.guest_events, _gcap); } catch (e) { console.error('[guest events]', e.message); } }
   res.json(db.prepare('SELECT * FROM clubs WHERE id=?').get(c.id));
 });
 // 가입 구력 조건 (클럽장/임원만) · null 로 보내면 제한 해제
@@ -8390,7 +8473,7 @@ async function fcmSend(token, msg) {
 
 /* ── 12/17(1217a) 영어 알림 글 — 열쇠는 보내는 글 그대로 · 바뀌는 자리는 {s}(값에서는 {s} 차례대로 또는 {s1} {s2} 로 자리 바꿈).
    i18n/en_push.tsv 에서 만든다(앱 사전과 같은 글). 없는 글은 null → 한국어 그대로 보낸다 */
-/*PUSH-EN-BEGIN*/const PUSH_EN = {"충전 완료":"Top-up complete","캐시 {s}원이 충전됐어요":"₩{s} cash added","출금 신청 완료":"Withdrawal requested","출금 완료":"Withdrawal complete","{s}원을 보냈어요":"Sent ₩{s}","가입 신청":"Join request","{s} 님이 {s} 가입을 신청했어요":"{s1} asked to join {s2}","임원으로 임명됐어요":"You're now an officer","{s} 대진 편성·모임 개설을 할 수 있어요":"You can set draws and create meetups for {s}","{s} · 대진을 짜 줘서 고마워요":"{s} · thanks for setting the draw","오늘의 MVP예요":"You're today's MVP","{s} · 통산 {s}회":"{s1} · {s2} times in total","오늘 대진이 나왔어요":"Today's draw is out","{s} · 전체 {s}경기 · 내 경기 {s}개":"{s1} · {s2} matches in total · {s3} of mine","{s}번 코트로 가주세요":"Please go to court {s}","{s}번째 게임 · {s}":"Game {s1} · {s2}","가입 승인":"Join approved","{s} 이름으로 남아 있던 경기가 내 기록이 됐어요":"Matches recorded under the name {s} are now in your record","지난 기록이 이어졌어요":"Your past record is linked","가입 신청 결과":"Join request result","{s} 가입이 승인되지 않았어요":"Your request to join {s} wasn't approved","클럽장이 됐어요":"You're now the club president","{s} 클럽장 권한을 넘겨받았어요":"You've taken over as president of {s}","회장을 맡아 달라는 요청이 왔어요":"You've been asked to become president","{s} · {s} 회장님이 보냈어요 · 7일 안에 답해 주세요":"{s1} · from president {s2} · please reply within 7 days","회장 넘기기를 거절했어요":"President handover declined","{s} · {s} 님이 거절했어요":"{s1} · {s2} declined","회장 넘기기가 끝났어요":"President handover complete","{s} · {s} 님이 새 회장이에요 · 나는 운영진으로 남아요":"{s1} · {s2} is the new president · you remain on the staff","클럽 이름이 바뀌었어요":"The club name changed","모임 일정이 바뀌었어요":"The meetup schedule changed","모임이 취소됐어요":"The meetup was canceled","게스트 신청이 들어왔어요":"New guest request","{s}님 · {s} — 채팅으로 안내해 주세요":"{s1} · {s2} — please guide them in chat","{s}님 · {s} {s} · 코트 화면에서 신청 — 채팅으로 안내해 주세요":"{s1} · {s2} {s3} · requested from the court page — please guide them in chat","매치가 취소됐어요":"The match was canceled","매치가 확정됐어요":"The match is confirmed","오픈매치가 삭제됐어요":"The Open Match was deleted","코트 예약이 취소됐어요":"The court booking was canceled","{s} {s}-{s} · {s}면 · 다시 판매 대기로 돌아갔어요":"{s1} {s2}-{s3} · court {s4} · back on sale","정산 받기 등록을 다시 해 주세요":"Please redo your payout setup","정산 받기 등록이 끝났어요":"Payout setup complete","이제 경기가 끝나면 {s}로 정산을 받아요":"You'll now get payouts via {s} after each match","호스트 정산이 확정됐어요":"Host payout confirmed","비 때문에 매치가 취소됐어요":"The match was canceled due to rain","호스트 미참석 신고가 들어왔어요":"Host no-show reported","{s} · 참가자가 호스트 미참석을 알렸어요. 운영팀이 확인해요":"{s} · a player reported the host didn't show. Our team will check","호스트 미참석이 확인됐어요":"Host no-show confirmed","호스트 미참석으로 처리됐어요":"Marked as a host no-show","새 리뷰가 도착했어요":"You got a new review","오늘 경기 어땠나요?":"How was today's match?","{s} 호스트와의 경기 · 별점 하나면 끝나요":"Match with host {s} · one star rating and you're done","참가비를 보냈대요":"Entry fee reported as sent","{s} 님 · {s}원 · 받았으면 앱에서 받음 표시를 해 주세요":"{s1} · ₩{s2} · if you got it, mark it received in the app","참가비를 보내 주세요":"Please send the entry fee","{s} · {s}원 · 앱에서 호스트의 계좌 · 송금 링크를 볼 수 있어요":"{s1} · ₩{s2} · see the host's account · transfer link in the app","오픈매치 참가 신청":"Open Match entry request","{s} 님 · {s}/{s}명{s}":"{s1} · {s2}/{s3}{s4}","경기가 성사됐어요":"The match is on","노쇼가 {s}회 기록됐어요":"No-show recorded ({s} total)","한 번 더 기록되면 오픈매치 참가가 90일간 제한돼요":"One more and you'll be restricted from Open Match for 90 days","오픈매치 참가가 제한됐어요":"You're restricted from Open Match","최근 90일 노쇼 {s}회 · 기록이 지나면 자동으로 풀려요":"{s} no-shows in the last 90 days · lifts automatically as records expire","클럽에서 나가게 됐어요":"You've been removed from the club","{s} · 임원이 회원을 정리했어요":"{s} · an officer updated the member list","내 소식에 댓글이 달렸어요":"New comment on your post","오픈매치에 댓글이 달렸어요":"New comment on the Open Match","늦는다는 연락이 왔어요":"Someone's running late","{s} 님 · {s}분 뒤 도착 예정 ({s})":"{s1} · arriving in {s2} min ({s3})","도착했어요":"Arrived","{s} 님이 도착했어요":"{s} has arrived","기다리던 매치에 자리가 났어요":"A spot opened in a match you were waiting for","{s} · {s} · 먼저 신청하는 분이 들어가요":"{s1} · {s2} · first to apply gets in","{s} · 다음 주 같은 시간에 다시 열면 이분들께 1시간 먼저 알려 드려요":"{s} · open it again at the same time next week and we'll notify them an hour early","{s} 님이 같은 멤버로 또 열었어요":"{s} opened another match with the same group","{s} · {s} · 지난번 같이 친 분들께 먼저 알려요":"{s1} · {s2} · last time's players are notified first","안 온 사람이 있대요":"Someone reportedly didn't show","{s} 님 · 알린 사람 {s}명":"{s1} · reported by {s2}","오늘 경기가 끝났어요":"Today's match is over","결과와 티어 변동을 확인해 보세요":"Check your results and tier change","참가 취소":"Entry canceled","도전 신청이 왔어요":"You've been challenged","{s} 님(레이팅 {s})이 대전을 신청했어요 · 매치 탭에서 수락하세요":"{s1} (rating {s2}) challenged you · accept in the Match tab","클럽 대항전 신청이 왔어요":"Club challenge received","{s}에서 대전을 신청했어요 · 매치 탭에서 수락하세요":"{s} challenged your club · accept in the Match tab","대전 성사":"Match arranged","상대가 대전을 수락했어요":"Your opponent accepted the match","레이팅 {s}{s} → {s}":"Rating {s1}{s2} → {s3}","{s} 회비 고지":"{s} dues notice","{s}원 · 클럽 계좌로 입금해 주세요":"₩{s} · please pay to the club account","{s} 회비 납부 요청":"{s} dues payment request","회비 입금 확인":"Dues payment confirmed","{s} 회비 {s}원이 확인됐어요":"{s1} dues of ₩{s2} confirmed","초대 보상이 지급됐어요":"Invite reward paid","{s} 님이 첫 모임에 참석했어요 · M캐쉬 {s}개":"{s1} attended their first meetup · {s2} M-Cash","친구가 가입했어요":"A friend joined","{s} 님이 첫 모임에 참석하면 M캐쉬 {s}개를 받아요":"You'll get {s2} M-Cash when {s1} attends their first meetup","쪽지가 도착했어요":"New message","{s} 단체방":"{s} group chat","{s} 님이 내 초대장으로 신청했어요":"{s} applied with your invitation","{s} 님이 반가워해요":"{s} says hi","새 회원이 들어왔어요":"A new member joined","{s} 님이 초대 링크로 가입했어요":"{s} joined via the invite link","호스트 정산이 입금됐어요":"Host payout deposited","{s} · {s}원 · {s} 정산지급대행으로 보냈어요":"{s1} · ₩{s2} · sent via {s3} payout service","매니저 지원이 왔어요":"Manager application received","{s} 님이 {s} 매치 운영을 맡고 싶어해요":"{s1} wants to run the {s2} match","매니저로 지정됐어요":"You've been assigned as manager","{s} 매치 운영을 맡게 됐어요":"You'll be running the {s} match","정산이 들어왔어요":"Payout received","대진표가 나왔어요":"The draw is out","대진표가 바뀌었어요":"The draw changed","{s} · 내 경기 {s} · 파트너를 다시 확인해 주세요":"{s1} · my match {s2} · please recheck your partner","{s}라운드 시작":"Round {s} starting","매니저 평가: {s} · {s} 매치":"Manager review: {s1} · {s2} match","매니저 칭찬을 받았어요":"You got praise as a manager","오늘 매치 운영이 좋았대요":"People said today's match was run well","회비가 아직 납부되지 않았어요":"Your dues haven't been paid yet","{s} · {s} · {s}원":"{s1} · {s2} · ₩{s3}","오픈매치 성사까지 얼마 안 남았어요":"The Open Match is close to confirming","{s} · {s}명 더 필요해요":"{s1} · {s2} more needed","관심 있는 오픈매치가 곧 시작해요":"An Open Match you're interested in starts soon","내일 모임이 있어요":"You have a meetup tomorrow","어제 점수 {s}경기가 비었어요":"{s} matches from yesterday have no score","{s} · {s} — 점수를 넣으면 시즌 랭킹과 내 기록에 쌓여요":"{s1} · {s2} — enter scores to add them to the season ranking and your record","점수 {s}경기가 아직 비어 있어요":"{s} matches still have no score","{s} · {s} — 운영진이 대신 넣을 수 있어요":"{s1} · {s2} — club staff can enter them for you","{s}월 우리 클럽 {s}경기":"{s2} club matches in month {s1}","{s} · {s}나도 {s}경기 함께했어요":"{s1} · {s2}I played {s3} too","1시간 뒤 매치가 자동 취소돼요":"The match auto-cancels in 1 hour","{s} · 1명만 더 오면 열려요. {s}":"{s1} · just 1 more to open. {s2}","이대로면 {s}에 매치가 취소돼요":"At this rate the match will be canceled at {s}","{s} / {s}명 · {s}명만 더 오면 열려요. {s}":"{s1} / {s2} · just {s3} more to open. {s4}","{s} 클럽장 권한을 받았어요 (운영자 지정)":"You've been made president of {s} (assigned by admin)","클럽장 변경 안내":"Club president change","{s} 클럽장이 운영자에 의해 변경됐어요 · 임원으로 남아요":"The president of {s} was changed by an admin · you remain an officer","임원이 됐어요":"You're now an officer","{s} 임원 권한을 받았어요 (운영자 지정)":"You've been made an officer of {s} (assigned by admin)","오류가 {s}명에게 나고 있어요":"An error is affecting {s} users","{s}에 매치가 열렸어요":"A match opened at {s}","매치 알림을 받는 코트예요 · {s}":"You get match alerts for this court · {s}","{s}에서 {s}명이 치고 싶어해요":"{s2} people want to play at {s1}","이 코트에 매치를 열면 기다리는 사람들에게 바로 알림이 가요":"Open a match at this court and everyone waiting is notified right away","{s} 코트 대표가 됐어요":"You're now the court rep for {s}","코트 화면에서 사진 · 대관료를 직접 고칠 수 있어요":"You can edit photos and rental fees on the court page","신고 처리 결과":"Report result","코트가 예약됐어요":"Court booked","예약을 취소했어요":"Booking canceled","우천으로 휴장돼요":"Closed due to rain","{s} {s} · 전액 환불했어요":"{s1} {s2} · fully refunded","매니저가 코트를 잡았어요":"The manager booked a court","{s} {s}–{s} · 모집이 확정되면 알려드릴게요":"{s1} {s2}–{s3} · we'll let you know when it's confirmed","코트에 매치가 열렸어요":"A match opened at the court","{s} {s}–{s} · {s}면 · 확정되면 알려드릴게요":"{s1} {s2}–{s3} · court {s4} · we'll let you know when it's confirmed","코트 판매가 확정됐어요":"Court sale confirmed","{s} {s}–{s} · {s}면 · {s}원":"{s1} {s2}–{s3} · court {s4} · ₩{s5}","경기가 취소됐어요":"The match was canceled","매치가 자동 취소됐어요":"The match was auto-canceled","{s} · 정원 미달로 접었어요 · 참가자 {s}명 환불":"{s1} · closed for lack of players · {s2} players refunded","인원이 부족해요":"Not enough players","{s} · {s}/{s}명 · {s}시간 전까지 못 채우면 자동 취소돼요":"{s1} · {s2}/{s3} · auto-cancels if not filled {s4}h before","파트너 자격이 해제됐어요":"Partner status removed","최근 {s}개월 {s}/{s}회 · 다시 채우면 바로 복구돼요":"{s2}/{s3} in the last {s1} months · restored as soon as you're back up","파트너 자격이 위험해요":"Partner status at risk","최근 {s}개월 {s}/{s}회 · {s}회 더 필요해요":"{s2}/{s3} in the last {s1} months · {s4} more needed","파트너 매니저가 되셨어요":"You're now a partner manager","이제 맞수 몫의 {s}%를 보너스로 받고, 인기 시간을 먼저 잡을 수 있어요":"You now get {s}% of MATSU's share as a bonus and first pick of popular times","코트 대금을 보냈어요":"Court payment sent","{s}건 입금 완료 · 통장을 확인해 주세요":"{s} deposits done · please check your account","{s}원을 캐시로 돌려드렸어요":"₩{s} returned as cash","코트비 정산":"Court fee settlement","{s}님이 {s}원을 보냈어요":"{s1} sent ₩{s2}","{s}님 · {s}":"{s1} · {s2}","정산이 완료됐어요":"Settlement complete","{s} · {s}건 · {s}원":"{s1} · {s2} items · ₩{s3}","신청이 완료됐어요":"Application complete","결제가 확인돼 자리를 잡았어요":"Payment confirmed — your spot is saved","정산 지급이 안 됐어요":"Payout didn't go through","{s} · 확인되면 다시 보내 드려요":"{s} · we'll resend once it's checked","내일부터 다시 나와요!":"You're back from tomorrow!","{s} · 복귀 예정일 {s} · 다음 모임 참석을 눌러주세요":"{s1} · returning {s2} · tap Going for the next meetup","{s} 님 내일 복귀 예정이에요":"{s} is due back tomorrow","{s} · 대진에 다시 넣을까요?":"{s} · add them back to the draw?","{s} 님 복귀일이 지났어요":"{s}'s return date has passed","{s} 예정 · 복회 처리하거나 기간을 늘려주세요":"Due {s} · mark them returned or extend the leave","{s} 님이 교류전을 제안했어요":"{s} proposed an inter-club match","{s} · 같이 갈 사람을 모아요":"{s} · gathering people to go together","회원 제안 교류전에 {s}명이 모였어요":"{s} people joined the member-proposed inter-club match","{s} · 운영진이 보내 주세요":"{s} · staff, please send it","제안한 교류전을 도전장으로 보냈어요":"Your proposed inter-club match was sent as a challenge","vs {s} · 상대 답을 기다려요":"vs {s} · waiting for their reply","같이 가기로 한 교류전이 올라갔어요":"The inter-club match you joined is posted","상대 클럽을 모집 중이에요 · 참석을 눌러주세요":"Looking for an opponent club · tap Going","제안한 교류전은 이번엔 보류됐어요":"Your proposed inter-club match is on hold this time","초대장이 이어졌어요 · 도전장 대화에서 조율해요":"Invitation linked · arrange details in the challenge chat","같이 가기로 한 교류전이 잡혔어요":"The inter-club match you joined is set","vs {s} · {s} · 참석을 눌러주세요":"vs {s1} · {s2} · tap Going","교류전이 잡혔어요":"Inter-club match set","교류전 참가 제안":"Inter-club match invitation","{s} 님이 {s} 참가를 제안했어요":"{s1} suggested joining {s2}","새 모임이 열렸어요":"A new meetup opened","클럽 리그에 참가했어요":"Joined the club league","새 공지가 올라왔어요":"New notice posted","공지가 수정됐어요":"Notice updated","대진이 발행됐어요":"The draw is published","{s} · {s} 대진을 확인하세요":"{s1} · check the {s2} draw","{s} 자리가 났어요":"A spot opened in {s}","대기 순번이 돌아왔어요 · {s}까지 참가비를 입금하면 참가가 확정돼요":"Your waitlist turn is up · pay the entry fee by {s} to confirm","{s} 자리가 대기 클럽에 넘어갔어요":"The {s} spot went to a waitlisted club","입금 기한({s})이 지나 신청이 취소됐어요 · 다시 참가하려면 대기를 신청해 주세요":"The payment deadline ({s}) passed and your entry was canceled · join the waitlist to enter again","클럽 프리미엄이 시작됐어요":"Club Premium started","회비 장부 · 무제한 대진을 쓸 수 있어요":"You can use the dues ledger and unlimited draws","대진 결과가 반영됐어요":"Draw results applied","{s}경기 · 레이팅이 갱신됐어요":"{s} matches · ratings updated","자체전 결과가 올라왔어요":"In-club match results posted","경기 결과 · {s}":"Match results · {s}","교류전이 취소됐어요":"The inter-club match was canceled","상대 클럽이 빠졌어요":"The opponent club withdrew","{s} 클럽이 하차했어요 · 자리가 다시 열렸어요":"{s} club withdrew · the spot is open again","교류전에서 빠졌어요":"Removed from the inter-club match","교류전이 시작됐어요":"The inter-club match started","{s} 님이 시작을 눌렀어요 · 1회차부터 시계가 돌아요":"{s} tapped Start · the clock runs from round 1","{s} · 마감까지 인원을 채우지 못했어요":"{s} · couldn't fill the spots by the deadline","{s} · 인원이 차지 않았어요 · 코트 취소는 직접 해주셔야 해요":"{s} · not enough players · please cancel the court yourself","교류전이 열렸어요":"An inter-club match opened","교류전 상대가 정해졌어요":"Inter-club opponent decided","{s} 클럽이 참가해요":"{s} club is joining","내 댓글에 답글이 달렸어요":"New reply to your comment","{s}에 댓글이 달렸어요":"New comment on {s}","{s}에 새 댓글이 달렸어요":"New comment on {s}","내 댓글에 반응이 달렸어요":"New reaction to your comment","내 소식에 좋아요가 눌렸어요":"Someone liked your post","댓글 단 소식에 새 댓글이 달렸어요":"New comment on a post you commented on","새 소식이 올라왔어요":"New post in your club","{s} 님 · 사진을 올렸어요":"{s} posted a photo","{s} 님 · {s}":"{s1} · {s2}","매치 안내가 바뀌었어요":"Match details updated","안내 글이 바뀌었어요":"The host's note changed","코트 번호가 지워졌어요":"Court number removed","코트 번호 {s}":"Court {s}","호스트가 댓글을 달았어요":"The host commented","댓글 단 매치에 새 댓글이 달렸어요":"New comment on a match you commented on","게스트 신청 · 입금 확인해 주세요":"Guest request · please check the transfer","입금이 확인됐어요":"Payment confirmed","게스트 신청이 취소됐어요":"Guest request cancelled"};/*PUSH-EN-END*/
+/*PUSH-EN-BEGIN*/const PUSH_EN = {"충전 완료":"Top-up complete","캐시 {s}원이 충전됐어요":"₩{s} cash added","출금 신청 완료":"Withdrawal requested","출금 완료":"Withdrawal complete","{s}원을 보냈어요":"Sent ₩{s}","가입 신청":"Join request","{s} 님이 {s} 가입을 신청했어요":"{s1} asked to join {s2}","임원으로 임명됐어요":"You're now an officer","{s} 대진 편성·모임 개설을 할 수 있어요":"You can set draws and create meetups for {s}","{s} · 대진을 짜 줘서 고마워요":"{s} · thanks for setting the draw","오늘의 MVP예요":"You're today's MVP","{s} · 통산 {s}회":"{s1} · {s2} times in total","오늘 대진이 나왔어요":"Today's draw is out","{s} · 전체 {s}경기 · 내 경기 {s}개":"{s1} · {s2} matches in total · {s3} of mine","{s}번 코트로 가주세요":"Please go to court {s}","{s}번째 게임 · {s}":"Game {s1} · {s2}","가입 승인":"Join approved","{s} 이름으로 남아 있던 경기가 내 기록이 됐어요":"Matches recorded under the name {s} are now in your record","지난 기록이 이어졌어요":"Your past record is linked","가입 신청 결과":"Join request result","{s} 가입이 승인되지 않았어요":"Your request to join {s} wasn't approved","클럽장이 됐어요":"You're now the club president","{s} 클럽장 권한을 넘겨받았어요":"You've taken over as president of {s}","회장을 맡아 달라는 요청이 왔어요":"You've been asked to become president","{s} · {s} 회장님이 보냈어요 · 7일 안에 답해 주세요":"{s1} · from president {s2} · please reply within 7 days","회장 넘기기를 거절했어요":"President handover declined","{s} · {s} 님이 거절했어요":"{s1} · {s2} declined","회장 넘기기가 끝났어요":"President handover complete","{s} · {s} 님이 새 회장이에요 · 나는 운영진으로 남아요":"{s1} · {s2} is the new president · you remain on the staff","클럽 이름이 바뀌었어요":"The club name changed","모임 일정이 바뀌었어요":"The meetup schedule changed","모임이 취소됐어요":"The meetup was canceled","게스트 신청이 들어왔어요":"New guest request","{s}님 · {s} — 채팅으로 안내해 주세요":"{s1} · {s2} — please guide them in chat","{s}님 · {s} {s} · 코트 화면에서 신청 — 채팅으로 안내해 주세요":"{s1} · {s2} {s3} · requested from the court page — please guide them in chat","매치가 취소됐어요":"The match was canceled","매치가 확정됐어요":"The match is confirmed","오픈매치가 삭제됐어요":"The Open Match was deleted","코트 예약이 취소됐어요":"The court booking was canceled","{s} {s}-{s} · {s}면 · 다시 판매 대기로 돌아갔어요":"{s1} {s2}-{s3} · court {s4} · back on sale","정산 받기 등록을 다시 해 주세요":"Please redo your payout setup","정산 받기 등록이 끝났어요":"Payout setup complete","이제 경기가 끝나면 {s}로 정산을 받아요":"You'll now get payouts via {s} after each match","호스트 정산이 확정됐어요":"Host payout confirmed","비 때문에 매치가 취소됐어요":"The match was canceled due to rain","호스트 미참석 신고가 들어왔어요":"Host no-show reported","{s} · 참가자가 호스트 미참석을 알렸어요. 운영팀이 확인해요":"{s} · a player reported the host didn't show. Our team will check","호스트 미참석이 확인됐어요":"Host no-show confirmed","호스트 미참석으로 처리됐어요":"Marked as a host no-show","새 리뷰가 도착했어요":"You got a new review","오늘 경기 어땠나요?":"How was today's match?","{s} 호스트와의 경기 · 별점 하나면 끝나요":"Match with host {s} · one star rating and you're done","참가비를 보냈대요":"Entry fee reported as sent","{s} 님 · {s}원 · 받았으면 앱에서 받음 표시를 해 주세요":"{s1} · ₩{s2} · if you got it, mark it received in the app","참가비를 보내 주세요":"Please send the entry fee","{s} · {s}원 · 앱에서 호스트의 계좌 · 송금 링크를 볼 수 있어요":"{s1} · ₩{s2} · see the host's account · transfer link in the app","오픈매치 참가 신청":"Open Match entry request","{s} 님 · {s}/{s}명{s}":"{s1} · {s2}/{s3}{s4}","경기가 성사됐어요":"The match is on","노쇼가 {s}회 기록됐어요":"No-show recorded ({s} total)","한 번 더 기록되면 오픈매치 참가가 90일간 제한돼요":"One more and you'll be restricted from Open Match for 90 days","오픈매치 참가가 제한됐어요":"You're restricted from Open Match","최근 90일 노쇼 {s}회 · 기록이 지나면 자동으로 풀려요":"{s} no-shows in the last 90 days · lifts automatically as records expire","클럽에서 나가게 됐어요":"You've been removed from the club","{s} · 운영진이 회원을 정리했어요":"{s} · an officer updated the member list","내 소식에 댓글이 달렸어요":"New comment on your post","오픈매치에 댓글이 달렸어요":"New comment on the Open Match","늦는다는 연락이 왔어요":"Someone's running late","{s} 님 · {s}분 뒤 도착 예정 ({s})":"{s1} · arriving in {s2} min ({s3})","도착했어요":"Arrived","{s} 님이 도착했어요":"{s} has arrived","기다리던 매치에 자리가 났어요":"A spot opened in a match you were waiting for","{s} · {s} · 먼저 신청하는 분이 들어가요":"{s1} · {s2} · first to apply gets in","{s} · 다음 주 같은 시간에 다시 열면 이분들께 1시간 먼저 알려 드려요":"{s} · open it again at the same time next week and we'll notify them an hour early","{s} 님이 같은 멤버로 또 열었어요":"{s} opened another match with the same group","{s} · {s} · 지난번 같이 친 분들께 먼저 알려요":"{s1} · {s2} · last time's players are notified first","안 온 사람이 있대요":"Someone reportedly didn't show","{s} 님 · 알린 사람 {s}명":"{s1} · reported by {s2}","오늘 경기가 끝났어요":"Today's match is over","결과와 티어 변동을 확인해 보세요":"Check your results and tier change","참가 취소":"Entry canceled","도전 신청이 왔어요":"You've been challenged","{s} 님(레이팅 {s})이 대전을 신청했어요 · 매치 탭에서 수락하세요":"{s1} (rating {s2}) challenged you · accept in the Match tab","클럽 대항전 신청이 왔어요":"Club challenge received","{s}에서 대전을 신청했어요 · 매치 탭에서 수락하세요":"{s} challenged your club · accept in the Match tab","대전 성사":"Match arranged","상대가 대전을 수락했어요":"Your opponent accepted the match","레이팅 {s}{s} → {s}":"Rating {s1}{s2} → {s3}","{s} 회비 고지":"{s} dues notice","{s}원 · 클럽 계좌로 입금해 주세요":"₩{s} · please pay to the club account","{s} 회비 납부 요청":"{s} dues payment request","회비 입금 확인":"Dues payment confirmed","{s} 회비 {s}원이 확인됐어요":"{s1} dues of ₩{s2} confirmed","초대 보상이 지급됐어요":"Invite reward paid","{s} 님이 첫 모임에 참석했어요 · M캐쉬 {s}개":"{s1} attended their first meetup · {s2} M-Cash","친구가 가입했어요":"A friend joined","{s} 님이 첫 모임에 참석하면 M캐쉬 {s}개를 받아요":"You'll get {s2} M-Cash when {s1} attends their first meetup","쪽지가 도착했어요":"New message","{s} 단체방":"{s} group chat","{s} 님이 내 초대장으로 신청했어요":"{s} applied with your invitation","{s} 님이 반가워해요":"{s} says hi","새 회원이 들어왔어요":"A new member joined","{s} 님이 초대 링크로 가입했어요":"{s} joined via the invite link","호스트 정산이 입금됐어요":"Host payout deposited","{s} · {s}원 · {s} 정산지급대행으로 보냈어요":"{s1} · ₩{s2} · sent via {s3} payout service","매니저 지원이 왔어요":"Manager application received","{s} 님이 {s} 매치 운영을 맡고 싶어해요":"{s1} wants to run the {s2} match","매니저로 지정됐어요":"You've been assigned as manager","{s} 매치 운영을 맡게 됐어요":"You'll be running the {s} match","정산이 들어왔어요":"Payout received","대진표가 나왔어요":"The draw is out","대진표가 바뀌었어요":"The draw changed","{s} · 내 경기 {s} · 파트너를 다시 확인해 주세요":"{s1} · my match {s2} · please recheck your partner","{s}라운드 시작":"Round {s} starting","매니저 평가: {s} · {s} 매치":"Manager review: {s1} · {s2} match","매니저 칭찬을 받았어요":"You got praise as a manager","오늘 매치 운영이 좋았대요":"People said today's match was run well","회비가 아직 납부되지 않았어요":"Your dues haven't been paid yet","{s} · {s} · {s}원":"{s1} · {s2} · ₩{s3}","오픈매치 성사까지 얼마 안 남았어요":"The Open Match is close to confirming","{s} · {s}명 더 필요해요":"{s1} · {s2} more needed","관심 있는 오픈매치가 곧 시작해요":"An Open Match you're interested in starts soon","내일 모임이 있어요":"You have a meetup tomorrow","어제 점수 {s}경기가 비었어요":"{s} matches from yesterday have no score","{s} · {s} — 점수를 넣으면 시즌 랭킹과 내 기록에 쌓여요":"{s1} · {s2} — enter scores to add them to the season ranking and your record","점수 {s}경기가 아직 비어 있어요":"{s} matches still have no score","{s} · {s} — 운영진이 대신 넣을 수 있어요":"{s1} · {s2} — club staff can enter them for you","{s}월 우리 클럽 {s}경기":"{s2} club matches in month {s1}","{s} · {s}나도 {s}경기 함께했어요":"{s1} · {s2}I played {s3} too","1시간 뒤 매치가 자동 취소돼요":"The match auto-cancels in 1 hour","{s} · 1명만 더 오면 열려요. {s}":"{s1} · just 1 more to open. {s2}","이대로면 {s}에 매치가 취소돼요":"At this rate the match will be canceled at {s}","{s} / {s}명 · {s}명만 더 오면 열려요. {s}":"{s1} / {s2} · just {s3} more to open. {s4}","{s} 클럽장 권한을 받았어요 (운영자 지정)":"You've been made president of {s} (assigned by admin)","클럽장 변경 안내":"Club president change","{s} 클럽장이 운영자에 의해 변경됐어요 · 임원으로 남아요":"The president of {s} was changed by an admin · you remain an officer","임원이 됐어요":"You're now an officer","{s} 임원 권한을 받았어요 (운영자 지정)":"You've been made an officer of {s} (assigned by admin)","오류가 {s}명에게 나고 있어요":"An error is affecting {s} users","{s}에 매치가 열렸어요":"A match opened at {s}","매치 알림을 받는 코트예요 · {s}":"You get match alerts for this court · {s}","{s}에서 {s}명이 치고 싶어해요":"{s2} people want to play at {s1}","이 코트에 매치를 열면 기다리는 사람들에게 바로 알림이 가요":"Open a match at this court and everyone waiting is notified right away","{s} 코트 대표가 됐어요":"You're now the court rep for {s}","코트 화면에서 사진 · 대관료를 직접 고칠 수 있어요":"You can edit photos and rental fees on the court page","신고 처리 결과":"Report result","코트가 예약됐어요":"Court booked","예약을 취소했어요":"Booking canceled","우천으로 휴장돼요":"Closed due to rain","{s} {s} · 전액 환불했어요":"{s1} {s2} · fully refunded","매니저가 코트를 잡았어요":"The manager booked a court","{s} {s}–{s} · 모집이 확정되면 알려드릴게요":"{s1} {s2}–{s3} · we'll let you know when it's confirmed","코트에 매치가 열렸어요":"A match opened at the court","{s} {s}–{s} · {s}면 · 확정되면 알려드릴게요":"{s1} {s2}–{s3} · court {s4} · we'll let you know when it's confirmed","코트 판매가 확정됐어요":"Court sale confirmed","{s} {s}–{s} · {s}면 · {s}원":"{s1} {s2}–{s3} · court {s4} · ₩{s5}","경기가 취소됐어요":"The match was canceled","매치가 자동 취소됐어요":"The match was auto-canceled","{s} · 정원 미달로 접었어요 · 참가자 {s}명 환불":"{s1} · closed for lack of players · {s2} players refunded","인원이 부족해요":"Not enough players","{s} · {s}/{s}명 · {s}시간 전까지 못 채우면 자동 취소돼요":"{s1} · {s2}/{s3} · auto-cancels if not filled {s4}h before","파트너 자격이 해제됐어요":"Partner status removed","최근 {s}개월 {s}/{s}회 · 다시 채우면 바로 복구돼요":"{s2}/{s3} in the last {s1} months · restored as soon as you're back up","파트너 자격이 위험해요":"Partner status at risk","최근 {s}개월 {s}/{s}회 · {s}회 더 필요해요":"{s2}/{s3} in the last {s1} months · {s4} more needed","파트너 매니저가 되셨어요":"You're now a partner manager","이제 맞수 몫의 {s}%를 보너스로 받고, 인기 시간을 먼저 잡을 수 있어요":"You now get {s}% of MATSU's share as a bonus and first pick of popular times","코트 대금을 보냈어요":"Court payment sent","{s}건 입금 완료 · 통장을 확인해 주세요":"{s} deposits done · please check your account","{s}원을 캐시로 돌려드렸어요":"₩{s} returned as cash","코트비 정산":"Court fee settlement","{s}님이 {s}원을 보냈어요":"{s1} sent ₩{s2}","{s}님 · {s}":"{s1} · {s2}","정산이 완료됐어요":"Settlement complete","{s} · {s}건 · {s}원":"{s1} · {s2} items · ₩{s3}","신청이 완료됐어요":"Application complete","결제가 확인돼 자리를 잡았어요":"Payment confirmed — your spot is saved","정산 지급이 안 됐어요":"Payout didn't go through","{s} · 확인되면 다시 보내 드려요":"{s} · we'll resend once it's checked","내일부터 다시 나와요!":"You're back from tomorrow!","{s} · 복귀 예정일 {s} · 다음 모임 참석을 눌러주세요":"{s1} · returning {s2} · tap Going for the next meetup","{s} 님 내일 복귀 예정이에요":"{s} is due back tomorrow","{s} · 대진에 다시 넣을까요?":"{s} · add them back to the draw?","{s} 님 복귀일이 지났어요":"{s}'s return date has passed","{s} 예정 · 복회 처리하거나 기간을 늘려주세요":"Due {s} · mark them returned or extend the leave","{s} 님이 교류전을 제안했어요":"{s} proposed an inter-club match","{s} · 같이 갈 사람을 모아요":"{s} · gathering people to go together","회원 제안 교류전에 {s}명이 모였어요":"{s} people joined the member-proposed inter-club match","{s} · 운영진이 보내 주세요":"{s} · staff, please send it","제안한 교류전을 도전장으로 보냈어요":"Your proposed inter-club match was sent as a challenge","vs {s} · 상대 답을 기다려요":"vs {s} · waiting for their reply","같이 가기로 한 교류전이 올라갔어요":"The inter-club match you joined is posted","상대 클럽을 모집 중이에요 · 참석을 눌러주세요":"Looking for an opponent club · tap Going","제안한 교류전은 이번엔 보류됐어요":"Your proposed inter-club match is on hold this time","초대장이 이어졌어요 · 도전장 대화에서 조율해요":"Invitation linked · arrange details in the challenge chat","같이 가기로 한 교류전이 잡혔어요":"The inter-club match you joined is set","vs {s} · {s} · 참석을 눌러주세요":"vs {s1} · {s2} · tap Going","교류전이 잡혔어요":"Inter-club match set","교류전 참가 제안":"Inter-club match invitation","{s} 님이 {s} 참가를 제안했어요":"{s1} suggested joining {s2}","새 모임이 열렸어요":"A new meetup opened","클럽 리그에 참가했어요":"Joined the club league","새 공지가 올라왔어요":"New notice posted","공지가 수정됐어요":"Notice updated","대진이 발행됐어요":"The draw is published","{s} · {s} 대진을 확인하세요":"{s1} · check the {s2} draw","{s} 자리가 났어요":"A spot opened in {s}","대기 순번이 돌아왔어요 · {s}까지 참가비를 입금하면 참가가 확정돼요":"Your waitlist turn is up · pay the entry fee by {s} to confirm","{s} 자리가 대기 클럽에 넘어갔어요":"The {s} spot went to a waitlisted club","입금 기한({s})이 지나 신청이 취소됐어요 · 다시 참가하려면 대기를 신청해 주세요":"The payment deadline ({s}) passed and your entry was canceled · join the waitlist to enter again","클럽 프리미엄이 시작됐어요":"Club Premium started","회비 장부 · 무제한 대진을 쓸 수 있어요":"You can use the dues ledger and unlimited draws","대진 결과가 반영됐어요":"Draw results applied","{s}경기 · 레이팅이 갱신됐어요":"{s} matches · ratings updated","자체전 결과가 올라왔어요":"In-club match results posted","경기 결과 · {s}":"Match results · {s}","교류전이 취소됐어요":"The inter-club match was canceled","상대 클럽이 빠졌어요":"The opponent club withdrew","{s} 클럽이 하차했어요 · 자리가 다시 열렸어요":"{s} club withdrew · the spot is open again","교류전에서 빠졌어요":"Removed from the inter-club match","교류전이 시작됐어요":"The inter-club match started","{s} 님이 시작을 눌렀어요 · 1회차부터 시계가 돌아요":"{s} tapped Start · the clock runs from round 1","{s} · 마감까지 인원을 채우지 못했어요":"{s} · couldn't fill the spots by the deadline","{s} · 인원이 차지 않았어요 · 코트 취소는 직접 해주셔야 해요":"{s} · not enough players · please cancel the court yourself","교류전이 열렸어요":"An inter-club match opened","교류전 상대가 정해졌어요":"Inter-club opponent decided","{s} 클럽이 참가해요":"{s} club is joining","내 댓글에 답글이 달렸어요":"New reply to your comment","{s}에 댓글이 달렸어요":"New comment on {s}","{s}에 새 댓글이 달렸어요":"New comment on {s}","내 댓글에 반응이 달렸어요":"New reaction to your comment","내 소식에 좋아요가 눌렸어요":"Someone liked your post","댓글 단 소식에 새 댓글이 달렸어요":"New comment on a post you commented on","새 소식이 올라왔어요":"New post in your club","{s} 님 · 사진을 올렸어요":"{s} posted a photo","{s} 님 · {s}":"{s1} · {s2}","매치 안내가 바뀌었어요":"Match details updated","안내 글이 바뀌었어요":"The host's note changed","코트 번호가 지워졌어요":"Court number removed","코트 번호 {s}":"Court {s}","호스트가 댓글을 달았어요":"The host commented","댓글 단 매치에 새 댓글이 달렸어요":"New comment on a match you commented on","게스트 신청 · 입금 확인해 주세요":"Guest request · please check the transfer","입금이 확인됐어요":"Payment confirmed","게스트 신청이 취소됐어요":"Guest request cancelled","대진이 수정됐어요":"The draw was updated","{s} · {s}번째 게임이 바뀌었어요 · 내 경기 {s}개":"{s1} · game {s2} changed · {s3} of mine","{s} · 게임 순서와 상대가 바뀌었어요 · 내 경기 {s}개":"{s1} · your game order and opponents changed · {s2} of mine","{s} · 이번 대진에는 내 경기가 없어요":"{s} · you have no games in this draw","{s}명이 더 필요해요":"{s} more players needed","{s} · {s}코트 {s}~{s}명 · 지금 {s}명 · 게스트를 모집해 보세요":"{s1} · {s2} courts for {s3}–{s4} · {s5} going now · try inviting guests","{s} · 다녀오셨다면 클럽 운영진에게 알려 주세요":"{s} · if you did go, please tell the club staff","배치 전":"Not placed yet","구력 {s}년 반":"{s}.5 yrs playing","구력 {s}년":"{s} yrs playing","구력 {s}개월":"{s} months playing","노쇼 없음":"no no-shows","노쇼 {s}회":"{s} no-shows","브론즈":"Bronze","실버":"Silver","골드":"Gold","플래티넘":"Platinum","다이아":"Diamond","챌린저":"Challenger"};/*PUSH-EN-END*/
 let _pushPt = null;
 const PUSH_WD = { '일': 'Sun', '월': 'Mon', '화': 'Tue', '수': 'Wed', '목': 'Thu', '금': 'Fri', '토': 'Sat' };
 function pushEn(s) {
@@ -8940,7 +9023,7 @@ function dayStillHasBracket(cid, day) {
 app.delete('/clubs/:id/brackets/:bid', auth, (req, res) => {
   const cid = +req.params.id, eid = +req.params.bid;
   if (!isOfficer(cid, req.uid)) return res.status(403).json({ error: 'officer_only',
-    message: '임원만 대진을 지울 수 있어요' });
+    message: '운영진만 대진을 지울 수 있어요' });
   const row = eid
     ? db.prepare('SELECT data FROM club_brackets_ev WHERE club_id=? AND event_id=?').get(cid, eid)
     : db.prepare('SELECT data FROM club_brackets WHERE club_id=?').get(cid);
@@ -12870,7 +12953,7 @@ ${opBox('문의')}
 </body></html>`));
 
 const START_TS = Date.now();
-app.get('/health', (_, res) => res.json({ ok: true, ts: now() }));
+app.get('/health', (_, res) => res.json({ ok: true, ts: now(), up: Math.round(process.uptime()) }));   // 12/23(1223a) up — 켜진 지 몇 초(앱이 <서버가 방금 다시 켜졌다>를 안다)
 
 // ── 진단용 (값은 노출하지 않는다. 존재 여부·길이·앞 4글자만) ──
 // 환경변수가 이 프로세스에 실제로 도달했는지 확인한다. 원인을 찾은 뒤 지워도 된다.
@@ -13641,6 +13724,24 @@ for (const q of ['ALTER TABLE banners ADD COLUMN title TEXT', 'ALTER TABLE banne
 /* 11/25(1125h) 배너 랜딩 페이지 — 배너를 누르면 앱 안에서 열리는 한 페이지(제목 · 사진 여러 장 · 글 · 아래 단추). 공유 주소 /e/:id */
 for (const q of ['ALTER TABLE banners ADD COLUMN lp_on INTEGER DEFAULT 0', 'ALTER TABLE banners ADD COLUMN lp_title TEXT', 'ALTER TABLE banners ADD COLUMN lp_imgs TEXT',
   'ALTER TABLE banners ADD COLUMN lp_body TEXT', 'ALTER TABLE banners ADD COLUMN lp_cta TEXT', 'ALTER TABLE banners ADD COLUMN lp_cta_link TEXT']) { try { db.exec(q); } catch (e) {} }
+/* 12/22(1222d) 홈 배너 모양 — 1.3.8 까지의 홈은 <큰 그림 한 장>(1170 × 1050), 1.3.9 부터는 <짧은 배너>(1200 × 456). 같은 자리(home)를 쓰는데
+   짧은 배너를 올리면 옛 앱에서는 가운데만 크게 잘려 글이 끊겨 보였다. 올린 그림의 가로 · 세로를 읽어 wide(1 짧은 배너 · 0 큰 그림)로 적어 두고,
+   새 앱(GET /banners?s=1)에는 짧은 것을(하나도 없으면 전부), 옛 앱(s 없음)에는 짧은 것을 뺀 나머지를 준다. 다른 자리는 예전 그대로 */
+try { db.exec('ALTER TABLE banners ADD COLUMN wide INTEGER'); } catch (e) {}
+function bnWide(url) {
+  try {
+    const f = path.join(UPLOAD_DIR, path.basename(String(url || ''))), b = fs.readFileSync(f);
+    let z = imgBufSize(b);
+    if (!z && b.length > 30 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') {
+      const k = b.toString('latin1', 12, 16);
+      if (k === 'VP8X') z = { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+      else if (k === 'VP8L') { const v = b.readUInt32LE(21); z = { w: 1 + (v & 0x3fff), h: 1 + ((v >>> 14) & 0x3fff) }; }
+      else z = { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    }
+    return z && z.w && z.h ? (z.w / z.h >= 1.8 ? 1 : 0) : null;
+  } catch (e) { return null; }
+}
+try { db.prepare('SELECT id,image FROM banners WHERE wide IS NULL').all().forEach(r => { const w = bnWide(r.image); if (w != null) db.prepare('UPDATE banners SET wide=? WHERE id=?').run(w, r.id); }); } catch (e) {}
 function bnLpImgs(v) {
   let a = v; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = []; } }
   return (Array.isArray(a) ? a : []).map(x => String(x || '')).filter(x => /^\/uploads\/[A-Za-z0-9_.-]+$/.test(x)).slice(0, 20);   // 11/26 12 → 20 — 긴 디자인 그림을 나눠 올리면 장수가 는다
@@ -13656,8 +13757,13 @@ function bnLpFields(b, old) {
 }
 app.get('/banners', (req, res) => {
   const slot = String(req.query.slot || 'home'), t = Date.now();
-  res.json(db.prepare(`SELECT id,image,link,lp_title title,COALESCE(lp_on,0) lp FROM banners WHERE COALESCE(slot,'home')=? AND COALESCE(enabled,1)=1
-    AND (starts_at IS NULL OR starts_at<=?) AND (ends_at IS NULL OR ends_at>?) ORDER BY sort ASC, id DESC LIMIT 5`).all(slot, t, t));
+  let rows = db.prepare(`SELECT id,image,link,lp_title title,COALESCE(lp_on,0) lp,COALESCE(wide,0) wide FROM banners WHERE COALESCE(slot,'home')=? AND COALESCE(enabled,1)=1
+    AND (starts_at IS NULL OR starts_at<=?) AND (ends_at IS NULL OR ends_at>?) ORDER BY sort ASC, id DESC LIMIT 40`).all(slot, t, t);
+  if (slot === 'home') {                                   // 12/22(1222d) 새 홈은 짧은 배너만 · 옛 앱에는 짧은 배너를 안 준다(위 bnWide)
+    const short = rows.filter(r => r.wide);
+    rows = String(req.query.s || '') === '1' ? (short.length ? short : rows) : rows.filter(r => !r.wide);
+  }
+  res.json(rows.slice(0, 5).map(({ wide, ...r }) => r));
 });
 /* 랜딩 페이지 한 장 — 로그인 없이(공유 받은 사람도 본다) · 내린 배너는 안 보인다 */
 app.get('/banners/:id/page', (req, res) => {
@@ -13701,7 +13807,7 @@ app.get('/admin/banner-slots', admin, (_req, res) => {
   res.json({ slots: ['home', 'bracket', 'club_xc', 'club_new', 'match', 'notif'] });   // 11/27 1127b notif — 알림 화면 배너(홈과 따로)
 });
 app.get('/admin/banners', admin, (_req, res) => {
-  res.json(db.prepare("SELECT id,image,link,sort,COALESCE(slot,'home') slot,created_at,title,starts_at,ends_at,COALESCE(enabled,1) enabled,COALESCE(lp_on,0) lp_on,lp_title,lp_imgs,lp_body,lp_cta,lp_cta_link FROM banners ORDER BY sort ASC, id DESC LIMIT 40").all()
+  res.json(db.prepare("SELECT id,image,link,sort,COALESCE(slot,'home') slot,wide,created_at,title,starts_at,ends_at,COALESCE(enabled,1) enabled,COALESCE(lp_on,0) lp_on,lp_title,lp_imgs,lp_body,lp_cta,lp_cta_link FROM banners ORDER BY sort ASC, id DESC LIMIT 40").all()
     .map(r => ({ ...r, lp_imgs: bnLpImgs(r.lp_imgs) })));
 });
 /* 11/25(1125h) 랜딩 페이지 사진 한 장씩 올리기 — 여러 장을 한 번에 보내면 6MB 를 넘는다 */
@@ -13742,6 +13848,7 @@ app.post('/admin/banners', admin, (req, res) => {
   const r = db.prepare('INSERT INTO banners (image,link,slot,created_at,title,starts_at,ends_at,enabled,lp_on,lp_title,lp_imgs,lp_body,lp_cta,lp_cta_link) VALUES (?,?,?,?,?,?,?,1,?,?,?,?,?,?)')
     .run(url, String(b.link || '').slice(0, 300), slot, now(), String(b.title || '').slice(0, 60) || null, +b.starts_at || null, +b.ends_at || null,
       L.lp_on, L.lp_title, L.lp_imgs, L.lp_body, L.lp_cta, L.lp_cta_link);
+  db.prepare('UPDATE banners SET wide=? WHERE id=?').run(bnWide(url), r.lastInsertRowid);
   alog(req, '배너 올림', 'banner', r.lastInsertRowid, { slot, title: b.title || '' }, null);
   res.json({ ok: true, id: r.lastInsertRowid });
 });
@@ -13758,6 +13865,7 @@ app.patch('/admin/banners/:id', admin, (req, res) => {
     if (buf.length > 3 * 1024 * 1024) return res.status(413).json({ error: 'too_large' });
     const name = 'bn_' + Date.now() + '.' + (m[2] === 'jpeg' ? 'jpg' : m[2]);
     fs.writeFileSync(UPLOAD_DIR + '/' + name, buf); image = '/uploads/' + name;
+    db.prepare('UPDATE banners SET wide=? WHERE id=?').run(bnWide(image), id);
   }
   const v = (k, f) => (b[k] === undefined ? old[k] : f(b[k]));
   db.prepare('UPDATE banners SET image=?, link=?, slot=?, title=?, starts_at=?, ends_at=?, enabled=? WHERE id=?').run(image,
@@ -15436,7 +15544,7 @@ async function errWatch() {
   try {
     const rows = db.prepare(`SELECT sig, MAX(path) path, MAX(msg) msg,
         COUNT(DISTINCT COALESCE(user_id,-1)) people
-      FROM client_errors WHERE at > ? AND kind NOT IN ('net','timeout')
+      FROM client_errors WHERE at > ? AND kind NOT IN ('net','timeout','http502','http503','http504','oldsrv')
       GROUP BY sig`).all(Date.now() - 3 * 864e5);
     const hot = rows.filter(r => r.people >= ERR_ALERT_MIN);
     if (!hot.length) return;
@@ -17943,7 +18051,7 @@ app.get('/venues/:id/detail', optAuth, (req, res) => {
     if (diff > 200) t.setFullYear(now.getFullYear() - 1);
     return { ts: t.getTime(), day: +m[2], mon: +m[1], time: m[3] || '' };
   };
-  const raw = db.prepare(`SELECT e.id, e.date, e.title, e.tag, e.courts, e.place,
+  const raw = db.prepare(`SELECT e.id, e.date, e.title, e.tag, e.courts, e.place, e.guest_cap,
       c.id club_id, c.name club
     FROM club_events e LEFT JOIN clubs c ON c.id=e.club_id
     WHERE e.venue_id=?
@@ -18002,12 +18110,13 @@ app.get('/venues/:id/detail', optAuth, (req, res) => {
     .filter(e => e && e.ts >= Date.now() && e.club_id && !myClubs.has(e.club_id) && e.tag !== '교류전')
     .map(e => {
       const c = db.prepare('SELECT * FROM clubs WHERE id=?').get(e.club_id) || {};
-      if (!(c.guest_cap > 0)) return null;
+      const cap = typeof cgCapOf === 'function' ? cgCapOf(c, e) : c.guest_cap;           // 12/22(1222e) 모임마다
+      if (!(cap > 0)) return null;
       const oa = typeof cgOpenAt === 'function' ? cgOpenAt(c, e) : null;              // 12/21(1221c) 정회원 먼저 — 이때부터 게스트
       const n = db.prepare('SELECT COUNT(*) n FROM event_guests WHERE event_id=?').get(e.id).n;
       const mine = !!db.prepare('SELECT 1 FROM event_guests WHERE event_id=? AND user_id=?').get(e.id, req.uid);
       return { id: e.id, club_id: e.club_id, club: e.club, tag: e.tag, time: e.time, ts: e.ts, courts: e.courts || null,
-        fee: c.guest_fee || 0, cap: c.guest_cap, left: Math.max(0, c.guest_cap - n),
+        fee: c.guest_fee || 0, cap, left: Math.max(0, cap - n),
         min_months: c.guest_min_months || null, applied: mine,
         open_at: oa && oa > Date.now() ? oa : null, pay: typeof cgPayMode === 'function' ? cgPayMode(c) : 'bank' };
     })
@@ -18236,7 +18345,7 @@ app.get('/admin/badges', admin, (_req, res) => {
     /* 통신 실패는 신호가 약한 곳에서 나는 것이라 코드 문제가 아니다 —
        배지에 섞으면 <급한 일>이 아닌 것으로 알림이 울린다. */
     const r = db.prepare(`SELECT sig, COUNT(DISTINCT COALESCE(user_id,-1)) people
-      FROM client_errors WHERE at > ? AND kind NOT IN ('net','timeout')
+      FROM client_errors WHERE at > ? AND kind NOT IN ('net','timeout','http502','http503','http504','oldsrv')
       GROUP BY sig`).all(Date.now() - 3 * 864e5);
     const many = r.filter(x => x.people >= 3).length;
     if (many) out.errors = many;
@@ -18320,6 +18429,51 @@ try { db.exec(`CREATE TABLE IF NOT EXISTS client_errors (
   id INTEGER PRIMARY KEY, user_id INTEGER, sig TEXT, kind TEXT, msg TEXT,
   path TEXT, build TEXT, plat TEXT, at INTEGER)`); } catch (e) {}
 try { db.exec('CREATE INDEX IF NOT EXISTS ix_cerr_at ON client_errors(at)'); } catch (e) {}
+/* 12/23(1223a) 대표님 <연결이 끊긴 곳이나 오류 부분 개선> — 관리자 <연결 끊김> 11줄이 무슨 일인지 알 수 없었다(주소마다 한 줄 · 왜 끊겼는지 없음).
+   ① 앱이 함께 보내는 것을 info 에 — why(deploy 서버가 다시 켜짐 · wake 앱이 막 깨어남 · phone 그 밖) · down(끊긴 동안 ms) · err(브라우저가 준 말) · n(실패한 요청 수)
+   ② at 은 앱이 처음 실패한 때(ago 만큼 앞으로) — 끊겨 있던 동안은 보낼 수 없어 늦게 온다
+   ③ 서버가 켜진 때를 적어 둔다(srv_boots) — 그 앞뒤로 난 끊김은 <서버를 새로 올린 때> */
+try { db.exec('ALTER TABLE client_errors ADD COLUMN info TEXT'); } catch (e) { /* 이미 있음 */ }
+try { db.exec('CREATE TABLE IF NOT EXISTS srv_boots (at INTEGER PRIMARY KEY, rev TEXT)'); } catch (e) {}
+const BOOT_AT = Date.now();
+try {
+  db.prepare('INSERT OR REPLACE INTO srv_boots (at, rev) VALUES (?,?)').run(BOOT_AT, SRV_REV);
+  db.prepare('DELETE FROM srv_boots WHERE at < ?').run(BOOT_AT - 45 * 864e5);
+} catch (e) {}
+const CERR_NET = ['net', 'timeout', 'http502', 'http503', 'http504'];
+function cerrInfo(b) {
+  const o = {};
+  if (['deploy', 'wake', 'phone'].includes(b.why)) o.why = b.why;
+  if (+b.down > 0) o.down = Math.min(6 * 3600e3, Math.round(+b.down));
+  if (b.err) o.err = String(b.err).slice(0, 60);
+  if (+b.n > 0) o.n = Math.min(999, Math.round(+b.n));
+  return Object.keys(o).length ? JSON.stringify(o) : null;
+}
+/* 연결 끊김을 <사건>으로 — 2분 안에 이어진 기록은 한 사건(한 번 끊기면 여러 사람 · 여러 주소가 한꺼번에 실패한다).
+   서버가 켜진 때(boots)가 사건 2분 앞 ~ 5분 뒤 사이에 있거나, 앱이 <서버가 다시 켜졌다>고 알려 왔으면 deploy — 코드도 회원 폰도 아닌 <서버를 새로 올린 때> */
+function cerrIncidents(rows, boots) {
+  const out = []; let cur = null;
+  rows.slice().sort((a, b) => a.at - b.at).forEach(r => {
+    let info = {}; try { info = JSON.parse(r.info || '{}') || {}; } catch (e) { info = {}; }
+    const t0 = +r.at, t1 = t0 + (+info.down || 0);
+    if (!cur || t0 - cur.t1 > 120e3) { cur = { t0, t1, rows: 0, reqs: 0, down: 0, U: new Map(), B: new Map(), P: new Map(), W: {} }; out.push(cur); }
+    cur.t1 = Math.max(cur.t1, t1); cur.rows++; cur.down = Math.max(cur.down, +info.down || 0);
+    const m = String(r.msg || '').match(/요청 (\d+)개 실패/);
+    cur.reqs += +info.n || (m ? +m[1] : (r.path === 'online' ? 0 : 1));              // online = 예전 앱의 <연결이 돌아왔어요> 한 줄(실패가 아니다)
+    cur.U.set(r.user_id == null ? 'x' : r.user_id, r.name || (r.user_id == null ? '로그인 전' : '#' + r.user_id));
+    if (r.build) cur.B.set(r.build, (cur.B.get(r.build) || 0) + 1);
+    const p = String(r.path || '').replace(/ 외 \d+곳$/, ''); if (p && p !== 'online') cur.P.set(p, (cur.P.get(p) || 0) + 1);
+    if (info.why) cur.W[info.why] = (cur.W[info.why] || 0) + 1;
+    if (/^http50/.test(String(r.kind || ''))) cur.W.deploy = (cur.W.deploy || 0) + 1;   // 502 · 503 · 504 = 서버가 켜지는 중
+  });
+  const top = (M, n) => [...M.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+  return out.map(c => {
+    const boot = (boots || []).find(b => b >= c.t0 - 120e3 && b <= c.t1 + 300e3) || null;
+    const why = boot || c.W.deploy ? 'deploy' : (c.W.wake || 0) > (c.W.phone || 0) ? 'wake' : 'phone';
+    return { t0: c.t0, t1: c.t1, rows: c.rows, reqs: c.reqs, down: c.down, people: c.U.size, names: [...c.U.values()].slice(0, 5),
+      builds: top(c.B, 3), paths: top(c.P, 4), why, boot };
+  }).reverse();
+}
 
 const CERR_RATE = new Map();          // uid|ip -> {m, n}
 app.post('/client-error', (req, res) => {  // @external 앱이 오류 때 부름(fetch 직접)
@@ -18341,9 +18495,10 @@ app.post('/client-error', (req, res) => {  // @external 앱이 오류 때 부름
     if (!msg && !path) return res.json({ ok: true });
     /* 같은 오류인지 묶는 열쇠. 숫자(아이디·시각)는 빼야 같은 것끼리 모인다. */
     const sig = (kind + ' ' + path.replace(/\d+/g, '#') + ' ' + msg.replace(/\d+/g, '#')).slice(0, 200);
-    db.prepare(`INSERT INTO client_errors (user_id,sig,kind,msg,path,build,plat,at)
-      VALUES (?,?,?,?,?,?,?,?)`)
-      .run(uid || null, sig, kind, msg, path, cut(b.build, 32), cut(b.plat, 12), now());
+    const ago = Math.min(6 * 3600e3, Math.max(0, +b.ago || 0));                       // 12/23(1223a) 처음 실패한 때로 — 끊겨 있던 동안은 보낼 수 없었다
+    db.prepare(`INSERT INTO client_errors (user_id,sig,kind,msg,path,build,plat,at,info)
+      VALUES (?,?,?,?,?,?,?,?,?)`)
+      .run(uid || null, sig, kind, msg, path, cut(b.build, 32), cut(b.plat, 12), now() - ago, cerrInfo(b));
   } catch (e) {}
   res.json({ ok: true });
 });
@@ -18366,7 +18521,7 @@ app.get('/admin/errors', admin, (req, res) => {
   try {
     const d0 = Date.now() - 14 * 864e5;
     daily = db.prepare(`SELECT CAST((at + 9*3600000)/86400000 AS INTEGER) d,
-        SUM(CASE WHEN kind IN ('net','timeout') THEN 0 ELSE 1 END) code, SUM(CASE WHEN kind IN ('net','timeout') THEN 1 ELSE 0 END) net
+        SUM(CASE WHEN kind IN ('net','timeout','http502','http503','http504','oldsrv') THEN 0 ELSE 1 END) code, SUM(CASE WHEN kind IN ('net','timeout','http502','http503','http504') THEN 1 ELSE 0 END) net
       FROM client_errors WHERE at > ? GROUP BY d ORDER BY d`).all(d0);
     const bs = db.prepare(`SELECT build b, MIN(at) first FROM client_errors WHERE COALESCE(build,'')<>'' AND build<>'web' GROUP BY build`).all();
     bs.forEach(x => { if (!latest || appVerCmp(x.b, latest.b) > 0) latest = x; });
@@ -18378,7 +18533,16 @@ app.get('/admin/errors', admin, (req, res) => {
     g.only_old = !!(latest && g.builds.length && g.builds.every(x => x.b !== latest.b));
     g.fresh = !!(latest && g.first >= latest.first && g.builds.some(x => x.b === latest.b));
   });
-  res.json({ days, total, groups, builds, daily, latest });
+  /* 12/23(1223a) 연결 끊김은 사건으로 묶어 — 서버를 올린 때인지 · 얼마나 끊겼는지 · 누가 */
+  let incidents = [], boots = [];
+  try {
+    boots = db.prepare('SELECT at, rev FROM srv_boots WHERE at > ? ORDER BY at DESC LIMIT 40').all(since - 300e3);
+    const rows = db.prepare(`SELECT e.user_id, e.kind, e.msg, e.path, e.build, e.at, e.info, u.name
+      FROM client_errors e LEFT JOIN users u ON u.id=e.user_id
+      WHERE e.at > ? AND e.kind IN (${CERR_NET.map(() => '?').join(',')}) ORDER BY e.at DESC LIMIT 4000`).all(since, ...CERR_NET);
+    incidents = cerrIncidents(rows, boots.map(b => b.at)).slice(0, 80);
+  } catch (e) { incidents = []; }
+  res.json({ days, total, groups, builds, daily, latest, incidents, boots, rev: SRV_REV, boot_at: BOOT_AT });
 });
 try { db.exec(`CREATE TABLE IF NOT EXISTS err_resolved (sig TEXT PRIMARY KEY, at INTEGER)`); } catch (e) {}
 app.post('/admin/errors/resolve', admin, (req, res) => {
@@ -22182,7 +22346,7 @@ app.delete('/exchange/:id', auth, (req, res) => {
   const ent = xcEntries(eid);
   const host = ent.find(e => e.seat_no === 1);
   if (!host || !isOfficer(host.club_id, req.uid))
-    return res.status(403).json({ error: 'host_only', message: '연 클럽의 임원만 할 수 있어요' });
+    return res.status(403).json({ error: 'host_only', message: '연 클럽의 운영진만 할 수 있어요' });
 
   const others = ent.filter(e => e.club_id !== host.club_id);
   if (!others.length) {
@@ -22214,7 +22378,7 @@ app.post('/exchange/:id/leave', auth, (req, res) => {
   const ev = xcEvent(eid);
   if (!ev) return res.status(404).json({ error: 'not_found' });
   if (!isOfficer(cid, req.uid))
-    return res.status(403).json({ error: 'officer_only', message: '임원만 할 수 있어요' });
+    return res.status(403).json({ error: 'officer_only', message: '운영진만 할 수 있어요' });
   const ent = xcEntries(eid);
   const me = ent.find(e => e.club_id === cid);
   if (!me) return res.status(404).json({ error: 'not_joined' });
@@ -23553,7 +23717,7 @@ app.post('/challenges/:id/decline', auth, (req, res) => {
 app.post('/clubs/:id/exchange', auth, (req, res) => {
   const cid = +req.params.id;
   if (!isOfficer(cid, req.uid))
-    return res.status(403).json({ error: 'officer_only', message: '임원만 교류전을 열 수 있어요' });
+    return res.status(403).json({ error: 'officer_only', message: '운영진만 교류전을 열 수 있어요' });
   const { title, date, place, courts, mins, squad_mix, close_at, court_fee, venue_id } = req.body || {};
   /* 구장 목록에서 골랐으면 그 구장에 잇는다 — 홈코트 화면의 <다가오는 모임> · <있었던 일>에 뜬다 */
   const vid = venue_id && db.prepare('SELECT 1 FROM venues WHERE id=?').get(+venue_id) ? +venue_id : null;
@@ -23587,7 +23751,7 @@ app.post('/exchange/:id/join', auth, (req, res) => {
   if (ev.match_status !== 'open')
     return res.status(409).json({ error: 'closed', message: '이미 자리가 찼어요' });
   if (!isOfficer(cid, req.uid))
-    return res.status(403).json({ error: 'officer_only', message: '임원만 신청할 수 있어요' });
+    return res.status(403).json({ error: 'officer_only', message: '운영진만 신청할 수 있어요' });
   const ent = xcEntries(eid);
   if (ent.some(e => e.club_id === cid))
     return res.status(409).json({ error: 'already', message: '이미 신청한 클럽이에요' });
@@ -24485,6 +24649,10 @@ function recurMake(r, ymd) {
     .run(r.club_id, r.title, dateTxt, '정기', r.place || null, r.venue_id || null, r.created_by || null, now(), r.id, ymd);
   const eid = rid(x);
   db.prepare('UPDATE club_recur_done SET event_id=? WHERE recur_id=? AND ymd=?').run(eid, r.id, ymd);
+  /* 12/22(1222e) 게스트 — 같은 규칙으로 열린 앞 모임에 고른 대로 이어 간다(안 정했으면 그대로 비움) */
+  try { const p = db.prepare('SELECT guest_cap, guest_om, courts FROM club_events WHERE recur_id=? AND id<>? ORDER BY id DESC LIMIT 1').get(r.id, eid);
+    if (p && p.courts > 0) db.prepare('UPDATE club_events SET courts=? WHERE id=?').run(p.courts, eid);   // 1222f 코트 수도
+    if (p && p.guest_cap != null) db.prepare('UPDATE club_events SET guest_cap=?, guest_om=? WHERE id=?').run(p.guest_cap, p.guest_om, eid); } catch (e) {}
   notifyClub(r.club_id, null, '📅', '새 모임이 열렸어요', `${r.title} · ${dateTxt}`);
   return eid;
 }
@@ -25042,24 +25210,27 @@ app.get('/club-guests/open', optAuth, (req, res) => {
   const uid = req.uid || tryUid(req);
   const lat = +req.query.lat, lng = +req.query.lng, geo = isFinite(lat) && isFinite(lng) && req.query.lat != null && req.query.lng != null;
   const km = Math.max(2, Math.min(60, +req.query.km || 20));
-  const clubs = db.prepare(`SELECT id, name, guest_cap, guest_fee, guest_min_months, logo, logo_ic, logo_bg, guest_open_days, guest_pay FROM clubs
-    WHERE COALESCE(guest_om_off,0)=0 AND COALESCE(guest_cap,0)>0 AND COALESCE(ghost,0)=0`).all();   // 1221c 처음부터 켜짐 · 운영진이 끄면 빠진다
+  const clubs = db.prepare(`SELECT id, name, guest_cap, guest_fee, guest_min_months, logo, logo_ic, logo_bg, guest_open_days, guest_pay, guest_om_off, guest_ev FROM clubs
+    WHERE COALESCE(ghost,0)=0 AND (COALESCE(guest_cap,0)>0 OR id IN (SELECT club_id FROM club_events WHERE guest_cap>0))`).all();   // 12/22(1222e) 올릴지는 모임마다(cgPosted)
   if (!clubs.length) return res.json({ rows: [] });
-  const mine = new Set(uid ? db.prepare(`SELECT club_id FROM club_members WHERE user_id=? AND (status IS NULL OR status='active')`).all(uid).map(r => r.club_id) : []);
+  /* 12/22(1222e) 내가 운영진인 클럽의 모집도 보인다(mine:1 · 새 앱만 ?mine=1) — 올린 운영진이 <목록에 안 뜬다>고 여기던 것. 회원인 클럽은 예전처럼 빼고(참석은 일정에서) */
+  const mine = new Map(uid ? db.prepare(`SELECT club_id, role FROM club_members WHERE user_id=? AND (status IS NULL OR status='active')`).all(uid).map(r => [r.club_id, r.role]) : []);
+  const showMine = cid => String(req.query.mine || '') === '1' && ['owner', 'officer'].includes(mine.get(cid));
   const now = Date.now(), far = now + 21 * 864e5, out = [];
   const tierC = new Map();
   clubs.forEach(c => {
-    if (mine.has(c.id)) return;
-    const evs = db.prepare(`SELECT id, title, date, tag, place, venue_id, ymd FROM club_events WHERE club_id=? ORDER BY id DESC LIMIT 40`).all(c.id);
+    const my = mine.has(c.id); if (my && !showMine(c.id)) return;
+    const evs = db.prepare(`SELECT id, title, date, tag, place, venue_id, ymd, guest_cap, guest_om FROM club_events WHERE club_id=? ORDER BY id DESC LIMIT 40`).all(c.id);
     evs.forEach(e => {
-      if (e.tag === '교류전') return;
+      if (e.tag === '교류전' || !cgPosted(c, e)) return;
+      const cap = cgCapOf(c, e);
       const p = cgEvTs(e.date, e.ymd); if (!p || p.ts < now || p.ts > far) return;
       let v = e.venue_id ? db.prepare('SELECT id, name, lat, lng, sigungu FROM venues WHERE id=?').get(e.venue_id) : null;
       if (!v) v = db.prepare(`SELECT v.id, v.name, v.lat, v.lng, v.sigungu FROM venue_clubs vc JOIN venues v ON v.id=vc.venue_id WHERE vc.club_id=? ORDER BY vc.set_at DESC LIMIT 1`).get(c.id) || null;
       let dist = null;
       if (geo) { if (!v || !isFinite(+v.lat) || !isFinite(+v.lng) || v.lat == null) return; dist = cgKm(lat, lng, +v.lat, +v.lng); if (dist > km) return; }
       const n = db.prepare('SELECT COUNT(*) n FROM event_guests WHERE event_id=?').get(e.id).n;
-      const left = Math.max(0, c.guest_cap - n);
+      const left = Math.max(0, cap - n);
       if (!tierC.has(c.id)) tierC.set(c.id, cgClubTier(c.id));
       const T = tierC.get(c.id);
       const members = db.prepare(`SELECT COUNT(*) n FROM club_members WHERE club_id=? AND (status IS NULL OR status='active')`).get(c.id).n;
@@ -25070,7 +25241,7 @@ app.get('/club-guests/open', optAuth, (req, res) => {
         title: e.title || '', tag: e.tag || '', ts: p.ts, time: p.time,
         loc: (v && v.name) || e.place || '', venue_id: v ? v.id : null, lat: v && v.lat != null ? +v.lat : null, lng: v && v.lng != null ? +v.lng : null,
         dist: dist == null ? null : Math.round(dist * 10) / 10,
-        fee: c.guest_fee || 0, cap: c.guest_cap, left, min_months: c.guest_min_months || null,
+        fee: c.guest_fee || 0, cap, left, min_months: c.guest_min_months || null, ...(my ? { mine: 1 } : {}),
         members, avg_months: T.months, tier: T.ok ? { key: T.key, name: T.name } : null,
         applied: !!mineG, pay_wait: !!(mineG && +mineG.pay_req === 1 && !mineG.paid),
         open_at: oa && oa > now ? oa : null, pay: cgPayMode(c),
@@ -25090,7 +25261,7 @@ function cgRateApply(cid, eid) {
   if (!guests.length && !had) return null;
   const row = db.prepare('SELECT data FROM club_brackets_ev WHERE club_id=? AND event_id=?').get(cid, eid);
   let data = null; try { data = JSON.parse((row && row.data) || 'null'); } catch (e) {}
-  const T = ev.tag === '교류전' ? { ok: false } : cgClubTier(cid);
+  const T = ev.tag === '교류전' ? { ok: false } : cgClubTier(cid), xc = ev.tag === '교류전';   // 12/22(1222f) 대표님 <클럽 게스트는 늘 티어에 절반> — 구력을 적은 회원이 적으면 상대를 가운데(1000)로
   const est = T.ok ? cgEstRating(T.key) : 1000;
   const byKey = new Map(), nameCnt = new Map();
   guests.forEach(g => { nameCnt.set(String(g.name || '').trim(), (nameCnt.get(String(g.name || '').trim()) || 0) + 1); });
@@ -25112,7 +25283,7 @@ function cgRateApply(cid, eid) {
     });
     db.prepare('DELETE FROM cg_rated WHERE event_id=?').run(eid);
     try { db.prepare('DELETE FROM rating_log WHERE ref=?').run(ref); } catch (e) {}
-    if (!T.ok || !data || !Array.isArray(data.games)) return;
+    if (xc || !data || !Array.isArray(data.games)) return;
     const R = new Map(), D = new Map(), G = new Map(), placed = new Map();
     const isPlaced = id => { if (!placed.has(id)) { let t = null; try { t = tierOf(id); } catch (e) {} placed.set(id, !!(t && t.placed)); } return placed.get(id); };
     const rate = id => { if (!R.has(id)) R.set(id, (getUser(id) || {}).rating_doubles || 1000); return R.get(id); };
@@ -25187,7 +25358,110 @@ try { db.exec('ALTER TABLE clubs ADD COLUMN guest_om_off INTEGER DEFAULT 0'); } 
 try { db.exec('ALTER TABLE clubs ADD COLUMN guest_open_days INTEGER'); } catch (e) {}
 try { db.exec('ALTER TABLE clubs ADD COLUMN guest_pay TEXT'); } catch (e) {}
 try { db.exec('ALTER TABLE event_guests ADD COLUMN pay_req INTEGER DEFAULT 0'); } catch (e) {}
+/* 12/22(1222e) 대표님 <누군가 저걸 올린 적이 없습니다> · <운영진 도구에서 게스트 설정했는데 오픈매치 목록에 안 뜹니다> · <모임 만들 때도 오픈매치로 게스트 모집>
+   게스트는 <모임마다> 받는다 — club_events.guest_cap(비면 아직 안 정함 · 0 안 받음 · N 명) · guest_om(1 이면 클럽 스위치와 상관없이 오픈매치에)
+   · clubs.guest_ev = 1 — <게스트 모집>에서 모임을 골라 저장한 클럽. 고르지 않은 모임은 받지 않는다.
+   · 그 전(guest_ev = 0)에 저장한 클럽은 예전처럼 클럽 정원(guest_cap)을 모든 모임에 쓴다. 다만 오픈매치 목록에는
+     <게스트 모집>을 한 번이라도 저장한 클럽(guest_open_days 가 적힘)만 — 예전에 정원만 적어 둔 클럽이 저절로 올라가던 것(1221c)을 막는다 */
+try { db.exec('ALTER TABLE club_events ADD COLUMN guest_cap INTEGER'); } catch (e) {}
+try { db.exec('ALTER TABLE club_events ADD COLUMN guest_om INTEGER'); } catch (e) {}
+try { db.exec('ALTER TABLE clubs ADD COLUMN guest_ev INTEGER DEFAULT 0'); } catch (e) {}
+function cgCapOf(c, e) {
+  if (e && e.guest_cap != null && e.guest_cap !== '') return Math.max(0, +e.guest_cap || 0);
+  return c && +c.guest_ev === 1 ? 0 : Math.max(0, +(c && c.guest_cap) || 0);
+}
+function cgPosted(c, e) {
+  if (!cgCapOf(c, e)) return false;
+  if (e && +e.guest_om === 1) return true;
+  if (+(c && c.guest_om_off) === 1) return false;
+  return (e && e.guest_cap != null && e.guest_cap !== '') || (c && c.guest_open_days != null && c.guest_open_days !== '');
+}
+/* 클럽 페이지에 보일 정원 — 모임마다 고르는 클럽은 앞으로 모임 중 가장 많이 받는 수 */
+function cgPubCap(c) {
+  if (!c) return null; if (+c.guest_ev !== 1) return c.guest_cap || null;
+  let m = 0; try { db.prepare('SELECT date, ymd, guest_cap FROM club_events WHERE club_id=? AND guest_cap>0 ORDER BY id DESC LIMIT 40').all(c.id)
+    .forEach(e => { const p = cgEvTs(e.date, e.ymd); if (p && p.ts > Date.now()) m = Math.max(m, +e.guest_cap || 0); }); } catch (e) {}
+  return m || null;
+}
+/* 게스트 모집에서 고른 모임 — {on:[번호], off:[번호]} · cap 은 고른 모임의 정원. 0 이면 앞으로 모임 모두 안 받음 */
+function cgSetEvents(cid, ge, cap) {
+  const ids = v => (Array.isArray(v) ? v : []).map(x => intOrNull(x)).filter(x => x > 0).slice(0, 40);
+  const n = Math.max(0, Math.min(20, +cap || 0)), up = db.prepare('UPDATE club_events SET guest_cap=?, guest_om=NULL WHERE id=? AND club_id=?');
+  db.prepare('UPDATE clubs SET guest_ev=1 WHERE id=?').run(cid);
+  if (!n) { db.prepare('UPDATE club_events SET guest_cap=0, guest_om=NULL WHERE club_id=? AND guest_cap>0').run(cid); return; }
+  ids(ge && ge.on).forEach(id => up.run(n, id, cid));
+  ids(ge && ge.off).forEach(id => up.run(0, id, cid));
+}
 const CG_OPEN_DAYS = 2;
+/* ══ 12/22(1222f) 대표님 <정회원 참석이 모자라면 빈자리 수를 운영진에게 · 코트당 4 ~ 6명(2코트 8 ~ 12명 · 3코트 12 ~ 18명) · 모임 만들 때 몇 코트인지 설정> ·
+   <게스트를 받을 때 그 사람이 어떤 사람인지 — 티어 · 구력 · 노쇼 기록 함께>
+   ① 코트 수 — club_events.courts(새 모임 만들기에서 고른다). 예전 모임은 장소 뒤 <1·2번 코트>에서 읽는다 · 모르면 셈하지 않는다
+   ② 모자란 자리 = 코트 × 4 − (참석 회원 + 확정된 게스트). 정회원 차례가 끝나는 때(모임 N일 전 · 응답 마감이 더 이르면 그때)부터
+      모임 3시간 전까지, 낮(9 ~ 21시)에만 운영진에게 한 번. 채워졌다가 다시 모자라지면 또 한 번(모임마다 세 번까지)
+   ③ 게스트 정보 — 앱으로 신청한 사람의 티어 · 구력 · 최근 90일 노쇼(운영진만). 다녀간 뒤 <안 왔어요>를 누르면 노쇼로 남고 본인에게 알린다 ══ */
+try { db.exec('ALTER TABLE club_events ADD COLUMN courts INTEGER'); } catch (e) {}
+try { db.exec('ALTER TABLE club_events ADD COLUMN short_n INTEGER'); } catch (e) {}
+try { db.exec('ALTER TABLE club_events ADD COLUMN short_cnt INTEGER DEFAULT 0'); } catch (e) {}
+try { db.exec('ALTER TABLE event_guests ADD COLUMN showed INTEGER'); } catch (e) {}
+const EV_PER_MIN = 4, EV_PER_MAX = 6, EV_SHORT_MAX = 3;
+function evCourtsSet(eid, v) { const n = intOrNull(v); db.prepare('UPDATE club_events SET courts=? WHERE id=?').run(n > 0 && n <= 12 ? n : null, eid); }
+function evCourts(e) {
+  if (e && +e.courts > 0) return Math.min(12, +e.courts);
+  const m = String((e && e.place) || '').match(/(\d{1,2}(?:\s*·\s*\d{1,2})*)\s*번\s*코트/); if (!m) return null;
+  return new Set(m[1].split(/\s*·\s*/).map(Number).filter(n => n >= 1 && n <= 12)).size || null;
+}
+function evNeed(e) {
+  const c = evCourts(e); if (!c || (e && e.tag === '교류전')) return null;
+  const going = goingCount(e.id), gs = db.prepare('SELECT COUNT(*) n FROM event_guests WHERE event_id=? AND NOT (COALESCE(pay_req,0)=1 AND COALESCE(paid,0)=0)').get(e.id).n;
+  const min = c * EV_PER_MIN, max = c * EV_PER_MAX, n = going + gs;
+  return { courts: c, min, max, now: n, guests: gs, lack: Math.max(0, min - n), room: Math.max(0, max - n) };
+}
+function evShortTick(nowMs) {
+  const t = nowMs || now(), kh = new Date(t + 9 * 3600e3).getUTCHours(); if (kh < 9 || kh >= 21) return 0;
+  let sent = 0;
+  db.prepare(`SELECT e.*, c.guest_open_days FROM club_events e JOIN clubs c ON c.id=e.club_id WHERE COALESCE(c.ghost,0)=0 AND COALESCE(e.tag,'정기') NOT IN ('교류전','번개') ORDER BY e.id DESC LIMIT 600`).all().forEach(e => {
+    try {
+      const p = cgEvTs(e.date, e.ymd); if (!p || p.ts - 3 * 3600e3 < t) return;
+      const from = Math.min(p.ts - (cgOpenDays(e) || CG_OPEN_DAYS) * 864e5, +e.rsvp_until > 0 ? +e.rsvp_until : Infinity);
+      if (t < from || t < (+e.created_at || 0) + 3 * 3600e3) return;              // 방금 만든 모임은 회원이 누를 시간을 준다
+      const N = evNeed(e); if (!N) return;
+      if (!N.lack) { if (+e.short_n > 0) db.prepare('UPDATE club_events SET short_n=0 WHERE id=?').run(e.id); return; }
+      if (+e.short_n > 0 || (+e.short_cnt || 0) >= EV_SHORT_MAX) return;
+      db.prepare('UPDATE club_events SET short_n=?, short_cnt=COALESCE(short_cnt,0)+1 WHERE id=?').run(N.lack, e.id);
+      const d = String(e.date || '').split(' · ')[0];
+      db.prepare("SELECT user_id FROM club_members WHERE club_id=? AND role IN ('owner','officer')").all(e.club_id)
+        .forEach(o => { sent++; sendPush(o.user_id, { icon: '🎾', title: `${N.lack}명이 더 필요해요`,
+          body: `${e.title || ''} ${d} · ${N.courts}코트 ${N.min}~${N.max}명 · 지금 ${N.now}명 · 게스트를 모집해 보세요`, link: `ev:${e.id}:${e.club_id}` }); });
+    } catch (er) { console.error('[ev short]', e.id, er && er.message); }
+  });
+  return sent;
+}
+if (process.env.EV_SHORT !== 'off') setInterval(() => { try { evShortTick(); } catch (e) { console.error('[ev short]', e && e.message); } }, 10 * 60e3).unref?.();
+/* 신청한 사람 — 티어(배치 전이면 null) · 구력(개월 · 안 적었으면 null) · 최근 90일 노쇼 */
+function cgWho(uid, cid) {
+  const o = { tier: null, tier_key: null, months: null, noshow: 0 };
+  try { const t = tierOf(uid); if (t && t.placed) { o.tier = t.name; o.tier_key = t.key; } } catch (e) {}
+  try { const u = db.prepare('SELECT sport_started FROM users WHERE id=?').get(uid) || {}, c = (cid && db.prepare('SELECT sport FROM clubs WHERE id=?').get(cid)) || {};
+    const j = JSON.parse(u.sport_started || '{}'), m = String(j[c.sport || 'tennis'] || '').match(/^(\d{4})-(\d{1,2})/), d = new Date();
+    if (m) { const v = (d.getFullYear() - +m[1]) * 12 + (d.getMonth() + 1 - +m[2]); if (v >= 0 && v < 900) o.months = v; } } catch (e) {}
+  try { o.noshow = noShowCount(uid); } catch (e) {}
+  return o;
+}
+function cgYearsKo(m) { m = Math.max(0, Math.round(+m || 0)); if (m < 12) return `${m}개월`; const y = Math.floor(m / 12); return m % 12 >= 6 ? `${y}년 반` : `${y}년`; }
+function cgWhoText(uid) { const w = cgWho(uid); return [w.tier || '배치 전', w.months != null ? `구력 ${cgYearsKo(w.months)}` : '', w.noshow ? `노쇼 ${w.noshow}회` : '노쇼 없음'].filter(Boolean).join(' · '); }
+/* 다녀가지 않은 게스트 — 모임이 시작한 뒤 · 앱으로 신청한 사람만. 되돌리기(null)도 된다 */
+function cgNoShow(eid, gid, v) {
+  const e = db.prepare('SELECT e.*, c.name club FROM club_events e JOIN clubs c ON c.id=e.club_id WHERE e.id=?').get(eid), g = db.prepare('SELECT user_id, showed FROM event_guests WHERE id=?').get(gid);
+  if (!g || !g.user_id) return { status: 400, body: { error: 'app_guest_only' } };
+  const p = cgEvTs(e.date, e.ymd); if (p && p.ts > now()) return { status: 409, body: { error: 'not_started', message: '모임이 시작한 뒤에 남길 수 있어요' } };
+  const x = v === null ? null : v ? 1 : 0; db.prepare('UPDATE event_guests SET showed=? WHERE id=?').run(x, gid);
+  if (x === 0 && g.showed !== 0) {
+    const n = noShowCount(g.user_id);
+    sendPush(g.user_id, n >= NOSHOW_LIMIT ? { icon: '🚫', title: '오픈매치 참가가 제한됐어요', body: `최근 90일 노쇼 ${n}회 · 기록이 지나면 자동으로 풀려요` }
+      : { icon: '⚠️', title: `노쇼가 ${n}회 기록됐어요`, body: `${e.club || ''} ${e.title || ''} · 다녀오셨다면 클럽 운영진에게 알려 주세요` });
+  }
+  return null;
+}
 function cgOpenDays(c) { const v = c && c.guest_open_days; return v == null || v === '' ? CG_OPEN_DAYS : Math.max(0, Math.min(7, +v || 0)); }
 function cgPayMode(c) { return c && c.guest_pay === 'site' ? 'site' : 'bank'; }
 /* 게스트 신청이 열리는 때(ms) — 모임 시각을 못 읽으면 null(바로) */
@@ -25568,8 +25842,35 @@ function cupBackfillPairs() {
 
 cupBackfillPairs();
 
-app.listen(PORT, () => {
+const HTTP_SRV = app.listen(PORT, () => {
   console.log(`MATSU API on http://localhost:${PORT}`);
   /* 첫 방문자가 압축을 기다리지 않게 미리 한 번 만들어 둔다 */
   setTimeout(() => { try { indexCache(); } catch (e) {} }, 500);
 });
+/* 12/23(1223a) 대표님 <연결이 끊긴 곳 개선> — 서버를 새로 올리면 Railway 가 예전 서버에 SIGTERM 을 보낸다. 처리기가 없어 하던 요청이 그 자리에서 끊겼다(앱에는 <연결이 끊겼어요>).
+   이제: 새 연결은 받지 않고 · 하던 요청은 마치고(길어야 8초) · DB 를 닫고 꺼진다. Railway 변수 RAILWAY_DEPLOYMENT_DRAINING_SECONDS(기본 0초 = 바로 끔)를 10 으로 두어야 이 시간이 생긴다 — 적용방법 참고.
+   쉬는 연결을 서버가 먼저 끊는 시간(기본 5초)도 늘린다 — 앞단이 다시 쓰려는 순간 서버가 끊으면 그 요청이 502 로 죽는다 */
+let SRV_STOPPING = false;
+const SRV_LIVE = new Set();                 // 지금 답하는 중인 요청들
+function srvStop(sig) {
+  if (SRV_STOPPING) return; SRV_STOPPING = true;
+  console.log(`[stop] ${sig} — 하던 요청 ${SRV_LIVE.size}개를 마치고 꺼요`);
+  const bye = () => { try { db.close(); } catch (e) {} process.exit(0); };
+  try { HTTP_SRV.close(bye); } catch (e) { bye(); }
+  /* 하던 요청 — 답하면서 <이 연결은 닫아요>를 알린다(앞단이 그 연결로 다음 요청을 보내지 않게). 쉬는 연결은 바로, 답을 마친 연결은 그때그때 닫는다 */
+  SRV_LIVE.forEach(res => { try { if (!res.headersSent) res.setHeader('Connection', 'close'); } catch (e) {} });
+  const idle = () => { try { if (typeof HTTP_SRV.closeIdleConnections === 'function') HTTP_SRV.closeIdleConnections(); } catch (e) {} };
+  idle(); const sw = setInterval(idle, 200); if (sw && sw.unref) sw.unref();
+  const t = setTimeout(bye, Math.max(1000, +process.env.SRV_STOP_MS || 8000)); if (t && t.unref) t.unref();
+}
+try {
+  if (HTTP_SRV && typeof HTTP_SRV.close === 'function') {
+    HTTP_SRV.keepAliveTimeout = 65000; HTTP_SRV.headersTimeout = 66000;
+    HTTP_SRV.prependListener('request', (req, res) => {
+      SRV_LIVE.add(res); res.on('close', () => SRV_LIVE.delete(res));
+      if (SRV_STOPPING) { try { res.setHeader('Connection', 'close'); } catch (e) {} }   // 끄는 중에 온 요청 — 답하고 그 연결은 닫는다
+    });
+    process.on('SIGTERM', () => srvStop('SIGTERM'));
+    process.on('SIGINT', () => srvStop('SIGINT'));
+  }
+} catch (e) { console.error('[stop] 준비 실패', e && e.message); }
