@@ -519,7 +519,7 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-const SRV_REV = '1223d';   // 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리(코트당 6명) 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+const SRV_REV = '1223e';   // 12/23(1223e) 게스트 신청을 닫는 수를 코트당 6 → 8명(EV_PER_FULL · need.full) · 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
 /* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
    /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
 function webFilesCheck() {
@@ -4028,7 +4028,7 @@ app.post('/events/:id/guest-apply', auth, limitWrite, (req, res) => {
     return res.status(409).json({ error: 'already_applied', message: '이미 신청했어요' });
   const n = db.prepare('SELECT COUNT(*) n FROM event_guests WHERE event_id=?').get(eid).n;
   if (n >= cap) return res.status(409).json({ error: 'full', message: '게스트 자리가 다 찼어요' });
-  if (typeof cgLeftOf === 'function' && cgLeftOf(club, ev, n) <= 0) return res.status(409).json({ error: 'full', message: '모임 인원이 다 찼어요' });   // 12/23(1223d) 코트가 다 찼으면(코트당 6명) 게스트 자리가 남아도 안 받는다
+  if (typeof cgLeftOf === 'function' && cgLeftOf(club, ev, n) <= 0) return res.status(409).json({ error: 'full', message: '모임 인원이 다 찼어요' });   // 12/23(1223d) 코트가 다 찼으면(1223e 코트당 8명) 게스트 자리가 남아도 안 받는다
   if (club.guest_min_months) {
     let started = null;
     try { const s = JSON.parse(me.sport_started || '{}'); started = s.tennis || Object.values(s)[0] || null; } catch (e) {}
@@ -25388,7 +25388,7 @@ function cgCapOf(c, e) {
   if (e && e.guest_cap != null && e.guest_cap !== '') return Math.max(0, +e.guest_cap || 0);
   return c && +c.guest_ev === 1 ? 0 : Math.max(0, +(c && c.guest_cap) || 0);
 }
-/* 12/23(1223d) 대표님 <인원 다 찼는데 왜 이렇게 문구가 되어 있죠?> — 남은 게스트 자리를 <게스트 정원 − 신청한 게스트>로만 세서, 정회원만으로 코트가 다 차도(코트당 6명)
+/* 12/23(1223d) 대표님 <인원 다 찼는데 왜 이렇게 문구가 되어 있죠?> — 남은 게스트 자리를 <게스트 정원 − 신청한 게스트>로만 세서, 정회원만으로 코트가 다 차도(1223e 코트당 8명 — EV_PER_FULL)
    오픈매치에 <4자리 남음>이 그대로 보이고 신청도 받아졌다. 게스트 정원과 코트에 남은 자리 가운데 작은 쪽으로 센다(입금 대기 게스트도 자리를 잡고 있다 — n 은 신청한 게스트 모두).
    코트 수를 모르는 모임은 예전처럼 게스트 정원만 본다. 회원이 빠져 자리가 나면 저절로 다시 열린다 */
 function cgLeftOf(c, e, n) {
@@ -25397,7 +25397,7 @@ function cgLeftOf(c, e, n) {
     if (left && e && e.tag !== '교류전') {
       const r = e.courts !== undefined ? e : Object.assign({}, e, db.prepare('SELECT courts, place FROM club_events WHERE id=?').get(e.id) || {});
       const k = evCourts(r);
-      if (k) left = Math.min(left, Math.max(0, k * EV_PER_MAX - goingCount(e.id) - (+n || 0)));
+      if (k) left = Math.min(left, Math.max(0, k * EV_PER_FULL - goingCount(e.id) - (+n || 0)));
     }
   } catch (er) { /* 코트 수를 못 읽으면 게스트 정원만 */ }
   return left;
@@ -25436,6 +25436,9 @@ try { db.exec('ALTER TABLE club_events ADD COLUMN short_n INTEGER'); } catch (e)
 try { db.exec('ALTER TABLE club_events ADD COLUMN short_cnt INTEGER DEFAULT 0'); } catch (e) {}
 try { db.exec('ALTER TABLE event_guests ADD COLUMN showed INTEGER'); } catch (e) {}
 const EV_PER_MIN = 4, EV_PER_MAX = 6, EV_SHORT_MAX = 3;
+/* 12/23(1223e) 대표님 <사실 2코트에 16명까지도 할 수 있어요 — KDK 를 돌린다든지 · 2시간 2코트라도 라운드당 4게임씩 진행하면> → 게스트 신청을 닫는 수는 코트당 8명(2코트 16 · 3코트 24).
+   코트당 4~6명(EV_PER_MIN ~ MAX)은 <N명이 더 필요해요> · <2코트 8~12명>에 쓰는 적정 인원 그대로 */
+const EV_PER_FULL = 8;
 function evCourtsSet(eid, v) { const n = intOrNull(v); db.prepare('UPDATE club_events SET courts=? WHERE id=?').run(n > 0 && n <= 12 ? n : null, eid); }
 function evCourts(e) {
   if (e && +e.courts > 0) return Math.min(12, +e.courts);
@@ -25446,7 +25449,7 @@ function evNeed(e) {
   const c = evCourts(e); if (!c || (e && e.tag === '교류전')) return null;
   const going = goingCount(e.id), gs = db.prepare('SELECT COUNT(*) n FROM event_guests WHERE event_id=? AND NOT (COALESCE(pay_req,0)=1 AND COALESCE(paid,0)=0)').get(e.id).n;
   const min = c * EV_PER_MIN, max = c * EV_PER_MAX, n = going + gs;
-  return { courts: c, min, max, now: n, guests: gs, lack: Math.max(0, min - n), room: Math.max(0, max - n) };
+  return { courts: c, min, max, now: n, guests: gs, lack: Math.max(0, min - n), room: Math.max(0, max - n), full: c * EV_PER_FULL };   // full — 1223e 게스트 신청을 닫는 수(코트당 8명)
 }
 function evShortTick(nowMs) {
   const t = nowMs || now(), kh = new Date(t + 9 * 3600e3).getUTCHours(); if (kh < 9 || kh >= 21) return 0;
