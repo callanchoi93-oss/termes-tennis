@@ -1333,6 +1333,21 @@ async function undoLog(id){
    묶어서 보는 것이 전부다. <몇 명에게 났나>가 <몇 번 났나>보다 먼저다 —
    한 명이 백 번 겪은 것과 백 명이 한 번씩 겪은 것은 전혀 다른 일이다. */
 let ER_DAYS=3;
+/* ── 12/23(1223a) 대표님 <연결이 끊긴 곳이나 오류 부분 개선> — 오류 탭을 알아듣기 쉽게 ──
+   ① 연결 끊김은 주소마다가 아니라 <사건>마다 한 줄(서버가 묶어 준다 · incidents) — 서버를 새로 올린 때 / 앱이 막 깨어났을 때 / 회원 폰 통신
+   ② 서버에 주소가 없던 것(404 · 앱을 서버보다 먼저 올린 사이)은 코드 오류가 아니라 <서버가 예전 판일 때> — 지금 서버를 올린 뒤에도 나면 다시 코드 오류
+   ③ 서버가 예전 판이면(incidents 없음) 예전 모습 그대로 */
+const ER_WHY={deploy:'서버를 새로 올린 때', wake:'앱이 막 깨어났을 때', phone:'회원 폰 통신'};
+const ER_WHY_NT={deploy:'서버를 새로 올리는 몇 초 동안 난 거예요 · 코드도 회원 폰도 문제가 아니에요. 1.3.9 앱부터는 서버가 돌아올 때까지 기다렸다가 스스로 다시 받아요.',
+  wake:'앱을 다시 열자마자, 통신이 아직 안 붙은 때예요 · 1.3.9 앱부터는 스스로 다시 받아요.',
+  phone:'회원 폰의 통신(와이파이 ↔ 데이터 · 신호가 약한 곳)이 잠깐 끊긴 거예요 · 같은 시각에 여러 명이면 그 구장 통신을 의심해 보세요.'};
+const erIsOld=(g,d)=>g.kind==='oldsrv' || (g.kind==='http404' && /^\s*<!DOCTYPE/i.test(String(g.msg||'')) && !!(d&&d.boot_at) && g.last<d.boot_at);
+const erKst=t=>{ const x=new Date(+t+9*36e5), z=n=>String(n).padStart(2,'0'); return `${x.getUTCMonth()+1}/${x.getUTCDate()} ${z(x.getUTCHours())}:${z(x.getUTCMinutes())}`; };
+const erDur=ms=>{ ms=+ms||0; return ms<1500?'':ms<90e3?`${Math.round(ms/1000)}초 동안`:`${Math.round(ms/60000)}분 동안`; };
+const erMsg=g=>g.kind==='oldsrv'?String(g.msg||'').replace(/^서버에 이 주소가 없어요 · /,'')
+  : /^\s*<!DOCTYPE/i.test(String(g.msg||''))?'서버에 이 주소가 없어요(404)':String(g.msg||'');
+const erWho=x=>{ const N=x.names||[]; return N.join(' · ')+(x.people>N.length?` 외 ${x.people-N.length}명`:''); };
+const erIncLine=x=>`${ER_WHY[x.why]||ER_WHY.phone}${x.boot?` · ${erKst(x.boot).split(' ')[1]} 다시 켜짐`:''}${erDur(x.down)?' · '+erDur(x.down):''}`;
 async function drawErrors(){
   const d=await api('/admin/errors?days='+ER_DAYS);
   const when=t=>{ const m=Math.floor((Date.now()-t)/60000);
@@ -1343,15 +1358,35 @@ async function drawErrors(){
   /* 통신 실패(net·timeout)는 코드 문제가 아니다 — 신호가 약한 곳에서 앱을 열면 난다.
      같은 자리에 두면 <3명 이상 0> 인데 진짜 코드 오류가 그 안에 파묻힌다. */
   const isNet = g => g.kind==='net' || g.kind==='timeout' || /^http50[234]$/.test(String(g.kind||''));   // 12/16(1216m) 502 · 503 · 504 = 서버가 응답하지 못함(재시작 · 배포 중) — 연결 끊김으로
-  const code = d.groups.filter(g=>!isNet(g));
+  const old  = d.groups.filter(g=>erIsOld(g,d));
+  const code = d.groups.filter(g=>!isNet(g) && !erIsOld(g,d));
   const net  = d.groups.filter(isNet);
+  const INC  = Array.isArray(d.incidents) ? d.incidents : null;      // 새 서버만 준다
   const many = code.filter(g=>g.people>=3).length;
+  const incSec = INC && INC.length ? `
+    <div class="card"><div class="ct">연결 끊김<span class="tag">${INC.length}번</span></div>
+      ${INC.map(x=>`<div class="rw"><span class="nm">
+        <b>${erKst(x.t0)}<span class="tag${x.people>=3?' o':''}">${x.people}명</span>
+          <span class="tag">요청 ${fmt(x.reqs)}개</span></b>
+        <span>${esc(erIncLine(x))}</span>
+        <span class="rt">${esc(erWho(x))}${(x.builds||[]).length?' · '+esc(x.builds.join(', ')):''}</span>
+        </span></div>`).join('')}</div>` : '';
+  const oldSec = old.length ? `
+    <div class="card"><div class="ct">서버가 예전 판일 때<span class="tag">${old.length}</span></div>
+      ${old.map(g=>`<div class="rw"><span class="nm">
+        <b>${esc(g.path||g.kind)}<span class="tag">${g.people}명</span>
+          <span class="tag">${fmt(g.n)}회</span></b>
+        <span>${esc(g.kind==='oldsrv'?erMsg(g):'서버에 이 주소가 아직 없었어요')}</span>
+        <span class="rt">${esc(g.build||'빌드 모름')} · 마지막 ${when(g.last)}</span>
+        </span></div>`).join('')}
+      <div class="note">앱(웹)을 서버보다 먼저 올린 사이에 나요 · <b>server.js 를 먼저</b> 올리면 안 나요.
+        서버를 올린 뒤에도 나면 코드 오류에 다시 떠요.</div></div>` : '';
   const sec = (title, arr, hot) => arr.length ? `
     <div class="card"><div class="ct">${title}<span class="tag${hot?' o':''}">${arr.length}</span></div>
       ${arr.map(g=>`<div class="rw"><span class="nm">
         <b>${esc(g.path||g.kind)}<span class="tag${g.people>=3?' o':''}">${g.people}명</span>
           <span class="tag">${fmt(g.n)}회</span></b>
-        <span>${esc(String(g.msg||'').slice(0,90))||'-'}</span>
+        <span>${esc(erMsg(g).slice(0,90))||'-'}</span>
         <span class="rt">${esc(g.kind)} · ${esc(g.build||'빌드 모름')} · 마지막 ${when(g.last)}</span>
         </span></div>`).join('')}</div>` : '';
 
@@ -1359,7 +1394,7 @@ async function drawErrors(){
     <div class="more">${days}</div>
     <div class="kpi">
       <div><b class="${code.length?'hot':''}">${fmt(code.length)}</b><span>코드 오류</span></div>
-      <div><b>${fmt(net.length)}</b><span>연결 끊김</span></div>
+      <div><b>${fmt(INC?INC.length:net.length)}</b><span>연결 끊김</span></div>
       <div><b>${fmt(d.total)}</b><span>전체</span></div>
     </div>
     ${many ? `<div class="warn"><b>${many}종류</b>가 여러 사람에게 나고 있어요
@@ -1370,10 +1405,14 @@ async function drawErrors(){
       <div class="note">옛 빌드에만 나면 이미 고쳐진 것이고,
         새 빌드에도 나면 지금 살아 있는 문제예요.</div></div>` : ''}
     ${sec('코드 오류', code, 1)}
-    ${sec('연결 끊김', net, 0)}
+    ${oldSec}
+    ${INC ? incSec : sec('연결 끊김', net, 0)}
     ${!d.groups.length ? `<div class="card"><div class="empty">이 기간에 올라온 오류가 없어요<br>
       <span style="font-size:var(--t0)">조용한 게 좋은 겁니다</span></div></div>` : ''}
-    ${net.length ? `<div class="note">연결 끊김은 <b>코드 문제가 아니에요</b> ·
+    ${INC && INC.length ? `<div class="note">연결 끊김은 <b>코드 문제가 아니에요</b> ·
+      1.3.9 앱부터는 끊겨도 스스로 다시 받아요.
+      <b>서버를 새로 올린 때</b>가 아닌데 같은 시각에 여러 명이면 <b>그 구장 통신</b>을 의심해 보세요.</div>`
+    : net.length ? `<div class="note">연결 끊김은 <b>코드 문제가 아니에요</b> ·
       신호가 약한 곳에서 앱을 열면 납니다.
       자주 나는 시각이 겹치면 <b>그 구장 통신</b>을 의심해 보세요.</div>` : ''}
     ${d.total ? `<div class="note">
@@ -3594,7 +3633,7 @@ async function drawBanners(){
      자리를 안 정해두면 배너를 올려도 앱이 어디에 그려야 할지 모른다.
      legacy 는 slot 이 비었거나 'club' 인 예전 데이터 — 홈·교류전 아래로 흡수한다. */
   const SLOT={
-    home:     {t:'홈 · 내 모임 아래 배너',     d:'12/21(1221e) 홈 <이번 주 내 모임> 바로 아래 짧은 배너 — 여러 장이면 5초마다 넘어가요 · 그림은 1200 × 456(가로 350 : 세로 133) · 왼쪽 아래 점 자리(왼쪽 20 · 아래 14)는 비워 두세요 · 배너가 없으면 앱이 <클럽 만들기> 글 배너를 보여요'},
+    home:     {t:'홈 · 내 모임 아래 배너',     d:'12/21(1221e) 홈 <이번 주 내 모임> 바로 아래 짧은 배너 — 여러 장이면 5초마다 넘어가요 · 그림은 1200 × 456(가로 350 : 세로 133) · 왼쪽 아래 점 자리(왼쪽 20 · 아래 14)는 비워 두세요 · 1.3.9 앱부터 보이고 1.3.8 까지의 앱에는 안 나가요 · 배너가 없으면 앱이 <클럽 만들기> 글 배너를 보여요'},
     club_xc:  {t:'클럽 · 교류전 아래',        d:'교류전 블록과 클럽 찾기 사이'},
     club_new: {t:'클럽 · 새 클럽 만들기 아래', d:'아직 클럽이 없는 사람이 먼저 봐요'},
     bracket:  {t:'대진 도구 · 앱에 안 나와요', d:'12/7 대진 매뉴얼 배너를 앱에서 뺐어요 — 이 자리에 올린 배너는 앱 어디에도 안 나와요'},
@@ -3618,7 +3657,7 @@ async function drawBanners(){
       <div style="display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)">
         <select id="bslot" class="b" style="padding:8px 10px;flex:1 1 180px;min-width:0" onchange="bSlotHint()">
           ${Object.entries(SLOT).filter(([k])=>k!=='bracket').map(([k,v])=>`<option value="${k}">${esc(v.t)}</option>`).join('')}</select>
-        <input id="blink" placeholder="눌렀을 때 갈 주소 (선택)"
+        <datalist id="blinkl"><option value="match" label="오픈매치 탭"><option value="club:new" label="클럽 만들기"><option value="club" label="클럽 탭"><option value="homecourt" label="홈코트 지도"><option value="lounge" label="라운지"><option value="me" label="마이"></datalist><input id="blink" list="blinkl" placeholder="눌렀을 때 갈 곳 (선택 · match · club:new)"
           style="flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
           font-size:var(--t2);font-family:inherit;font-weight:500"></div>
       <div style="display:flex;gap:var(--s2);margin-top:var(--s2)">
@@ -3626,7 +3665,7 @@ async function drawBanners(){
           onchange="bPreview(this)">
         <button class="b on" onclick="upBanner()">올리기</button></div>
       <img id="bprev" alt="" style="display:none;width:100%;max-width:360px;margin-top:var(--s2);
-        border-radius:12px;aspect-ratio:1/1;object-fit:cover;background:#f4f1ea">
+        border-radius:12px;aspect-ratio:1200/456;object-fit:cover;background:#f4f1ea">
       <div class="note" id="bhint">${esc(SLOT.home.d)} · 3MB 까지</div></div>
 
     ${groups.map(([k,list])=>`
@@ -4367,14 +4406,19 @@ drawErrors=(function(o){ return async function(){
   if(!wide()) return o();
   const d=await api('/admin/errors?days='+ER_DAYS); ER_DATA=d;
   const isNet=g=>g.kind==='net'||g.kind==='timeout'||/^http50[234]$/.test(String(g.kind||''));   // 12/16(1216m) 502 · 503 · 504 는 연결 끊김 쪽
-  const code=d.groups.filter(g=>!isNet(g)), net=d.groups.filter(isNet), many=code.filter(g=>g.people>=3).length;
+  const old=d.groups.filter(g=>erIsOld(g,d)), code=d.groups.filter(g=>!isNet(g)&&!erIsOld(g,d)), net=d.groups.filter(isNet), many=code.filter(g=>g.people>=3).length;
+  const INC=Array.isArray(d.incidents)?d.incidents:null, netN=INC?INC.length:net.reduce((a,g)=>a+g.n,0);   // 12/23(1223a) 연결 끊김은 사건으로(새 서버)
+  if(ER_KIND==='old'&&!old.length) ER_KIND='code';
   const ppl=new Set(); let people=0; d.groups.forEach(g=>{ people+=g.people; });
-  const list=ER_KIND==='net'?net:code;
+  const list=ER_KIND==='net'?net:ER_KIND==='old'?old:code, incMode=ER_KIND==='net'&&!!INC;
+  const incRows=!incMode?'':INC.map((x,i)=>`<tr class="ck${ER_INC===i?' sel':''}" data-i="${i}" onclick="erInc(${i})">
+      <td style="white-space:nowrap"><b>${erKst(x.t0)}</b></td><td><div class="t"><b>${ER_WHY[x.why]||ER_WHY.phone}</b><span>${esc(erWho(x))}</span></div></td>
+      <td class="n">${x.people>=3?`<b style="color:var(--red2)">${x.people}명</b>`:`<i class="bd2 n">${x.people}명</i>`}</td><td class="n">${fmt(x.reqs)}개</td><td style="white-space:nowrap">${erDur(x.down).replace(' 동안','')||'-'}</td><td>${esc((x.builds||[])[0]||'모름')}</td></tr>`).join('');
   const when=t=>ago(t).txt;
   const st=g=>g.resolved_at&&g.resolved_at>=g.last?'<i class="bd2 g">해결함</i>':g.resolved_at?'<i class="bd2 r">다시 남</i>':g.only_old?'<i class="bd2 n">옛 빌드만</i>':g.fresh?'<i class="bd2 r">새로 남</i>':'';
   const pc=g=>g.people>=3?`<b style="color:var(--red2)">${g.people}명</b>`:`<i class="bd2 n">${g.people}명</i>`;
   const rows=list.map(g=>`<tr class="ck${ER_SEL===g.sig?' sel':''}" data-s="${esc(g.sig)}" onclick="erOpen(this.dataset.s)">
-      <td><div class="t"><b>${esc(g.path||g.kind)}</b><span>${esc(String(g.msg||'').slice(0,70))||'-'}</span></div></td>
+      <td><div class="t"><b>${esc(g.path||g.kind)}</b><span>${esc(erMsg(g).slice(0,70))||'-'}</span></div></td>
       <td class="n">${pc(g)}</td><td class="n">${fmt(g.n)}회</td><td>${esc(g.build||'모름')}</td><td style="white-space:nowrap">${when(g.last)}</td><td>${st(g)}</td></tr>`).join('');
   /* 날마다 — 14일 쌓은 막대(코드 오류 · 연결 끊김), 새 빌드 처음 본 날부터 주황 */
   const today=Math.floor((Date.now()+9*36e5)/864e5), DD={}; (d.daily||[]).forEach(x=>{ DD[x.d]=x; });
@@ -4391,22 +4435,42 @@ drawErrors=(function(o){ return async function(){
   $('app').innerHTML=shell(`${kp2([
       {l:'코드 오류', v:`${fmt(code.length)}종류`, s:`${fmt(code.reduce((a,g)=>a+g.n,0))}회`},
       {l:'여러 사람에게', v:fmt(many), s:'3명 이상'},
-      {l:'연결 끊김', v:fmt(net.reduce((a,g)=>a+g.n,0)), s:'구장 통신'},
+      INC?{l:'연결 끊김', v:`${fmt(INC.length)}번`, s:`서버 올린 때 ${INC.filter(x=>x.why==='deploy').length}번`}:{l:'연결 끊김', v:fmt(net.reduce((a,g)=>a+g.n,0)), s:'구장 통신'},
       {l:'겪은 회원', v:`${fmt(people)}명`, s:`${ER_DAYS}일 동안`}])}
     <div class="pg2"><div>
       ${many?`<div class="wb2 y">⚠ <b>${many}종류가 여러 사람에게 나고 있어요</b><span>한 명만 겪는 건 환경 문제지만 이건 코드 문제예요</span></div>`:''}
       <div class="c2 tbw"><div class="tbtop" style="display:flex;align-items:center;gap:10px">
-        <div class="seg2"><a class="${ER_KIND==='code'?'on':''}" onclick="ER_KIND='code';render()">코드 오류 <i>${code.length}</i></a><a class="${ER_KIND==='net'?'on':''}" onclick="ER_KIND='net';render()">연결 끊김 <i>${net.reduce((a,g)=>a+g.n,0)}</i></a></div>
+        <div class="seg2"><a class="${ER_KIND==='code'?'on':''}" onclick="ER_KIND='code';render()">코드 오류 <i>${code.length}</i></a><a class="${ER_KIND==='net'?'on':''}" onclick="ER_KIND='net';render()">연결 끊김 <i>${netN}</i></a>${old.length?`<a class="${ER_KIND==='old'?'on':''}" onclick="ER_KIND='old';render()">서버 예전 판 <i>${old.length}</i></a>`:''}</div>
         <span style="flex:1"></span><div class="seg2">${[1,3,7,30].map(x=>`<a class="${ER_DAYS===x?'on':''}" onclick="ER_DAYS=${x};render()">${x}일</a>`).join('')}</div></div>
-        ${list.length?`<table class="tb2"><thead><tr><th>오류</th><th class="n">겪은 사람</th><th class="n">횟수</th><th>빌드</th><th>마지막</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table>`
+        ${incMode&&INC.length?`<table class="tb2"><thead><tr><th>때</th><th>까닭</th><th class="n">겪은 사람</th><th class="n">못 받은 요청</th><th>끊긴 동안</th><th>빌드</th></tr></thead><tbody>${incRows}</tbody></table>`
+          :!incMode&&list.length?`<table class="tb2"><thead><tr><th>오류</th><th class="n">겪은 사람</th><th class="n">횟수</th><th>빌드</th><th>마지막</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table>`
           :`<div class="tbft" style="justify-content:center;padding:40px">이 기간에 올라온 ${ER_KIND==='net'?'연결 끊김':'코드 오류'}가 없어요 · 조용한 게 좋은 겁니다</div>`}
-        <div class="tbft"><span>${ER_KIND==='net'?'연결 끊김은 코드 문제가 아니에요 · 같은 시각에 몰리면 그 구장 통신을 의심해 보세요':'사람 수가 많은 순 · 같은 오류는 한 줄로 묶어요'}</span><span style="flex:1"></span>${d.total?`<button class="b2 sm" onclick="clearErrors()">30일 지난 기록 지우기</button>`:''}</div></div>
+        <div class="tbft"><span>${incMode?'연결 끊김은 코드 문제가 아니에요 · 서버를 올린 때가 아닌데 같은 시각에 여러 명이면 그 구장 통신을 의심해 보세요':ER_KIND==='net'?'연결 끊김은 코드 문제가 아니에요 · 같은 시각에 몰리면 그 구장 통신을 의심해 보세요':ER_KIND==='old'?'앱(웹)을 서버보다 먼저 올린 사이에 나요 · server.js 를 먼저 올리면 안 나요':'사람 수가 많은 순 · 같은 오류는 한 줄로 묶어요'}</span><span style="flex:1"></span>${d.total?`<button class="b2 sm" onclick="clearErrors()">30일 지난 기록 지우기</button>`:''}</div></div>
       <div class="c2" style="margin-top:18px"><div class="c2h"><b>날마다</b><span class="r"><span style="color:var(--ink3)">●</span> 코드 오류 &nbsp;<span style="color:#dcd7cd">●</span> 연결 끊김</span></div>${chart}
         ${L?`<div class="nt">${esc(String(L.b).replace(/\s*\(.*\)/,''))} 을 처음 본 날부터 주황이에요 · 주황이 늘면 새 빌드에서 생긴 문제예요.</div>`:''}</div>
     </div><div id="epn">${paneEmpty('오류 줄을 누르면 누가 겪었는지 나와요')}</div></div>`);
-  const sel=d.groups.find(g=>g.sig===ER_SEL)||list[0];
+  if(incMode){ if(INC.length) erInc(Math.min(ER_INC==null?0:ER_INC, INC.length-1)); return; }
+  const sel=list.find(g=>g.sig===ER_SEL)||list[0];
   if(sel) erOpen(sel.sig);
 }; })(drawErrors);
+/* 12/23(1223a) 연결 끊김 사건 하나 — 까닭 · 누가 · 어느 주소 */
+let ER_INC=null;
+function erInc(i){
+  const x=(ER_DATA&&ER_DATA.incidents||[])[i]; if(!x||!$('epn')) return;
+  ER_INC=i; document.querySelectorAll('tr.ck[data-i]').forEach(tr=>tr.classList.toggle('sel', +tr.dataset.i===i));
+  PANE_CLOSE=()=>{ ER_INC=null; document.querySelectorAll('tr.ck.sel').forEach(tr=>tr.classList.remove('sel')); $('epn').innerHTML=paneEmpty('줄을 누르면 누가 겪었는지 나와요'); };
+  const why=ER_WHY[x.why]?x.why:'phone';
+  $('epn').innerHTML=pane('연결 끊김 자세히', `<div style="font-size:13px;color:var(--mut)">${erKst(x.t0)}${x.t1-x.t0>60e3?' ~ '+erKst(x.t1).split(' ')[1]:''}</div>
+    <b style="display:block;font-size:17px;font-weight:800;line-height:1.45;margin-top:4px">${ER_WHY[why]}</b>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px"><i class="bd2 o">${x.people}명 · 요청 ${fmt(x.reqs)}개</i>${erDur(x.down)?`<i class="bd2 n">${erDur(x.down)}</i>`:''}${x.boot?`<i class="bd2 n">서버 ${erKst(x.boot).split(' ')[1]} 다시 켜짐</i>`:''}</div>
+    <div class="nt">${ER_WHY_NT[why]}</div>
+    <div class="sh" style="margin-top:18px">겪은 회원 ${x.people}명</div>
+    ${(x.names||[]).map(n=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln3)"><span class="av2">${esc(String(n||'?')[0])}</span><b style="font-size:15px">${esc(n)}</b></div>`).join('')}
+    ${x.people>(x.names||[]).length?`<div class="nt">외 ${x.people-(x.names||[]).length}명</div>`:''}
+    <div class="sh" style="margin-top:18px">못 받은 주소</div>
+    ${(x.paths||[]).map(q=>`<div style="padding:7px 0;border-bottom:1px solid var(--ln3);font-size:14px;word-break:break-all">${esc(q)}</div>`).join('')||'<div class="nt">주소를 모르는 기록이에요</div>'}
+    <div class="sh" style="margin-top:18px">어느 빌드에서</div><div style="font-size:14px;padding-top:6px">${esc((x.builds||[]).join(' · ')||'모름')}</div>`);
+}
 async function erOpen(sig){
   const g=(ER_DATA&&ER_DATA.groups||[]).find(x=>x.sig===sig); if(!g||!$('epn')) return;
   if(ER_SEL!==sig) ER_PPL=null; ER_SEL=sig;
@@ -5160,9 +5224,11 @@ async function vnAdd2(){ const nm=prompt('새 구장 이름'); if(!nm||!nm.trim(
 
 /* ── 배너 (시안 s19) ── 자리마다 · 끌어서 순서 · 켜고 끄기 · 예약됨 · 오른쪽 배너 고치기(자리 · 링크 · 기간 · 켜기 · 그림 바꾸기) ── */
 let BN_SEL=null, BN_NEW=null, BN_IMG=null, BN_DRAG=null;
-const BN_SLOT={ home:{t:'홈 · 내 모임 아래 배너',d:'홈 <이번 주 내 모임> 바로 아래 짧은 배너(12/21 1221e) · 5초마다 넘어가요 · 1200 × 456(350 : 133) · 왼쪽 아래 점 자리는 비워 두세요 · 없으면 앱이 <클럽 만들기> 글 배너',w:'앱 홈'}, club_xc:{t:'클럽 · 교류전 아래',d:'교류전 블록과 클럽 찾기 사이',w:'클럽 탭'},
+const BN_SLOT={ home:{t:'홈 · 내 모임 아래 배너',d:'홈 <이번 주 내 모임> 바로 아래 짧은 배너(12/21 1221e) · 5초마다 넘어가요 · 1200 × 456(350 : 133) · 왼쪽 아래 점 자리는 비워 두세요 · 이 짧은 배너는 1.3.9 앱부터 보이고 1.3.8 까지의 앱에는 안 나가요(12/22 1222d) · 없으면 앱이 <클럽 만들기> 글 배너',w:'앱 홈'}, club_xc:{t:'클럽 · 교류전 아래',d:'교류전 블록과 클럽 찾기 사이',w:'클럽 탭'},
   club_new:{t:'클럽 · 새 클럽 만들기 아래',d:'아직 클럽이 없는 사람이 먼저 봐요',w:'클럽 탭'}, bracket:{t:'대진 도구 · 앱에 안 나와요',d:'12/7 대진 매뉴얼 배너를 앱에서 뺐어요 — 이 자리에 올린 배너는 앱 어디에도 안 나와요',w:'대진 도구'}, match:{t:'오픈매치 · 상단',d:'오픈매치 탭 맨 위',w:'오픈매치 탭'}, notif:{t:'알림 · 목록 사이',d:'알림 화면 맨 위 묶음(오늘 · 이번 주 …) 바로 아래 · 홈 배너와 따로예요 · 여러 장이면 옆으로 넘겨요',w:'알림 화면'} };
 const bnSlotOf=b=>BN_SLOT[b.slot]?b.slot:(b.slot==='club'?'club_xc':(!b.slot?'home':'home'));
+/* 12/22(1222d) 홈 자리 — 짧은 배너(wide 1)는 1.3.9 부터의 홈에만, 큰 그림(wide 0)은 1.3.8 까지의 홈에(새 홈에는 짧은 배너가 하나도 없을 때만) */
+const bnVer=b=>bnSlotOf(b)!=='home'||b.wide==null?'':b.wide?'1.3.9 앱부터 보여요':'1.3.8 까지의 앱에 보여요';
 const bnD=t=>{ if(!t) return ''; const d=new Date(+t); return `${d.getMonth()+1}/${d.getDate()}`; };
 const bnYMD=t=>{ if(!t) return ''; const d=new Date(+t), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
 drawBanners=(function(o){ return async function(){
@@ -5174,7 +5240,7 @@ drawBanners=(function(o){ return async function(){
   const row=(b,k)=>{ const sch=b.starts_at&&b.starts_at>now, end=b.ends_at&&b.ends_at<=now;
     return `<div class="bnr${BN_SEL===b.id?' sel':''}" draggable="true" data-b="${b.id}" data-s="${k}" ondragstart="bnDrag(event)" ondragover="bnOver(event)" ondragleave="this.classList.remove('over')" ondrop="bnDrop(event)" ondragend="this.classList.remove('drag')">
       <span class="hd2" title="끌어서 순서">⋮⋮</span><img src="${esc(b.image||'')}" alt="" onclick="bnOpen(${b.id})">
-      <div class="t" onclick="bnOpen(${b.id})"><b>${esc(b.title||`배너 #${b.id}`)}</b><span>${esc(b.link||'링크 없음')}${b.starts_at||b.ends_at?` · ${bnD(b.starts_at)||'지금'} – ${bnD(b.ends_at)||'계속'}`:' · 계속'}</span></div>
+      <div class="t" onclick="bnOpen(${b.id})"><b>${esc(b.title||`배너 #${b.id}`)}</b><span>${esc(b.link||'링크 없음')}${b.starts_at||b.ends_at?` · ${bnD(b.starts_at)||'지금'} – ${bnD(b.ends_at)||'계속'}`:' · 계속'}${bnVer(b)?` · ${bnVer(b)}`:''}</span></div>
       ${sch?'<i class="bd2 b">예약됨</i>':end?'<i class="bd2 n">기간 끝남</i>':''}
       <button class="tg2${b.enabled&&!end?' on':''}" aria-label="켜고 끄기" onclick="bnToggle(${b.id},${b.enabled?0:1})"></button></div>`; };
   $('app').innerHTML=shell(`<div class="pg2"><div class="c2"><div class="c2h"><b>자리마다</b><span class="r"><button class="b2 k sm" onclick="bnNew('home')">＋ 배너 올리기</button></span></div>
@@ -5206,8 +5272,8 @@ function bnLpHTML(b){
       <label class="fl2">앱에서 보이는 모습 <span style="font-weight:400;color:var(--mut)">(절반 크기 · 안에서 밀어 보세요)</span></label>${pv}
       <label class="fl2">글 (사진 아래 · 유의사항 같은 것 · 비워도 돼요)</label><textarea class="in2" rows="5" maxlength="4000" placeholder="[이벤트 유의사항]&#10;· …" oninput="BN_LP.body=this.value">${esc(L.body)}</textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="fl2">아래 단추 글 (비우면 없음)</label><input class="in2" maxlength="20" value="${esc(L.cta)}" placeholder="예) 클럽 탭에서 시작하기" oninput="BN_LP.cta=this.value"></div>
-        <div><label class="fl2">단추 누르면 갈 곳</label><input class="in2" list="bnlpl" value="${esc(L.cta_link)}" placeholder="club · homecourt · https://…" oninput="BN_LP.cta_link=this.value"><datalist id="bnlpl"><option value="club" label="클럽 탭"><option value="homecourt" label="홈코트 지도"><option value="match" label="매치 탭"><option value="lounge" label="라운지"><option value="me" label="마이"><option value="home" label="홈"></datalist></div></div>
-      <div class="nt" style="margin-top:8px">갈 곳 — club 클럽 탭 · homecourt 홈코트 지도(클럽이 없으면 클럽 탭) · match 매치 · lounge 라운지 · me 마이 · home 홈 · https:// 바깥 주소</div>
+        <div><label class="fl2">단추 누르면 갈 곳</label><input class="in2" list="bnlpl" value="${esc(L.cta_link)}" placeholder="match · club:new · https://…" oninput="BN_LP.cta_link=this.value"><datalist id="bnlpl"><option value="match" label="오픈매치 탭"><option value="club:new" label="클럽 만들기"><option value="club" label="클럽 탭"><option value="homecourt" label="홈코트 지도"><option value="lounge" label="라운지"><option value="me" label="마이"><option value="home" label="홈"></datalist></div></div>
+      <div class="nt" style="margin-top:8px">갈 곳 — match 오픈매치 탭 · club:new 클럽 만들기 · club 클럽 탭 · homecourt 홈코트 지도(클럽이 없으면 클럽 탭) · lounge 라운지 · me 마이 · home 홈 · https:// 바깥 주소</div>
       <div class="nt" style="margin-top:6px">앱에서 ‹ · 밀어서 뒤로 · 공유 단추가 있어요. 공유하면 ${esc(location.origin)}/e/${b.id||'번호'} 주소가 가요(저장한 뒤 생겨요) · 카톡 미리보기 그림은 배너 그림이에요.</div></div>`;
 }
 function bnLpRe(){ const keep={t:$('bnt').value,s:$('bns').value,l:$('bnl').value,a:$('bna').value,b:$('bnb').value,e:$('bne').classList.contains('on')};
@@ -5288,11 +5354,11 @@ function bnPane(){
   const k=bnSlotOf(b), img=BN_IMG||b.image||'';
   el.innerHTML=pane(BN_NEW?'새 배너':'배너 고치기', `<div style="font-size:13px;color:var(--mut);margin-bottom:8px">${BN_SLOT[k].w}에서 이 크기로 보여요 · 1200 × 456</div>
       ${img?`<img id="bnpv" src="${esc(img)}" alt="" style="width:100%;aspect-ratio:1200/456;object-fit:cover;border-radius:16px;background:#f4f1ea;display:block">`
-        :`<label style="display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1200/456;border:1.5px dashed #d6d1c7;border-radius:16px;color:var(--mut);cursor:pointer">그림 고르기 · ${k==='home'?'1170 × 1050':'1200 × 456'} PNG · JPG<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="bnPick(this)"></label>`}
+        :`<label style="display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1200/456;border:1.5px dashed #d6d1c7;border-radius:16px;color:var(--mut);cursor:pointer">그림 고르기 · 1200 × 456 PNG · JPG<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="bnPick(this)"></label>`}
       <label class="fl2">제목 (관리 화면에서만 보여요)</label><input id="bnt" class="in2" maxlength="60" value="${esc(b.title||'')}" placeholder="예) 제1회 맞수 컨퍼런스 리그">
       <label class="fl2">자리</label><select id="bns" class="in2">${Object.entries(BN_SLOT).filter(([s])=>s!=='bracket'||s===k).map(([s,v])=>`<option value="${s}" ${s===k?'selected':''}>${v.t}</option>`).join('')}</select>
       ${bnLpHTML(b)}
-      <div id="bnlw"${bnLpInit(b).on?' style="display:none"':''}><label class="fl2">누르면 갈 곳</label><input id="bnl" class="in2" list="bnll" value="${esc(b.link||'')}" placeholder="비우면 눌러도 아무 데도 안 가요"><datalist id="bnll"><option value="club" label="클럽 탭"><option value="homecourt" label="홈코트 지도"><option value="match" label="매치 탭"><option value="lounge" label="라운지"><option value="me" label="마이"><option value="/?cup=1"></datalist></div>
+      <div id="bnlw"${bnLpInit(b).on?' style="display:none"':''}><label class="fl2">누르면 갈 곳</label><input id="bnl" class="in2" list="bnll" value="${esc(b.link||'')}" placeholder="비우면 눌러도 아무 데도 안 가요"><datalist id="bnll"><option value="match" label="오픈매치 탭"><option value="club:new" label="클럽 만들기"><option value="club" label="클럽 탭"><option value="homecourt" label="홈코트 지도"><option value="lounge" label="라운지"><option value="me" label="마이"><option value="/?cup=1"></datalist><div class="nt" style="margin-top:6px">match 오픈매치 탭 · club:new 클럽 만들기 · club 클럽 탭 · homecourt 홈코트 지도 · lounge 라운지 · me 마이 · https:// 바깥 주소</div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="fl2">보이기 시작</label><input id="bna" type="date" class="in2" value="${bnYMD(b.starts_at)}"></div><div><label class="fl2">내리기</label><input id="bnb" type="date" class="in2" value="${bnYMD(b.ends_at)}"></div></div>
       <div style="display:flex;align-items:center;gap:12px;background:#f6f5f1;border-radius:14px;padding:14px 16px;margin-top:14px"><button id="bne" class="tg2${b.enabled?' on':''}" onclick="this.classList.toggle('on')"></button>
         <div><b style="display:block;font-size:14.5px">지금 보이는 중</b><span style="font-size:12.5px;color:var(--mut)">끄면 지우지 않고 내려요 · 기간이 끝나면 저절로 꺼져요</span></div></div>
