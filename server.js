@@ -519,7 +519,7 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-const SRV_REV = '1223e';   // 12/23(1223e) 게스트 신청을 닫는 수를 코트당 6 → 8명(EV_PER_FULL · need.full) · 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+const SRV_REV = '1224c';   // 12/23(1223e) 게스트 신청을 닫는 수를 코트당 6 → 8명(EV_PER_FULL · need.full) · 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
 /* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
    /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
 function webFilesCheck() {
@@ -676,6 +676,8 @@ app.get('/config', (_, res) => {
     // APPLE_CLIENT_ID 는 "웹ServicesID,iOS번들ID" 형태 — 웹에는 첫 값만 내려준다
     apple_client_id: (process.env.APPLE_CLIENT_ID || '').split(',')[0].trim(),
     support_email: process.env.SUPPORT_EMAIL || OP_DEFAULT.email,
+    /* 12/24(1224b) 아래 탭 줄 리퀴드 글래스 — 기본 켜짐. 기기에서 문제가 보이면 NAV_GLASS=0 으로 앱 업데이트 없이 끈다(예전 흐린 유리로) */
+    nav_glass: !/^(0|off|false|no)$/i.test(String(process.env.NAV_GLASS || '').trim()),
     ops_auto_premium: process.env.OPS_AUTO_PREMIUM === '1',  // 11/13 — 1 이면 정기 모임 자동 만들기 · 참석 독려가 프리미엄 클럽 전용(기본 꺼짐 = 모든 클럽)
     /* 12/02(1202e) 카톡방에 참석 돌리기 — 1 이면 카톡 카드 단추에서 앱 실행 값을 빼고 웹 주소(/ev/:id)만 쓴다(기본 꺼짐 = 앱이 있으면 앱으로).
        카카오 개발자 콘솔에 iOS · Android 플랫폼(번들 ID · 앱스토어 ID · 패키지 · 마켓 URL)을 넣기 전이라면 켜 둔다 */
@@ -14924,6 +14926,7 @@ function evDayOf(raw, today) {
   if (!m) return null;
   let y = today.getFullYear();
   if (+m[1] - 1 > today.getMonth() + 6) y--;
+  else if (+m[1] - 1 < today.getMonth() - 6) y++;                 // 12/24(1224a) 12월에 보는 1월 모임은 내년(앱 mdDate 와 같게)
   return new Date(y, +m[1] - 1, +m[2]);
 }
 /* 그 모임 대진에서 점수가 빈 경기 수 — 대진이 없으면 null */
@@ -16828,7 +16831,8 @@ app.get('/venues/search', optAuth, (req, res) => {
   const hay = `REPLACE(v.name||' '||COALESCE(v.sido,'')||' '||COALESCE(v.sigungu,'')||' '||COALESCE(v.addr,''),' ','')`;
   const where = ['v.active=1'].concat(toks.map(() => `${hay} LIKE ?`));
   if (repOnly) where.push('v.id IN (SELECT venue_id FROM venue_clubs)');
-  const rows = db.prepare(`SELECT v.id, v.name, v.sido, v.sigungu, v.addr, v.lat, v.lng, v.kind,
+  /* 12/24(1224c) 지도 찾기 칸 — 실내외(indoor)도 같이(찾은 코트 줄에 <공공 · 실외>) */
+  const rows = db.prepare(`SELECT v.id, v.name, v.sido, v.sigungu, v.addr, v.lat, v.lng, v.kind, v.indoor,
       (SELECT COUNT(*) FROM venue_clubs vc WHERE vc.venue_id=v.id) AS clubs
     FROM venues v WHERE ${where.join(' AND ')}
     ORDER BY clubs DESC, (v.name LIKE ?) DESC, v.name LIMIT 40`)
