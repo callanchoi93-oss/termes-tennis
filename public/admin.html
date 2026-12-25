@@ -4541,7 +4541,7 @@ function rpOpen(k){
       ${kv('지난 신고', A.prev&&A.prev.length?`${A.prev.length}번 · ${A.prev.slice(0,2).map(p=>`${p.resolved_at?ymd(p.resolved_at)+' ':''}${esc(p.reason||'')} · ${esc(RP_ACT[p.action]||p.action||'처리')}`).join(' / ')}`:'없음')}
       ${kv('가입', `${A.created_at?new Date(A.created_at).toLocaleDateString('ko-KR',{year:'numeric',month:'long'}):'—'}${A.club?' · '+esc(A.club):''}${A.suspended?' · <span style="color:var(--red2)">정지됨</span>':''}`)}`:''}
     <label class="fl2" style="margin-top:18px">처리 메모 · 작업 기록에 같이 남아요</label><input id="rpm" class="in2" placeholder="예) 장터 규칙 2번 · 바깥 거래 링크">`,
-    `${t.kind==='글'?`<button class="b2 k" onclick="rpDo('hide')">숨기기</button>`:''}<button class="b2" onclick="rpDo('dismiss')">반려</button><span class="sp"></span>
+    `${t.kind==='글'||t.kind==='코트 후기'?`<button class="b2 k" onclick="rpDo('hide')">숨기기</button>`:''}<button class="b2" onclick="rpDo('dismiss')">반려</button><span class="sp"></span>
      ${t.user_id?`<button class="b2 rd" onclick="rpDo('suspend')">쓴 사람 정지</button>`:''}`);
 }
 async function rpDo(action){
