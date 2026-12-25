@@ -519,7 +519,7 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-const SRV_REV = '1224c';   // 12/23(1223e) 게스트 신청을 닫는 수를 코트당 6 → 8명(EV_PER_FULL · need.full) · 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+const SRV_REV = '1225a';   // 12/23(1223e) 게스트 신청을 닫는 수를 코트당 6 → 8명(EV_PER_FULL · need.full) · 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
 /* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
    /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
 function webFilesCheck() {
@@ -8126,6 +8126,12 @@ app.post('/report', auth, (req, res) => {
   const target_id = intOrNull(b.target_id);
   let reason = String(b.reason || '').slice(0, 200);
   if (!target_type || !target_id) return res.status(400).json({ error: 'bad_target' });
+  if (target_type === 'vreview') {                                                 // 12/24(1224e) 코트 후기
+    const rv = db.prepare('SELECT user_id FROM venue_reviews WHERE id=?').get(target_id);
+    if (!rv) return res.status(404).json({ error: 'no_target' });
+    if (rv.user_id === req.uid) return res.status(400).json({ error: 'own' });
+    if (db.prepare("SELECT 1 FROM reports WHERE target_type='vreview' AND target_id=? AND reporter_id=?").get(target_id, req.uid)) return res.json({ ok: true, already: true });
+  }
   /* 1:1 대화 신고는 운영자가 판단할 근거가 필요하다 — 최근 대화 20줄을 신고와 함께 남긴다.
      대화는 신고한 사람과 상대 둘 사이의 것만 담는다. */
   if (target_type === 'dm') {
@@ -8144,6 +8150,10 @@ app.post('/report', auth, (req, res) => {
   if (target_type === 'post') {
     const cnt = db.prepare("SELECT COUNT(*) n FROM reports WHERE target_type='post' AND target_id=?").get(target_id).n;
     if (cnt >= 3) db.prepare('UPDATE posts SET hidden=1 WHERE id=?').run(target_id);
+  }
+  if (target_type === 'vreview') {
+    const cnt = db.prepare("SELECT COUNT(DISTINCT reporter_id) n FROM reports WHERE target_type='vreview' AND target_id=?").get(target_id).n;
+    if (cnt >= VR_HIDE_AT) db.prepare('UPDATE venue_reviews SET hidden=1 WHERE id=?').run(target_id);
   }
   res.json({ ok: true });
 });
@@ -8380,11 +8390,13 @@ function apnsSend(token, msg, hostIdx) {
     try { client = http2.connect(host); } catch { return resolve({ ok: false }); }
     const body = Buffer.from(JSON.stringify({
       aps: {
-        alert: { title: msg.title || '맞수', body: msg.body || '' },
+        alert: { title: msg.title || '맞수', subtitle: msg.subtitle || undefined, body: msg.body || '' },
         sound: 'default', badge: msg.badge || undefined,
         'thread-id': msg.thread || undefined,        // 같은 클럽 알림끼리 묶인다
+        category: msg.category || undefined,         // 12/24(1224g) 알림에서 바로 답장 — 이 값이 있는 알림에만 <답장>이 붙는다
       },
       url: msg.url || '/',
+      rt: msg.rt || undefined,                       // 답장할 때 폰이 서버에 내는 표(아래 <알림에서 바로 답장>)
     }));
     const req = client.request({
       ':method': 'POST', ':path': '/3/device/' + token,
@@ -8514,7 +8526,7 @@ async function sendPush(userId, msg, opts) {
   /* iOS 는 APNs 로 — 예전에는 이 갈래가 없어 폰 알림이 하나도 안 갔다 */
   if (apnsReady()) {
     rows.filter(r => r.platform === 'ios').forEach(({ token }) => {
-      apnsSend(token, out).then(r => {
+      apnsSend(token, prPush(userId, token, out)).then(r => {
         /* Unregistered = 앱을 지웠거나 토큰이 만료됐다 — 표에서 지운다.
            BadDeviceToken 으로는 더 이상 지우지 않는다: 위에서 양쪽 서버를 다 시도하므로
            여기 도달했다면 <정말 죽은 토큰>과 <아직 설정이 덜 된 상태>를 구분할 수 없다.
@@ -12520,7 +12532,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS dm_free_starts (
 );
 CREATE INDEX IF NOT EXISTS ix_dm_free ON dm_free_starts(user_id, day);`);
 
-app.post('/dm', auth, (req, res) => {
+app.post('/dm', auth, dmPost);
+function dmPost(req, res) {
   const to = intOrNull(req.body && req.body.to);
   const body = String((req.body && req.body.body) || '').trim().slice(0, 500);
   if (!to || to === req.uid) return res.status(400).json({ error: 'bad_target' });
@@ -12584,9 +12597,13 @@ app.post('/dm', auth, (req, res) => {
   }
   const r = db.prepare('INSERT INTO dms (from_id,to_id,body,img,created_at) VALUES (?,?,?,?,?)').run(req.uid, to, body, img, now());
   dmTyping.delete(req.uid + '>' + to);                     // 12/10(1209o) 보냈으면 <입력 중>은 끝
-  sendPush(to, { icon: '💬', title: '쪽지가 도착했어요', body: body ? body.slice(0, 40) : '사진을 보냈어요' });
+  /* 12/24(1224g) 알림에서 답장한 것이면 그 알림의 말까지는 읽은 것으로 */
+  if (req.prUpto) db.prepare('UPDATE dms SET read=1 WHERE from_id=? AND to_id=? AND id<=? AND read=0').run(to, req.uid, req.prUpto);
+  /* 12/24(1224g) 아이폰 알림에는 보낸 사람 이름(둘째 줄)과 답장 표를 함께 — 누구에게 답하는지 알아야 한다 */
+  sendPush(to, { icon: '💬', title: '쪽지가 도착했어요', body: body ? body.slice(0, 40) : '사진을 보냈어요',
+    subtitle: String((getUser(req.uid) || {}).name || '').slice(0, 30) || undefined, reply: { k: 'd', t: req.uid, m: rid(r) } });
   res.json({ ok: true, id: rid(r), img, charged: (isNew && !freeUsed) ? DM_COST : 0, cash: getUser(req.uid).cash });
-});
+}
 
 // ══════════════════════════════════════════════════════════════
 //  클럽 단체 채팅 — 회원 전용. 폴링(GET ?since=) 방식.
@@ -12622,7 +12639,8 @@ app.get('/clubs/:id/chat', auth, (req, res) => {
     unread: Math.max(0, total - readersUpTo.get(cid, r.id).n) })));
 });
 
-app.post('/clubs/:id/chat', auth, limitWrite, (req, res) => {
+app.post('/clubs/:id/chat', auth, limitWrite, chatPost);
+function chatPost(req, res) {
   const cid = +req.params.id;
   if (!isMember(cid, req.uid)) return res.status(403).json({ error: 'member_only' });
   const body = String((req.body || {}).body || '').trim().slice(0, 500);
@@ -12630,7 +12648,9 @@ app.post('/clubs/:id/chat', auth, limitWrite, (req, res) => {
   const prevMax = (db.prepare('SELECT MAX(id) m FROM club_chat WHERE club_id=?').get(cid).m) || 0;
   const r = db.prepare('INSERT INTO club_chat (club_id,user_id,body,created_at) VALUES (?,?,?,?)')
     .run(cid, req.uid, body, now());
-  setChatRead.run(cid, req.uid, rid(r), now());          // 보낸 사람은 당연히 읽음
+  /* 12/24(1224g) 알림에서 답장한 것이면 — 그 알림 뒤에 온(아직 못 본) 남의 말이 있을 때는 알림의 말까지만 읽음으로 둔다 */
+  const rdTo = (req.prUpto && db.prepare('SELECT 1 FROM club_chat WHERE club_id=? AND id>? AND id<? AND user_id<>? LIMIT 1').get(cid, req.prUpto, rid(r), req.uid)) ? req.prUpto : rid(r);
+  setChatRead.run(cid, req.uid, rdTo, now());            // 보낸 사람은 당연히 읽음
   // 새 메시지 푸시 — 밀린 메시지가 없던(=다 읽고 있던) 회원에게만 보내 도배를 막는다
   const me = getUser(req.uid);
   const club = db.prepare('SELECT name FROM clubs WHERE id=?').get(cid);
@@ -12638,10 +12658,79 @@ app.post('/clubs/:id/chat', auth, limitWrite, (req, res) => {
     LEFT JOIN club_chat_reads cr ON cr.club_id=cm.club_id AND cr.user_id=cm.user_id
     WHERE cm.club_id=? AND (cm.status IS NULL OR cm.status='active') AND cm.user_id<>?`).all(cid, req.uid)
     .forEach(m => { if (m.lr >= prevMax) sendPush(m.user_id,
-      { icon: '💬', title: `${club ? club.name : '클럽'} 단체방`, body: `${me.name}: ${body.slice(0, 40)}` },
+      { icon: '💬', title: `${club ? club.name : '클럽'} 단체방`, body: `${me.name}: ${body.slice(0, 40)}`, reply: { k: 'c', t: cid, m: rid(r) } },
       { skipInbox: true }); });
   res.json({ ok: true, id: rid(r) });
+}
+
+/* ══ 12/24(1224g) 대표님 <그 알림 상태에서 답장 보낼 수 있나요? 앱에 안 들어가고요> — 알림에서 바로 답장(아이폰 먼저)
+   대화 · 단체방 알림에 <답장 표(rt)>를 실어 보낸다. 폰은 답장 글과 그 표만 POST /push/reply 로 낸다 — 앱이 꺼져 있어도 된다.
+   표는 로그인 토큰이 아니다: 열쇠가 달라 로그인 자리에 넣으면 거절되고, <이 사람 · 이 기기 · 이 상대(또는 이 단체방) · 이 알림>에만 듣는다.
+   7일 뒤에는 못 쓰고, 한 번 쓰면 끝이다. 전체 로그아웃 · 그 폰에서 로그아웃 · 정지 뒤에도 못 쓴다.
+   보내는 일은 앱에서 보낼 때와 같은 길(dmPost · chatPost)을 탄다 — 차단 · 횟수 제한 · 탈퇴한 상대 · 회원 여부가 그대로 지켜진다.
+   끄려면 Railway PUSH_REPLY=0 (알림은 그대로 가고 답장 단추만 안 붙는다) */
+const PUSH_REPLY_ON = process.env.PUSH_REPLY !== '0';
+const PR_CAT = 'MATSU_REPLY';
+const PR_TTL_S = 7 * 86400;
+const PR_KEY = crypto.createHmac('sha256', String(JWT_SECRET)).update('matsu-push-reply-v1').digest('hex');
+db.exec('CREATE TABLE IF NOT EXISTS push_reply_used (k TEXT PRIMARY KEY, at BIGINT NOT NULL)');
+const prDev = tok => crypto.createHash('sha256').update(String(tok || '')).digest('hex').slice(0, 16);
+function prSign(uid, devTok, rp) {
+  const u = db.prepare('SELECT token_version FROM users WHERE id=?').get(uid) || {};
+  return jwt.sign({ pr: 1, u: uid, k: rp.k, t: rp.t, m: rp.m || 0, d: prDev(devTok), tv: u.token_version || 0 }, PR_KEY, { expiresIn: PR_TTL_S });
+}
+/* sendPush 가 아이폰으로 보낼 때 부른다 — 답장할 수 있는 알림이면 단추 이름(category)과 표를 붙여 준다. 무슨 일이 있어도 알림은 간다 */
+function prPush(uid, devTok, out) {
+  try {
+    if (!PUSH_REPLY_ON || !out || !out.reply || !out.reply.t) return out;
+    return Object.assign({}, out, { category: PR_CAT, rt: prSign(uid, devTok, out.reply) });
+  } catch (e) { return out; }
+}
+const PR_RATE = new Map();
+function prRateOk(uid) {                                 // 한 사람 1분 20번
+  const t = Date.now(), a = (PR_RATE.get(uid) || []).filter(x => t - x < 60000);
+  if (PR_RATE.size > 5000) PR_RATE.clear();
+  if (a.length >= 20) { PR_RATE.set(uid, a); return false; }
+  a.push(t); PR_RATE.set(uid, a); return true;
+}
+app.post('/push/reply', limitWrite, (req, res) => {
+  if (!PUSH_REPLY_ON) return res.status(404).json({ error: 'off' });
+  const b = req.body || {};
+  const text = String(b.body || '').trim().slice(0, 500);
+  let p = null;
+  try { p = jwt.verify(String(b.rt || ''), PR_KEY); } catch (e) { p = null; }
+  if (!p || p.pr !== 1 || !intOrNull(p.u) || !intOrNull(p.t) || (p.k !== 'd' && p.k !== 'c')) return res.status(401).json({ error: 'bad_reply_token' });
+  if (!text) return res.status(400).json({ error: 'empty' });
+  const u = db.prepare('SELECT suspended, token_version FROM users WHERE id=?').get(p.u);
+  if (!u) return res.status(401).json({ error: 'bad_reply_token' });
+  if (u.suspended) return res.status(403).json({ error: 'suspended' });
+  if ((p.tv || 0) !== (u.token_version || 0)) return res.status(401).json({ error: 'token_revoked' });
+  /* 이 표를 받은 폰이 아직 이 사람 것으로 등록돼 있어야 한다 — 그 폰에서 로그아웃했으면 남아 있는 알림으로는 답장할 수 없다 */
+  if (!db.prepare("SELECT token FROM devices WHERE user_id=? AND platform='ios'").all(p.u).some(r => prDev(r.token) === p.d))
+    return res.status(401).json({ error: 'device_gone' });
+  const key = [p.u, p.k, p.t, p.m || 0, p.d].join(':');
+  if (db.prepare('SELECT 1 FROM push_reply_used WHERE k=?').get(key)) return res.status(409).json({ error: 'already' });
+  if (!prRateOk(p.u)) return res.status(429).json({ error: 'too_fast' });
+  /* 앱에서 보낼 때와 같은 길로 보낸다. 답은 됐다 · 안 됐다만 돌려준다(잔액 같은 것은 싣지 않는다) */
+  let st = 200;
+  const out = {
+    status(c) { st = c; return out; },
+    set() { return out; },
+    json(o) {
+      if (st === 200 && o && o.ok) {
+        db.prepare('INSERT OR IGNORE INTO push_reply_used (k,at) VALUES (?,?)').run(key, now());
+        db.prepare('DELETE FROM push_reply_used WHERE at<?').run(now() - (PR_TTL_S + 86400) * 1000);
+        return res.json({ ok: true });
+      }
+      return res.status(st === 200 ? 500 : st).json({ error: (o && o.error) || 'failed' });
+    },
+  };
+  const rq = { uid: p.u, prUpto: intOrNull(p.m) || 0, headers: {}, query: {}, params: {} };
+  if (p.k === 'd') { rq.body = { to: p.t, body: text }; return dmPost(rq, out); }
+  rq.body = { body: text }; rq.params = { id: String(p.t) };
+  return chatPost(rq, out);
 });
+/* ══ 알림 답장 끝 ══ */
 
 // 읽음 커서 갱신
 app.post('/clubs/:id/chat/read', auth, (req, res) => {
@@ -16844,6 +16933,7 @@ app.get('/venues/search', optAuth, (req, res) => {
       if (s.top) r.rep = { club_id: s.top.club_id, name: s.top.name, pct: s.top.pct, n: s.clubs.length };
     }
   });
+  { const RV = vrOfMany(rows.map(r => r.id)); rows.forEach(r => { const x = RV.get(r.id); if (x) r.rv = x; }); }   // 12/24(1224e) 코트 후기 별점
   res.json({ q, rows });
 });
 
@@ -16948,6 +17038,7 @@ app.get('/venues/pins', optAuth, (req, res) => {
   const km = Math.max(2, Math.min(60, +req.query.km || 15)), d = km / 111, e = d / Math.max(0.2, Math.cos(lat * Math.PI / 180));
   const rows = db.prepare(`SELECT id, name, lat, lng, indoor, kind, sigungu FROM venues
     WHERE active=1 AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? LIMIT 800`).all(lat - d, lat + d, lng - e, lng + e);
+  if (typeof vrOfMany === 'function') { const RV = vrOfMany(rows.map(r => r.id)); rows.forEach(r => { const x = RV.get(r.id); if (x) r.rv = x; }); }   // 12/24(1224e) 코트 후기 별점
   res.json({ rows, km });
 });
 app.get('/venues/rates', optAuth, (req, res) => {
@@ -17998,6 +18089,72 @@ app.post('/talk/:pid/comments', auth, limitTalkCmt, (req, res) => {
 
 /* 구장 한 페이지에 필요한 것을 한 번에 준다 —
    코트 정보·최근에 있었던 일·구장톡 미리보기를 따로 부르면 페이지 하나에 네 번 왕복한다. */
+/* ══ 12/24(1224e) 대표님 <리뷰도 들어가면 좋을 것 같아요> · <후기는 로그인한 회원만 쓰게 해주셔야죠> — 코트 후기
+   한 코트에 한 사람 하나(다시 올리면 고쳐진다) · 별 1~5 · 좋았던 점(정해 둔 여섯 가지) · 한마디 200자.
+   읽기는 누구나, 쓰기 · 고치기 · 지우기 · 신고는 로그인한 회원만(auth). 신고는 원래 있던 /report(target_type 'vreview')로 받아
+   운영자 화면 <신고>에 같이 뜬다 — 서로 다른 세 명이 신고하면 일단 가리고(쓴 사람에게만 보인다) 운영자가 풀거나 그대로 둔다 ══ */
+const VR_TAGS = ['surf', 'light', 'park', 'wc', 'book', 'way'];   // 바닥 · 조명 · 주차 · 화장실 · 예약 · 찾아가기
+const VR_HIDE_AT = 3;
+try {
+  db.exec(`CREATE TABLE IF NOT EXISTS venue_reviews (
+    id INTEGER PRIMARY KEY, venue_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+    stars INTEGER NOT NULL, tags TEXT, body TEXT, hidden INTEGER DEFAULT 0,
+    created_at INTEGER, updated_at INTEGER)`);
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS ux_vrv ON venue_reviews(venue_id, user_id)');
+} catch (e) { console.error('[schema venue_reviews]', e.message); }
+const vrTags = t => { try { return [...new Set((JSON.parse(t || '[]') || []).map(String).filter(k => VR_TAGS.includes(k)))]; } catch (e) { return []; } };
+function vrSummary(vid) {
+  const rows = db.prepare('SELECT stars, tags FROM venue_reviews WHERE venue_id=? AND COALESCE(hidden,0)=0').all(vid);
+  const dist = [0, 0, 0, 0, 0], tg = {}; let sum = 0;                                // dist[0] = 별 다섯 … dist[4] = 별 하나
+  rows.forEach(r => { const st = Math.max(1, Math.min(5, +r.stars || 1)); dist[5 - st]++; sum += st; vrTags(r.tags).forEach(k => { tg[k] = (tg[k] || 0) + 1; }); });
+  const n = rows.length;
+  return { n, avg: n ? Math.round(sum / n * 10) / 10 : null, dist, tags: VR_TAGS.filter(k => tg[k]).map(k => ({ k, n: tg[k] })).sort((a, b) => b.n - a.n) };
+}
+function vrRow(r, uid) {
+  let tier = null; try { const T = tierOf(r.user_id); tier = T && T.placed ? T.name : null; } catch (e) {}
+  return { id: r.id, stars: r.stars, tags: vrTags(r.tags), body: r.body || '', at: r.created_at, edited: !!(r.updated_at && r.created_at && r.updated_at > r.created_at),
+    name: r.name || '', tier, mine: !!uid && r.user_id === uid, ...(r.hidden ? { hidden: 1 } : {}) };
+}
+/* 여러 코트의 별점을 한 번에 — 지도의 코트 줄 · 핀 */
+function vrOfMany(ids) {
+  const out = new Map(); ids = [...new Set((ids || []).map(Number).filter(n => Number.isInteger(n) && n > 0))].slice(0, 800); if (!ids.length) return out;
+  try { db.prepare(`SELECT venue_id, COUNT(*) n, AVG(stars) a FROM venue_reviews WHERE COALESCE(hidden,0)=0 AND venue_id IN (${ids.join(',')}) GROUP BY venue_id`).all()
+    .forEach(r => out.set(r.venue_id, { n: r.n, avg: Math.round(r.a * 10) / 10 })); } catch (e) {}
+  return out;
+}
+app.get('/venues/:id/reviews', optAuth, (req, res) => {
+  const vid = intOrNull(req.params.id);
+  if (!vid || !db.prepare('SELECT 1 FROM venues WHERE id=?').get(vid)) return res.status(404).json({ error: 'not_found' });
+  const uid = req.uid || tryUid(req) || 0;
+  const sort = { high: 'r.stars DESC, r.created_at DESC', low: 'r.stars ASC, r.created_at DESC' }[String(req.query.sort || '')] || 'r.created_at DESC';
+  let bl = []; if (uid) { try { bl = db.prepare('SELECT blocked_user_id b FROM blocks WHERE user_id=?').all(uid).map(r => +r.b).filter(Boolean); } catch (e) {} }   // 내가 차단한 사람의 후기는 뺀다
+  const rows = db.prepare(`SELECT r.*, u.name FROM venue_reviews r LEFT JOIN users u ON u.id=r.user_id
+    WHERE r.venue_id=? AND (COALESCE(r.hidden,0)=0 OR r.user_id=?) ${bl.length ? `AND r.user_id NOT IN (${bl.join(',')})` : ''}
+    ORDER BY ${sort}, r.id DESC LIMIT 200`).all(vid, uid);
+  const mine = uid ? rows.find(r => r.user_id === uid) || null : null;
+  res.json({ ...vrSummary(vid), rows: rows.map(r => vrRow(r, uid)), mine: mine ? vrRow(mine, uid) : null });
+});
+app.post('/venues/:id/reviews', auth, limitWrite, (req, res) => {
+  const vid = intOrNull(req.params.id);
+  if (!vid || !db.prepare('SELECT 1 FROM venues WHERE id=?').get(vid)) return res.status(404).json({ error: 'not_found' });
+  const b = req.body || {}, stars = Math.round(+b.stars);
+  if (!(stars >= 1 && stars <= 5)) return res.status(400).json({ error: 'bad_stars' });
+  const tags = [...new Set((Array.isArray(b.tags) ? b.tags : []).map(String).filter(k => VR_TAGS.includes(k)))];
+  const body = String(b.body == null ? '' : b.body).replace(/\s+/g, ' ').trim();
+  if ([...body].length > 200) return res.status(400).json({ error: 'too_long' });
+  const t = Date.now(), had = db.prepare('SELECT id FROM venue_reviews WHERE venue_id=? AND user_id=?').get(vid, req.uid);
+  if (had) db.prepare('UPDATE venue_reviews SET stars=?, tags=?, body=?, updated_at=? WHERE id=?').run(stars, JSON.stringify(tags), body, t, had.id);   // 가려진 후기는 고쳐도 가려진 채(운영자가 푼다)
+  else db.prepare('INSERT INTO venue_reviews (venue_id,user_id,stars,tags,body,created_at,updated_at) VALUES (?,?,?,?,?,?,?)').run(vid, req.uid, stars, JSON.stringify(tags), body, t, t);
+  res.json({ ok: true, edited: !!had, ...vrSummary(vid) });
+});
+app.delete('/venues/:id/reviews/mine', auth, limitWrite, (req, res) => {
+  const vid = intOrNull(req.params.id); if (!vid) return res.status(404).json({ error: 'not_found' });
+  const r = db.prepare('SELECT id FROM venue_reviews WHERE venue_id=? AND user_id=?').get(vid, req.uid);
+  if (r) db.prepare('DELETE FROM venue_reviews WHERE id=?').run(r.id);
+  res.json({ ok: true, removed: !!r, ...vrSummary(vid) });
+});
+/* ══ 코트 후기 끝 ══ */
+
 /* ── 좋아요 구장 (10/29) ── 코트 화면 오른쪽 위 하트 = 저장. 숫자는 그 코트를 좋아요한 회원 수.
    <치고 싶어요>(매치 알림)와는 따로 — 좋아요는 알림 없이 모아 두기만 한다. 내정보 › 좋아요한 구장에서 모아 본다 */
 db.exec(`CREATE TABLE IF NOT EXISTS venue_likes (venue_id INTEGER NOT NULL, user_id INTEGER NOT NULL, created_at BIGINT,
@@ -19221,6 +19378,11 @@ function repTarget(type, id) {
       return { kind: '글', id, title: p.title || '', body: String(p.body || '').slice(0, 400), where: '라운지' + (p.category ? ' · ' + p.category : ''),
         who: p.who, user_id: p.user_id, created_at: p.created_at, hidden: p.hidden ? 1 : 0, likes: p.likes ?? p.like_count ?? null, views: p.views ?? p.view_count ?? null, comments: cm };
     }
+    if (type === 'vreview') {                                                        // 12/24(1224e) 코트 후기
+      const r = db.prepare('SELECT r.*, u.name who, v.name venue FROM venue_reviews r LEFT JOIN users u ON u.id=r.user_id LEFT JOIN venues v ON v.id=r.venue_id WHERE r.id=?').get(id);
+      if (!r) return null;
+      return { kind: '코트 후기', id, title: `${r.venue || '코트'} · 별 ${r.stars}`, body: String(r.body || '').slice(0, 400), where: '코트 후기', who: r.who || '', user_id: r.user_id, created_at: r.created_at, hidden: r.hidden ? 1 : 0 };
+    }
     if (type === 'dm' || type === 'user') {
       const u = db.prepare('SELECT id, name FROM users WHERE id=?').get(id);
       return u ? { kind: '회원', id, title: u.name, body: '', where: '회원 #' + u.id, who: u.name, user_id: u.id } : null;
@@ -19258,13 +19420,14 @@ app.post('/admin/reports2/resolve', admin, (req, res) => {
   if (!type || !tid) return res.status(400).json({ error: 'target' });
   const t = repTarget(type, tid);
   if (action === 'hide' && type === 'post') db.prepare('UPDATE posts SET hidden=1 WHERE id=?').run(tid);
+  if (type === 'vreview') { try { db.prepare('UPDATE venue_reviews SET hidden=? WHERE id=?').run(action === 'dismiss' ? 0 : 1, tid); } catch (e) {} }   // 12/24(1224e) 숨기기 · 정지면 가리고, 반려면 (세 명 신고로 가려졌던 것도) 다시 보인다
   if (action === 'suspend' && t && t.user_id) db.prepare('UPDATE users SET suspended=1 WHERE id=?').run(t.user_id);
   const reps = db.prepare("SELECT * FROM reports WHERE status='open' AND target_type=? AND target_id=?").all(type, tid);
   db.prepare("UPDATE reports SET status='reviewed', action=?, memo=?, resolved_at=? WHERE status='open' AND target_type=? AND target_id=?")
     .run(action, String(b.memo || '').slice(0, 200), Date.now(), type, tid);
   const msg = action === 'hide' ? '신고하신 글을 숨겼어요' : action === 'suspend' ? '신고하신 회원의 이용을 멈췄어요' : '신고를 검토했지만 조치하지 않았어요';
   reps.forEach(r => { if (r.reporter_id) { try { sendPush(r.reporter_id, { icon: '🛡️', title: '신고 처리 결과', body: msg }); } catch (e) {} } });
-  alog(req, action === 'hide' ? '글 숨김' : action === 'suspend' ? '회원 정지' : '신고 반려', type === 'post' ? 'post' : 'user', tid,
+  alog(req, action === 'hide' ? '글 숨김' : action === 'suspend' ? '회원 정지' : '신고 반려', type === 'post' ? 'post' : type === 'vreview' ? 'vreview' : 'user', tid,
     { title: t && t.title, n: reps.length, memo: b.memo || '' }, action === 'hide' && type === 'post' ? { kind: 'post_show', id: tid } : null);
   res.json({ ok: true, n: reps.length });
 });
