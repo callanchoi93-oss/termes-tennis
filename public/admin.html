@@ -1399,6 +1399,9 @@ const ER_WHY_NT={deploy:'서버를 새로 올리는 몇 초 동안 난 거예요
   wake:'앱을 다시 열자마자, 통신이 아직 안 붙은 때예요 · 1.3.9 앱부터는 스스로 다시 받아요.',
   phone:'회원 폰의 통신(와이파이 ↔ 데이터 · 신호가 약한 곳)이 잠깐 끊긴 거예요 · 같은 시각에 여러 명이면 그 구장 통신을 의심해 보세요.'};
 const erIsOld=(g,d)=>g.kind==='oldsrv' || (g.kind==='http404' && /^\s*<!DOCTYPE/i.test(String(g.msg||'')) && !!(d&&d.boot_at) && g.last<d.boot_at);
+/* 12/29(1225v) 대표님 <코드오류 고쳐주세요> — /auth/resume · /auth/swap 은 풀릴 뻔한 로그인을 앱이 스스로 되살린 기록이다(회원은 로그인 화면을 보지 않았다).
+   코드 오류와 섞이면 고칠 것이 있는 것처럼 보여서 따로 센다. 서버의 배지 · 알림 · 날마다 셈도 같은 규칙이다 */
+const erIsHeal=g=>g.kind==='auth' && /^\/auth\/(resume|swap)$/.test(String(g.path||''));
 const erKst=t=>{ const x=new Date(+t+9*36e5), z=n=>String(n).padStart(2,'0'); return `${x.getUTCMonth()+1}/${x.getUTCDate()} ${z(x.getUTCHours())}:${z(x.getUTCMinutes())}`; };
 const erDur=ms=>{ ms=+ms||0; return ms<1500?'':ms<90e3?`${Math.round(ms/1000)}초 동안`:`${Math.round(ms/60000)}분 동안`; };
 const erMsg=g=>g.kind==='oldsrv'?String(g.msg||'').replace(/^서버에 이 주소가 없어요 · /,'')
@@ -1416,7 +1419,8 @@ async function drawErrors(){
      같은 자리에 두면 <3명 이상 0> 인데 진짜 코드 오류가 그 안에 파묻힌다. */
   const isNet = g => g.kind==='net' || g.kind==='timeout' || /^http50[234]$/.test(String(g.kind||''));   // 12/16(1216m) 502 · 503 · 504 = 서버가 응답하지 못함(재시작 · 배포 중) — 연결 끊김으로
   const old  = d.groups.filter(g=>erIsOld(g,d));
-  const code = d.groups.filter(g=>!isNet(g) && !erIsOld(g,d));
+  const heal = d.groups.filter(erIsHeal);
+  const code = d.groups.filter(g=>!isNet(g) && !erIsOld(g,d) && !erIsHeal(g));
   const net  = d.groups.filter(isNet);
   const INC  = Array.isArray(d.incidents) ? d.incidents : null;      // 새 서버만 준다
   const many = code.filter(g=>g.people>=3).length;
@@ -1438,6 +1442,15 @@ async function drawErrors(){
         </span></div>`).join('')}
       <div class="note">앱(웹)을 서버보다 먼저 올린 사이에 나요 · <b>server.js 를 먼저</b> 올리면 안 나요.
         서버를 올린 뒤에도 나면 코드 오류에 다시 떠요.</div></div>` : '';
+  const healSec = heal.length ? `
+    <div class="card"><div class="ct">되살린 로그인<span class="tag">${heal.length}</span></div>
+      ${heal.map(g=>`<div class="rw"><span class="nm">
+        <b>${esc(erMsg(g).slice(0,90))||'-'}<span class="tag">${g.people}명</span>
+          <span class="tag">${fmt(g.n)}회</span></b>
+        <span class="rt">${esc(g.build||'빌드 모름')} · 마지막 ${when(g.last)}</span>
+        </span></div>`).join('')}
+      <div class="note">오류가 아니에요 · 풀릴 뻔한 로그인을 앱이 스스로 되살린 기록이에요.
+        회원은 다시 로그인하지 않았어요.</div></div>` : '';
   const sec = (title, arr, hot) => arr.length ? `
     <div class="card"><div class="ct">${title}<span class="tag${hot?' o':''}">${arr.length}</span></div>
       ${arr.map(g=>`<div class="rw"><span class="nm">
@@ -1464,6 +1477,7 @@ async function drawErrors(){
     ${sec('코드 오류', code, 1)}
     ${oldSec}
     ${INC ? incSec : sec('연결 끊김', net, 0)}
+    ${healSec}
     ${!d.groups.length ? `<div class="card"><div class="empty">이 기간에 올라온 오류가 없어요<br>
       <span style="font-size:var(--t0)">조용한 게 좋은 겁니다</span></div></div>` : ''}
     ${INC && INC.length ? `<div class="note">연결 끊김은 <b>코드 문제가 아니에요</b> ·
@@ -4463,11 +4477,11 @@ drawErrors=(function(o){ return async function(){
   if(!wide()) return o();
   const d=await api('/admin/errors?days='+ER_DAYS); ER_DATA=d;
   const isNet=g=>g.kind==='net'||g.kind==='timeout'||/^http50[234]$/.test(String(g.kind||''));   // 12/16(1216m) 502 · 503 · 504 는 연결 끊김 쪽
-  const old=d.groups.filter(g=>erIsOld(g,d)), code=d.groups.filter(g=>!isNet(g)&&!erIsOld(g,d)), net=d.groups.filter(isNet), many=code.filter(g=>g.people>=3).length;
+  const old=d.groups.filter(g=>erIsOld(g,d)), heal=d.groups.filter(erIsHeal), code=d.groups.filter(g=>!isNet(g)&&!erIsOld(g,d)&&!erIsHeal(g)), net=d.groups.filter(isNet), many=code.filter(g=>g.people>=3).length;
   const INC=Array.isArray(d.incidents)?d.incidents:null, netN=INC?INC.length:net.reduce((a,g)=>a+g.n,0);   // 12/23(1223a) 연결 끊김은 사건으로(새 서버)
-  if(ER_KIND==='old'&&!old.length) ER_KIND='code';
+  if((ER_KIND==='old'&&!old.length)||(ER_KIND==='heal'&&!heal.length)) ER_KIND='code';
   const ppl=new Set(); let people=0; d.groups.forEach(g=>{ people+=g.people; });
-  const list=ER_KIND==='net'?net:ER_KIND==='old'?old:code, incMode=ER_KIND==='net'&&!!INC;
+  const list=ER_KIND==='net'?net:ER_KIND==='old'?old:ER_KIND==='heal'?heal:code, incMode=ER_KIND==='net'&&!!INC;
   const incRows=!incMode?'':INC.map((x,i)=>`<tr class="ck${ER_INC===i?' sel':''}" data-i="${i}" onclick="erInc(${i})">
       <td style="white-space:nowrap"><b>${erKst(x.t0)}</b></td><td><div class="t"><b>${ER_WHY[x.why]||ER_WHY.phone}</b><span>${esc(erWho(x))}</span></div></td>
       <td class="n">${x.people>=3?`<b style="color:var(--red2)">${x.people}명</b>`:`<i class="bd2 n">${x.people}명</i>`}</td><td class="n">${fmt(x.reqs)}개</td><td style="white-space:nowrap">${erDur(x.down).replace(' 동안','')||'-'}</td><td>${esc((x.builds||[])[0]||'모름')}</td></tr>`).join('');
@@ -4497,12 +4511,12 @@ drawErrors=(function(o){ return async function(){
     <div class="pg2"><div>
       ${many?`<div class="wb2 y">${MZ_WARN}<b>${many}종류가 여러 사람에게 나고 있어요</b><span>한 명만 겪는 건 환경 문제지만 이건 코드 문제예요</span></div>`:''}
       <div class="c2 tbw"><div class="tbtop" style="display:flex;align-items:center;gap:8px">
-        <div class="seg2"><a class="${ER_KIND==='code'?'on':''}" onclick="ER_KIND='code';render()">코드 오류 <i>${code.length}</i></a><a class="${ER_KIND==='net'?'on':''}" onclick="ER_KIND='net';render()">연결 끊김 <i>${netN}</i></a>${old.length?`<a class="${ER_KIND==='old'?'on':''}" onclick="ER_KIND='old';render()">서버 예전 판 <i>${old.length}</i></a>`:''}</div>
+        <div class="seg2"><a class="${ER_KIND==='code'?'on':''}" onclick="ER_KIND='code';render()">코드 오류 <i>${code.length}</i></a><a class="${ER_KIND==='net'?'on':''}" onclick="ER_KIND='net';render()">연결 끊김 <i>${netN}</i></a>${old.length?`<a class="${ER_KIND==='old'?'on':''}" onclick="ER_KIND='old';render()">서버 예전 판 <i>${old.length}</i></a>`:''}${heal.length?`<a class="${ER_KIND==='heal'?'on':''}" onclick="ER_KIND='heal';render()">되살린 로그인 <i>${heal.length}</i></a>`:''}</div>
         <span style="flex:1"></span><div class="seg2">${[1,3,7,30].map(x=>`<a class="${ER_DAYS===x?'on':''}" onclick="ER_DAYS=${x};render()">${x}일</a>`).join('')}</div></div>
         ${incMode&&INC.length?`<table class="tb2"><thead><tr><th>때</th><th>까닭</th><th class="n">겪은 사람</th><th class="n">못 받은 요청</th><th>끊긴 동안</th><th>빌드</th></tr></thead><tbody>${incRows}</tbody></table>`
           :!incMode&&list.length?`<table class="tb2"><thead><tr><th>오류</th><th class="n">겪은 사람</th><th class="n">횟수</th><th>빌드</th><th>마지막</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table>`
           :`<div class="tbft" style="justify-content:center;padding:40px">이 기간에 올라온 ${ER_KIND==='net'?'연결 끊김':'코드 오류'}가 없어요 · 조용한 게 좋은 겁니다</div>`}
-        <div class="tbft"><span>${incMode?'연결 끊김은 코드 문제가 아니에요 · 서버를 올린 때가 아닌데 같은 시각에 여러 명이면 그 구장 통신을 의심해 보세요':ER_KIND==='net'?'연결 끊김은 코드 문제가 아니에요 · 같은 시각에 몰리면 그 구장 통신을 의심해 보세요':ER_KIND==='old'?'앱(웹)을 서버보다 먼저 올린 사이에 나요 · server.js 를 먼저 올리면 안 나요':'사람 수가 많은 순 · 같은 오류는 한 줄로 묶어요'}</span><span style="flex:1"></span>${d.total?`<button class="b2 sm" onclick="clearErrors()">30일 지난 기록 지우기</button>`:''}</div></div>
+        <div class="tbft"><span>${incMode?'연결 끊김은 코드 문제가 아니에요 · 서버를 올린 때가 아닌데 같은 시각에 여러 명이면 그 구장 통신을 의심해 보세요':ER_KIND==='net'?'연결 끊김은 코드 문제가 아니에요 · 같은 시각에 몰리면 그 구장 통신을 의심해 보세요':ER_KIND==='old'?'앱(웹)을 서버보다 먼저 올린 사이에 나요 · server.js 를 먼저 올리면 안 나요':ER_KIND==='heal'?'오류가 아니에요 · 풀릴 뻔한 로그인을 앱이 스스로 되살린 기록이에요':'사람 수가 많은 순 · 같은 오류는 한 줄로 묶어요'}</span><span style="flex:1"></span>${d.total?`<button class="b2 sm" onclick="clearErrors()">30일 지난 기록 지우기</button>`:''}</div></div>
       <div class="c2" style="margin-top:16px"><div class="c2h"><b>날마다</b><span class="r"><span style="color:var(--ink3)">●</span> 코드 오류 &nbsp;<span style="color:#e5e8eb">●</span> 연결 끊김</span></div>${chart}
         ${L?`<div class="nt">${esc(String(L.b).replace(/\s*\(.*\)/,''))} 을 처음 본 날부터 주황이에요 · 주황이 늘면 새 빌드에서 생긴 문제예요.</div>`:''}</div>
     </div><div id="epn">${paneEmpty('오류 줄을 누르면 누가 겪었는지 나와요')}</div></div>`);
