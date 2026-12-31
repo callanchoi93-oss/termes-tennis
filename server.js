@@ -519,7 +519,7 @@ const WEB_BUILD = process.env.WEB_BUILD || 'v1.1.8';
    따로 넣으면 그 값을, 안 넣으면 WEB_BUILD 를 쓴다. */
 const WEB_BUILD_IOS = process.env.WEB_BUILD_IOS || WEB_BUILD;
 const WEB_BUILD_ANDROID = process.env.WEB_BUILD_ANDROID || WEB_BUILD;
-const SRV_REV = '1226b';   // 12/30(1226b) 서버는 그대로 · 앱의 대진 만들기 글자 간격과 이름을 맞춘다 · 12/29(1226a) 게스트로 확정되면 게스트와 운영진 모두에게(cgOkPush · ok_by) · 이야기할 운영진(cgContact) · 대화 위 어느 모임인지(dmCgCtx) · 다가오는 확정 모임(cgSoon) · 12/29(1225z) 대진이 나온 뒤 불참하면 운영진에게(rsvpOutPush) · 어제 빈 점수는 아침 9시에 내 경기가 빈 사람에게만(scoreMorning) · 모임이 끝난 뒤 결과 한 줄(dayDone · ?d=2) · 12/29(1225y) 서버는 그대로 · 앱의 대진 만들기 한 화면과 이름을 맞춘다 · 12/29(1225v) 되살린 로그인 기록은 관리자 오류 배지 · 알림 · 날마다 셈에서 뺀다 ·   // 12/29(1225u) 교류전 진행 방식 둘(시간 대진 · 점수 대진) — xc_mode · POST /exchange/:id/mode · 점수 대진은 다음 경기 알림 ·   // 12/29(1225t) 교류전 회차 시작 전 알림(xcRoundPushSweep) · 캘린더 — 상대 클럽 회원도 교류전 하나는 받는다 ·   // 12/28(1225s) 확정된 클럽 게스트에게 대진 열기(GET /events/:id/guest-bracket · GET /me/guest-games · 읽기만 — 점수는 회원만 그대로) · 대진 알림을 게스트에게도(link cgb:) · 오픈매치 목록에 경기 중인 내 모임 남기기(?live=1) · 12/28(1225r) 서버는 그대로 · 앱의 클럽 홈 <오늘 내 경기> 한 묶음(다음 경기 카드 + 목록을 하나로)과 이름을 맞춘다 · 12/28(1225q) 서버는 그대로 · 앱의 클럽 게스트 시트 티어 점수 칸 새 안(카드 하나 · 참석 · 클럽 수준은 정보 줄)과 이름을 맞춘다 ·12/28(1225p) 서버는 그대로 ·앱의 코트 화면 <오픈매치>에 클럽 게스트 모집을 같이 싣는 판과 이름을 맞춘다 · 12/28(1225o) 홈페이지 새 화면 ·<이번 주 오픈매치>에 클럽 게스트 자리(cgSiteRows · siteGuests) · 참가 안내에 클럽 게스트 줄 · 12/23(1223e) 게스트 신청을 닫는 수를 코트당 6 → 8명(EV_PER_FULL · need.full) · 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
+const SRV_REV = '1231b';   // 12/30(1226b) 서버는 그대로 · 앱의 대진 만들기 글자 간격과 이름을 맞춘다 · 12/29(1226a) 게스트로 확정되면 게스트와 운영진 모두에게(cgOkPush · ok_by) · 이야기할 운영진(cgContact) · 대화 위 어느 모임인지(dmCgCtx) · 다가오는 확정 모임(cgSoon) · 12/29(1225z) 대진이 나온 뒤 불참하면 운영진에게(rsvpOutPush) · 어제 빈 점수는 아침 9시에 내 경기가 빈 사람에게만(scoreMorning) · 모임이 끝난 뒤 결과 한 줄(dayDone · ?d=2) · 12/29(1225y) 서버는 그대로 · 앱의 대진 만들기 한 화면과 이름을 맞춘다 · 12/29(1225v) 되살린 로그인 기록은 관리자 오류 배지 · 알림 · 날마다 셈에서 뺀다 ·   // 12/29(1225u) 교류전 진행 방식 둘(시간 대진 · 점수 대진) — xc_mode · POST /exchange/:id/mode · 점수 대진은 다음 경기 알림 ·   // 12/29(1225t) 교류전 회차 시작 전 알림(xcRoundPushSweep) · 캘린더 — 상대 클럽 회원도 교류전 하나는 받는다 ·   // 12/28(1225s) 확정된 클럽 게스트에게 대진 열기(GET /events/:id/guest-bracket · GET /me/guest-games · 읽기만 — 점수는 회원만 그대로) · 대진 알림을 게스트에게도(link cgb:) · 오픈매치 목록에 경기 중인 내 모임 남기기(?live=1) · 12/28(1225r) 서버는 그대로 · 앱의 클럽 홈 <오늘 내 경기> 한 묶음(다음 경기 카드 + 목록을 하나로)과 이름을 맞춘다 · 12/28(1225q) 서버는 그대로 · 앱의 클럽 게스트 시트 티어 점수 칸 새 안(카드 하나 · 참석 · 클럽 수준은 정보 줄)과 이름을 맞춘다 ·12/28(1225p) 서버는 그대로 ·앱의 코트 화면 <오픈매치>에 클럽 게스트 모집을 같이 싣는 판과 이름을 맞춘다 · 12/28(1225o) 홈페이지 새 화면 ·<이번 주 오픈매치>에 클럽 게스트 자리(cgSiteRows · siteGuests) · 참가 안내에 클럽 게스트 줄 · 12/23(1223e) 게스트 신청을 닫는 수를 코트당 6 → 8명(EV_PER_FULL · need.full) · 12/23(1223d) 남은 게스트 자리 = 게스트 정원과 코트에 남은 자리 가운데 작은 쪽(cgLeftOf — 오픈매치 목록 · 코트 화면 · 신청) · 앱 글 다듬기(대표님 시안 세 장) · 12/23(1223c) 클럽 통장을 운영진도 등록(POST /clubs/:id/bank — 운영진이 하면 클럽장에게 알림 · GET 에 누가 등록했는지 by · at) · 12/23(1223b) 서버는 그대로 · 앱에서 연결 알림을 뺀 판과 이름을 맞춘다(앱이 서버 판을 견줘 <서버가 예전 판>인지 가른다 — 앱만 바뀌어도 같이 올린다) · 12/23(1223a) 새로 올릴 때 하던 요청을 마치고 꺼진다(SIGTERM) · /health 에 켜진 지 몇 초(up) · 연결 끊김을 사건으로 묶어(GET /admin/errors 의 incidents · boots) 서버를 올린 때인지 가른다 · 12/22(1222e) 게스트는 모임마다(club_events.guest_cap · guest_om · clubs.guest_ev) — 운영진이 올린 모임만 오픈매치에 · 내가 운영진인 클럽도(?mine=1) · 모임 만들 때 게스트 모집 · 12/22(1222d) 대진 수정 알림(바뀐 게임에 있는 회원에게만 · 1분 모아서) · 홈 짧은 배너는 새 앱에만(banners.wide · GET /banners?s=1) · 12/21(1221m) 새 모임 만들기 — notify:false 면 회원 알림 없이 · 12/21(1221k) 클럽 게스트 목록에 구(sigungu) · 클럽 어림 점수(est) · 그 모임 참석 수(going) — 오픈매치 한 화면의 지역 칸 · 게스트 상세의 <이기면 약 +N점> · 회원 N명 참석 · 12/21(1221h) 답글 — 오픈매치 · 클럽 소식 · 라운지 댓글에 parent_id(같은 글 댓글만) · 모임 · 교류전 답글도 같은 글인지 확인 · 내 댓글에 답글 알림 · 교류전에 만든 사람(created_by) · 12/21(1221e) 홈 — 이번 주 내 모임(GET /me/week-events · 클럽마다 가장 가까운 모임 하나 · 내 응답 · 참석 수) · 12/21(1221d) 내 티어 — 티어 점수가 바뀐 경기에 어디서 · 언제 · 몇 승 몇 패(GET /me/rating-log 의 kind · title · at · w · l) · 12/21(1221c) 게스트 모집 순서(정회원 먼저 · 모임 N일 전부터 게스트) · 게스트비 받는 법(클럽 통장 입금 확인 후 확정 / 현장) · 오픈매치에 올리기는 처음부터 켜짐(운영진이 끔) · 모임 시각을 한국 시각으로 · 12/21(1221a) 클럽 게스트를 오픈매치에서(GET /club-guests/open · clubs.guest_om) · 게스트 경기 티어 ½(cg_rated · 클럽 평균 구력으로 상대 어림) · 클럽 이름으로 티어매치(club_id · 회원 먼저 24시간) · 12/20(1220a) 매치 지도에 코트도 — GET /venues/pins(가벼운 코트 자리) · 12/17(1217e) 매치 댓글(얼굴 · 호스트 · 참가 표시 · 댓글 단 사람 · 신청한 사람 알림) · 12/17(1217d) 매치 화면 구장 사진 전부 · 호스트 매치 수정 · 12/17(1217c) 매치 열기 — 예약 화면 캡처 없이도 열린다 · 12/17(1217b) 클럽 댓글 · 반응 · 좋아요 알림 · 12/17(1217a) 회원 언어(users.lang · POST /me/lang) · 영어 푸시 알림 · 영어 약관/개인정보/환불(?lang=en) · 12/16(1216m) 클럽 초대 링크 미리보기(/c/:token · 초대장 그림) · 12/16(1216a) 티어 — 배치된 사람끼리만 비교 · 10경기 전에는 골드까지 · 12/14(1210m) 경기 결과에 prev_band(실버 → 골드) · 12/14(1210k) 고마워요 되돌리기 · 12/11(1210i) 올린 서버가 몇 번째 판인지 — matsu.up.railway.app/version 에서 rev 로 본다(고칠 때마다 올린다)
 /* 12/11(1210i) 대표님 <웹에서 앱 화면이 안 떠요> — GitHub 에 올릴 때 public/index.html 자리에 홈페이지 파일(60KB)이 들어가 /app 에 홈페이지가 떴다.
    /version 에 두 파일 크기와 웹 앱이 맞는지(web_ok: 1MB 넘음)를 함께 보여 준다 — 올린 뒤 이 주소 하나로 확인 */
 function webFilesCheck() {
@@ -1866,7 +1866,7 @@ app.get('/clubs/:id/unlinked-names', (req, res) => {
         if (t.months == null && p.months != null) t.months = p.months;
         if (!t.grade && p.grade) t.grade = p.grade;
         t.days.add(r.date);
-        if (done) { t.games++; if (win > 0) t.w++; else if (win < 0) t.l++; }
+        if (done && !cbRecSkip(p)) { t.games++; if (win > 0) t.w++; else if (win < 0) t.l++; }
       };
       const diff = done ? g.sa - g.sb : 0;
       (g.teamA || []).forEach(p => put(p, diff));
@@ -1976,7 +1976,7 @@ app.get('/clubs/:id/public', (req, res) => {
       const win = g.sa > g.sb ? 3 : (g.sa === g.sb ? 1 : 0);
       const lose = g.sb > g.sa ? 3 : (g.sa === g.sb ? 1 : 0);
       const put = (p, pt) => {
-        if (!p || !p.name) return;
+        if (!p || !p.name || cbRecSkip(p)) return;
         dayPt[p.name] = (dayPt[p.name] || 0) + pt;
         if (/^g/i.test(String(p.id || ''))) return;   // 게스트는 클럽 기록에 넣지 않는다
         if (!inSeason) return;                         // 12/27(1225j) 지난해 모임은 시즌 순위에 넣지 않는다
@@ -2050,7 +2050,7 @@ app.get('/clubs/:id/public/day/:date', (req, res) => {
   /* 그날 순위 — 시즌과 같은 셈법(승 3 · 무 1)에, 가른 게임 차를 더해 동점을 푼다 */
   const tally = {};
   const put = (p, pt, gf, ga) => {
-    if (!p || !p.name) return;
+    if (!p || !p.name || cbRecSkip(p)) return;
     const t = tally[p.name] || (tally[p.name] = { name: maskName(p.name), pts: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 });
     t.pts += pt; t.gf += gf; t.ga += ga;
     if (pt === 3) t.w++; else if (pt === 1) t.d++; else t.l++;
@@ -2550,12 +2550,21 @@ function cbLiveDay(d) {
    · 기권(g.wo={out:[먼저 간 분]}) — 먼저 가서 못 친 경기. 0:0 으로 저장해 끝난 경기로 보이게 하고, 승패 · 득실에는 넣지 않는다.
      같이 칠 세 분은 그날 친 경기의 평균 승점을 한 경기만큼 더 받는다(보정). 먼저 간 분은 없다. 앱(cbWoBonus)과 같은 셈 */
 const cbWo = g => !!(g && g.wo);
+/* 12/30(1230a) 대타 — 자리에 {…사람, sub:1, subOf:{id,name}}. 대타 본인의 승패 · 순위 · 티어에는 안 들어가고 같이 친 세 분은 그대로 들어간다(앱 cbRecSkip 과 같은 약속).
+   대타 경기도 기록에 넣기로 하면 cbRecSkip 이 false 를 돌려주게만 바꾼다 */
+function cbSub(p) { return !!(p && p.sub); }
+function cbRecSkip(p) { return cbSub(p); }
+/* 그 회차의 내 경기 — 대타 경기와 겹치면 원래 내 경기를 먼저 */
+function cbMineAt(gs, r, uid) {
+  const L = (gs || []).filter(g => +g.r === +r && [...(g.teamA || []), ...(g.teamB || [])].some(p => p && p.id === uid));
+  return L.find(g => ![...(g.teamA || []), ...(g.teamB || [])].some(p => p && p.id === uid && cbSub(p))) || L[0];
+}
 function cbWoBonus(games, keyOf) {
   const day = {}, out = {};
   (games || []).forEach(g => {
     if (!g || cbWo(g) || g.sa == null || g.sb == null) return;
     [['teamA', 'sa', 'sb'], ['teamB', 'sb', 'sa']].forEach(([T, k, ok]) => (g[T] || []).forEach(p => {
-      if (!p) return; const key = keyOf(p); if (!key) return;
+      if (!p || cbRecSkip(p)) return; const key = keyOf(p); if (!key) return;
       const d = day[key + '|' + (g.date || '')] || (day[key + '|' + (g.date || '')] = { pt: 0, g: 0 });
       d.g++; d.pt += g[k] > g[ok] ? 3 : g[k] === g[ok] ? 1 : 0;
     }));
@@ -2564,7 +2573,7 @@ function cbWoBonus(games, keyOf) {
     if (!cbWo(g)) return;
     const gone = new Set(((g.wo && g.wo.out) || []).map(String));
     [...(g.teamA || []), ...(g.teamB || [])].forEach(p => {
-      if (!p || p.id === '-' || gone.has(String(p.id))) return; const key = keyOf(p); if (!key) return;
+      if (!p || cbRecSkip(p) || p.id === '-' || gone.has(String(p.id))) return; const key = keyOf(p); if (!key) return;
       const d = day[key + '|' + (g.date || '')]; if (d && d.g) out[key] = (out[key] || 0) + d.pt / d.g;
     });
   });
@@ -2630,7 +2639,8 @@ function cbEditDiff(before, after) {
   const A = slot(before), B = slot(after), out = new Map();
   new Set([...A.keys(), ...B.keys()]).forEach(k => {
     const a = A.get(k), b = B.get(k);
-    if ((a && done(a)) || (b && done(b)) || sig(a) === sig(b)) return;
+    const back = a && a.wo && b && !done(b);                  // 12/30(1230a) 기권이던 게임에 대타가 들어와 다시 친다 — 네 분께 알린다
+    if ((a && done(a) && !back) || (b && done(b)) || sig(a) === sig(b)) return;
     [a, b].forEach(g => g && [...ids(g.teamA), ...ids(g.teamB)].forEach(id => {
       const uid = intOrNull(id); if (!uid || uid < 1) return;
       if (!out.has(uid)) out.set(uid, new Set());
@@ -2919,10 +2929,8 @@ function liveActivityBroadcast(data, phase, extra) {
   (data.games || []).forEach(g => [...(g.teamA || []), ...(g.teamB || [])]
     .forEach(p => { if (p && p.id) ids.add(p.id); }));
   ids.forEach(uid => {
-    const mine = (data.games || []).find(g => g.r === round &&
-      [...(g.teamA || []), ...(g.teamB || [])].some(p => p && p.id === uid));
-    const next = (data.games || []).find(g => g.r === round + 1 &&
-      [...(g.teamA || []), ...(g.teamB || [])].some(p => p && p.id === uid));
+    const mine = cbMineAt(data.games, round, uid);
+    const next = cbMineAt(data.games, round + 1, uid);
     const court = mine ? (mine.playCourt || mine.c || null) : null;
     /* 카드 아래 칸에 쓸 값들 — 앱이 옵셔널로 받으므로 없으면 그냥 빠집니다 */
     const nm = t => (t || []).map(p => (p && p.id === uid) ? '나' : ((p && p.name) || ''))
@@ -3115,11 +3123,10 @@ app.get('/watch/state', (req, res) => {
     const into = (Date.now() - tb.startedAt) - idx * cyc;
     const playing = into < unit * 60000;
     const gs = data.games || [];
-    const inG = g => [...(g.teamA || []), ...(g.teamB || [])].some(p => p && p.id === uid);
     const nm = t => (t || []).map(p => (p && p.id === uid) ? '나' : ((p && p.name) || ''))
       .filter(Boolean).join(' · ');
-    const g = gs.find(x => x.r === round && inG(x));
-    const gn = gs.find(x => x.r === round + 1 && inG(x));
+    const g = cbMineAt(gs, round, uid);
+    const gn = cbMineAt(gs, round + 1, uid);
     const club = db.prepare('SELECT name FROM clubs WHERE id=?').get(cid);
     Object.assign(out, {
       on: !done,
@@ -10126,8 +10133,9 @@ function cupMemberForm(cid) {
         let d = {}; try { d = JSON.parse(row.data || '{}'); } catch (e) { return; }
         const when = row.date || d.date || row.updated_at || '';
         (d.games || []).forEach((g, i) => {
-          if (g.sa == null || g.sb == null) return;
-          games.push({ k: sortKey(when), i, dt: md(when), A: g.teamA || [], B: g.teamB || [], a: g.sa, b: g.sb });
+          if (g.sa == null || g.sb == null || cbWo(g)) return;                                   // 12/30(1230a) 기권(0:0)은 무승부가 아니다 · 대타는 뺀다
+          const seat = T => (T || []).filter(p => !cbRecSkip(p));
+          games.push({ k: sortKey(when), i, dt: md(when), A: seat(g.teamA), B: seat(g.teamB), a: g.sa, b: g.sb });
         });
       });
 
@@ -13445,7 +13453,7 @@ function cbShareView(data, ev, clubName) {
     if (!done(g) || cbWo(g)) return;                  // 12/09(1209l) 기권 경기는 승패 없이
     const win = g.sa > g.sb ? 'A' : g.sa < g.sb ? 'B' : 'D';
     [['A', 'B'], ['B', 'A']].forEach(([me, op]) => (g['team' + me] || []).forEach(p => {
-      if (!named(p)) return;
+      if (!named(p) || cbRecSkip(p)) return;
       const s = st[key(p)] = st[key(p)] || { name: String(p.name).trim(), w: 0, d: 0, l: 0, gf: 0, ga: 0 };
       s.gf += +g['s' + me.toLowerCase()] || 0; s.ga += +g['s' + op.toLowerCase()] || 0;
       if (win === 'D') s.d++; else if (win === me) s.w++; else s.l++;
@@ -15198,6 +15206,7 @@ function dayTodo(c, e, going, games) {
 function dayDone(mine, uid) {
   const o = { n: 0, w: 0, l: 0, d: 0, mate: null }, by = new Map();
   mine.forEach(x => { const g = x.g; if (g.wo || g.sa == null || g.sb == null) return;
+    if ([...(g.teamA || []), ...(g.teamB || [])].some(p => p && String(p.id) === String(uid) && p.sub)) return;      // 12/30(1230a) 대타로 친 경기는 내 승패에 안 센다
     const inA = (g.teamA || []).some(p => p && String(p.id) === String(uid)), a = +g.sa, b = +g.sb, win = a !== b && (a > b) === inA; o.n++;
     if (a === b) o.d++; else if (win) o.w++; else o.l++;
     if (win) dayGameOf(x, uid).mate.forEach(m => by.set(m, (by.get(m) || 0) + 1)); });
@@ -18860,7 +18869,7 @@ app.get('/admin/users/:id/detail', admin, (req, res) => {
     let w = 0, n = 0, mates = new Set(), foes = new Set();
     (d.games || []).forEach(g => {
       const A = (g.teamA || []).filter(Boolean), B = (g.teamB || []).filter(Boolean);
-      const inA = A.some(p => +p.id === uid), inB = B.some(p => +p.id === uid);
+      const inA = A.some(p => +p.id === uid && !cbRecSkip(p)), inB = B.some(p => +p.id === uid && !cbRecSkip(p));
       if (!inA && !inB) return;
       n++;
       const mine = inA ? A : B, them = inA ? B : A;
@@ -25935,7 +25944,7 @@ function cgRateApply(cid, eid) {
       const sc = g.sa > g.sb ? 1 : g.sa < g.sb ? 0 : 0.5;
       const d = Math.round(CG_RATE_K * (sc - ea));
       const put = (id, dd) => { if (!id || !isPlaced(id)) return; R.set(id, rate(id) + dd); D.set(id, (D.get(id) || 0) + dd); G.set(id, (G.get(id) || 0) + 1); };
-      ga.forEach(id => put(id, d)); gb.forEach(id => put(id, -d));
+      ga.forEach((id, i) => { if (!cbRecSkip(A[i])) put(id, d); }); gb.forEach((id, i) => { if (!cbRecSkip(B[i])) put(id, -d); });   // 12/30(1230a) 대타 본인 점수는 그대로
       out.games++;
     });
     G.forEach((n, id) => {
@@ -26243,7 +26252,8 @@ function cgMySum(data, uid) {
     o.n++;
     if (g.wo) { o.done++; return; }
     if (g.sa == null || g.sb == null) { if (o.next == null) { o.next = +(g.playCourt || g.c) || null; o.run = g.startedAt ? 1 : 0; } return; }
-    o.done++; if (+g.sa === +g.sb) o.d++; else if ((+g.sa > +g.sb) === inA) o.w++; else o.l++;
+    o.done++; if ([...(g.teamA || []), ...(g.teamB || [])].some(p => p && p.sub && mine(p))) return;      // 12/30(1230a) 대타로 친 경기는 승패에 안 센다
+    if (+g.sa === +g.sb) o.d++; else if ((+g.sa > +g.sb) === inA) o.w++; else o.l++;
   });
   return o;
 }
@@ -26360,7 +26370,7 @@ function rlEnrich(rows, uid) {
             const row = db.prepare('SELECT data FROM club_brackets_ev WHERE club_id=? AND event_id=?').get(ev.club_id, eid);
             let data = null; try { data = JSON.parse((row && row.data) || 'null'); } catch (e) {}
             const nm = String(me.name || '').trim();
-            const mine = p => !!p && (String(p.id) === 'gu' + uid || (!!(p.is_guest || p.guest) && !!nm && String(p.name || '').trim() === nm));
+            const mine = p => !!p && !p.sub && (String(p.id) === 'gu' + uid || (!!(p.is_guest || p.guest) && !!nm && String(p.name || '').trim() === nm));
             ((data && data.games) || []).forEach(g => {
               if (!g || g.wo || g.sa == null || g.sb == null || +g.sa === +g.sb) return;
               const inA = (g.teamA || []).some(mine), inB = (g.teamB || []).some(mine);
